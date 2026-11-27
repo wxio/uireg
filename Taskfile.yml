@@ -104,6 +104,38 @@ tasks:
       - go test ./...
       - go vet ./...
 
+  wasm:
+    desc: Build the wasm registry module into go/cmd/uireg-wasm/dist
+    # 009 prd section 1: the registry compiled to WebAssembly, by the
+    # standard toolchain. The output is the three files a host page
+    # copies — the module, the Go runtime's glue from the toolchain,
+    # and this feature's glue. dist/ is built, not committed;
+    # .gitignore's dist/ line holds it, as it holds every dist/.
+    #
+    # install, not cp: the toolchain's file is read-only in the nix
+    # store, a plain cp keeps that mode, and the second run then
+    # cannot overwrite its own output.
+    dir: go
+    cmds:
+      - mkdir -p cmd/uireg-wasm/dist
+      - env GOOS=js GOARCH=wasm go build -o cmd/uireg-wasm/dist/uireg.wasm ./cmd/uireg-wasm
+      - install -m 0644 "$(go env GOROOT)/lib/wasm/wasm_exec.js" cmd/uireg-wasm/dist/wasm_exec.js
+      - install -m 0644 cmd/uireg-wasm/uireg-wasm.js cmd/uireg-wasm/dist/uireg-wasm.js
+
+  wasm:test:
+    desc: Run the GOOS=js tests under Node
+    # The runner is the toolchain's go_js_wasm_exec, wired as -exec,
+    # which runs the test binary under Node (go 1.27 holds both in
+    # $GOROOT/lib/wasm). **env -i is load-bearing**: the wasm runtime
+    # packs argv and the environment into one fixed buffer, and the
+    # dev shell's environment alone overflows it. PATH and HOME are
+    # what go and node need; nothing else crosses.
+    dir: go
+    cmds:
+      - >-
+        env -i PATH="$PATH" HOME="$HOME" GOOS=js GOARCH=wasm
+        go test -exec "$(go env GOROOT)/lib/wasm/go_js_wasm_exec" ./cmd/uireg-wasm/...
+
   web:install:
     desc: Install the page workspace, uireg/web
     # One pnpm workspace, and two packages: the ADL runtime, and the
