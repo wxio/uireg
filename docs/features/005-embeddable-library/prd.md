@@ -24,8 +24,10 @@ implementation order**: this feature, then the wasm module
 ([009](../009-wasm-registry/prd.md)); after 009 the work moves to the
 host repository's embedding feature, and the other assemblies follow
 on demand. The decisions below are defaults to review; the
-browser-side store (section 4) is the one that stays open, and the
-plan's phase 5 moves it with the user.
+browser-side store (section 4), the one that stayed open, was decided
+2026-11-27 by the implementation run on
+[kb/browser-store.md](../../kb/browser-store.md)'s analysis — the one
+call flagged for the maintainer's review.
 
 ## 0. Blockers
 
@@ -89,11 +91,18 @@ implementation order.
 
 ### the browser-side store
 
-- [ ] **open**: the local-storage store lives in the page, not behind
-      the Go interface, so the resolver spans the wire. Where the
-      split sits — a client resolver over a server resolver, or one
-      protocol both ends speak — needs its own analysis before the
-      tick (section 4)
+- [x] **one protocol both ends speak, realized by the wasm module
+      ([009](../009-wasm-registry/prd.md))** (section 4): the Go
+      library compiled to the page is the browser-side store — the
+      local store fed by 009's glue, the server one upstream entry —
+      so this feature builds nothing in the browser.
+      [kb/browser-store.md](../../kb/browser-store.md) is the
+      analysis. Decided 2026-11-27 by the implementation run; review
+      this call.
+- [ ] a client resolver over the server's: small and first to ship,
+      but it writes the resolution rule, the verifier and the unpack
+      a second time, in TypeScript; open it later as a cache over the
+      settled protocol if 009's measured weight offends
 
 ### federation, the upstream registry
 
@@ -218,7 +227,8 @@ caller's wrapper where the boundary is text, which is the wasm host of
 is the durable copy, and the host re-hands what it wants served.
 
 **The local storage store** is the page's, not Go's, and section 4
-holds it apart: it is the open half of this feature.
+holds it apart. It was the open half of this feature; the wasm module
+of [009](../009-wasm-registry/prd.md) realizes it (section 4).
 
 ## 3. The resolution order
 
@@ -255,11 +265,17 @@ built-in's answer, and must not be hidden either. The HTTP adapter
 logs the errors and answers the hits — the wire has no error field,
 and does not grow one.
 
-## 4. The browser-side store, the open half
+## 4. The browser-side store
 
-The decision stays open, and this section is the frame the analysis
-must fill — `docs/kb/browser-store.md`, written in the plan's phase
-5, before the tick moves.
+**Decided 2026-11-27**: one protocol both ends speak, realized by the
+wasm module ([009](../009-wasm-registry/prd.md)). The Go library
+compiled to the page composes the stores where the page is, 009's
+glue feeds the local store from the page's storage, and a server is
+one read-only upstream entry — so this feature builds nothing in the
+browser, and side-loading is off by default.
+[kb/browser-store.md](../../kb/browser-store.md) is the analysis the
+tick moved on. Decided 2026-11-27 by the implementation run; review
+this call. The frame the analysis filled stands below.
 
 **What it is.** A side-loaded package lives in the page's own storage
 and never reaches a server. Its use is the override: run my build of

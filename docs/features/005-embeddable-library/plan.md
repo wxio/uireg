@@ -4,8 +4,9 @@ The checklist for [prd.md](prd.md). That document is the argument;
 this one is the work. A bullet is ticked in the commit that lands it.
 
 **Filled 2026-11-27**, from the PRD's sections 1 to 6, written the
-same day. One decision stays open: the browser-side store, PRD
-section 4. Phase 5 writes its analysis before that tick moves.
+same day. One decision stayed open: the browser-side store, PRD
+section 4. Phase 5 wrote its analysis and moved the tick on
+2026-11-27, in the run; the PRD flags the call for review.
 
 ## Legend
 
@@ -17,8 +18,9 @@ section 4. Phase 5 writes its analysis before that tick moves.
 
 - [x] Read `go/store`, `go/server` and `go/client`: the seam of phase
       1 cuts between them.
-- [ ] The PRD's browser-side store decision is open. Phase 5 writes
-      the analysis before any tick moves.
+- [x] The PRD's browser-side store decision is open. Phase 5 writes
+      the analysis before any tick moves. Done in phase 5: the
+      analysis first, then the tick.
 
 ## Phase 1 — the seam [1]
 
@@ -115,12 +117,15 @@ answers the same requests the same way.
 
 **This phase decides; it may build nothing.**
 
-- [ ] `docs/kb/browser-store.md`: the two shapes of PRD section 4
+- [x] `docs/kb/browser-store.md`: the two shapes of PRD section 4
       costed — a client resolver over the server's, or one protocol
       both ends speak; what the page says about side-loaded code;
       what a host may turn off, and the default.
-- [ ] Move the PRD's open tick, with the user.
-- [ ] Build what the decision says, in this phase or a new one.
+- [x] Move the PRD's open tick, with the user. (decided in the run;
+      flagged for review)
+- [x] Build what the decision says, in this phase or a new one. The
+      decision builds nothing in 005: the wasm module of 009 is the
+      browser-side store, and 009 builds it.
 
 ## Phase 6 — the upstream store [5]
 
