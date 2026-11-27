@@ -154,10 +154,10 @@ func (r *Resolver) Index() ([]Component, error) {
 	return comps, errors.Join(errs...)
 }
 
-// Bindings is every store's table, in the order of the stores. A
-// store that errors is skipped, and the errors come joined; the list
-// is good even when the error is not nil.
-func (r *Resolver) Bindings() ([]uireg.Binding, error) {
+// BindingsApart is every store's table, in the order of the stores,
+// and the errors, apart. A store that errors is skipped, so a down
+// store hides no other store's bindings.
+func (r *Resolver) BindingsApart() ([]uireg.Binding, []error) {
 	var (
 		out  = []uireg.Binding{}
 		errs []error
@@ -173,7 +173,15 @@ func (r *Resolver) Bindings() ([]uireg.Binding, error) {
 		}
 		out = append(out, bs...)
 	}
-	return out, errors.Join(errs...)
+	return out, errs
+}
+
+// Bindings satisfies [Store]: the table of [Resolver.BindingsApart],
+// with the errors joined. The list is good even when the error is not
+// nil.
+func (r *Resolver) Bindings() ([]uireg.Binding, error) {
+	var bs, errs = r.BindingsApart()
+	return bs, errors.Join(errs...)
 }
 
 // Manifest is the first store's manifest, in the order: the first

@@ -23,6 +23,9 @@ import (
 	"syscall"
 	"time"
 
+	"uireg/client"
+	"uireg/registry"
+	"uireg/registry/upstream"
 	"uireg/scaffold"
 	"uireg/seed"
 	"uireg/server"
@@ -49,6 +52,7 @@ type ServeCmd struct {
 	HostPackage              string `opts:"name=host-package,short=-,env=UIREG_HOST_PACKAGE" help:"The host page's import map key a component imports its types from, as @acme/adl-ui. It names the page this registry serves, so uireg new reads the same flag and the same variable, and a component scaffolded in this shell is written against this page. The default is the placeholder @host/adl-ui, because the name belongs to the host page and not to this repository."`
 	FeedbackDir              string `opts:"name=feedback-dir,short=-,env=UIREG_FEEDBACK_DIR" help:"A directory that feedback reports are written into. It turns on three routes: POST /v1/feedback writes one report as a directory of two files, and two GET routes list the reports and read them. Empty, the default, registers no route, and a page that records feedback downloads the recording instead. The route writes files and there is no auth: anyone who reaches the port may write into the directory, and with --insecure-anyone-may-publish that is anyone on the network. The directory is made by the first write."`
 	PublicURL                string `opts:"name=public-url,short=-,env=UIREG_PUBLIC_URL" help:"The registry's origin as the page reaches it, as https://host:8448. It is the base of every member URL a resolve answers with. Empty, the default, reads the base off the request, which is right on loopback and behind a proxy that sends X-Forwarded-Proto. Give it where the proxy says nothing: a base of the wrong scheme is a URL the browser refuses."`
+	Upstream                 string `opts:"name=upstream,short=-,env=UIREG_UPSTREAM" help:"The URL of another registry this one also reads, as http://host:8099. The database store answers first, and the upstream answers what the database does not hold; the index names the store of each version. Reads only: a publish and a bind land in the database store, and nothing crosses to the upstream. A member fetched from the upstream is checked against its manifest's digest before it is served. Empty, the default, composes no upstream."`
 }
 
 // NewServeCmd carries the defaults. 8099 is free: the host repository's
@@ -74,6 +78,7 @@ func (c *ServeCmd) run(ctx context.Context, logger *log.Logger, ready chan<- str
 	var (
 		ctx2, stop = signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 		st         *store.Store
+		rd         registry.Store
 		ln         net.Listener
 		hs         *http.Server
 		serveErr   = make(chan error, 1)
@@ -93,14 +98,33 @@ func (c *ServeCmd) run(ctx context.Context, logger *log.Logger, ready chan<- str
 	if err = c.seed(st, logger); err != nil {
 		return err
 	}
+	// The read side. Alone, it is the database store. With --upstream
+	// it is the first composed assembly, 005 prd section 6: a resolver
+	// over the database store first and the upstream second, so a
+	// local version wins and the index names each version's store. The
+	// write side stays the database store: nothing crosses to an
+	// upstream (prd section 5).
+	rd = st
+	if c.Upstream != "" {
+		rd = registry.NewResolver(
+			registry.Entry{
+				Name:  "database",
+				Store: st,
+			},
+			registry.Entry{
+				Name:  "upstream",
+				Store: upstream.New(client.New(c.Upstream)),
+			},
+		)
+	}
 	if ln, err = net.Listen("tcp", c.Addr); err != nil {
 		return fmt.Errorf("listening on %s: %w", c.Addr, err)
 	}
 	hs = &http.Server{
-		// One assembly: the database store is the read side and the
-		// write side both, behind the adapter, on one listener.
+		// One assembly: the database store is the write side always,
+		// and the read side too unless --upstream composed one.
 		Handler: server.New(server.Config{
-			Store:       st,
+			Store:       rd,
 			Writer:      st,
 			MaxUpload:   c.MaxUpload,
 			Logger:      logger,
@@ -111,6 +135,9 @@ func (c *ServeCmd) run(ctx context.Context, logger *log.Logger, ready chan<- str
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	logger.Printf("uireg serving %s on http://%s/v1/index.json", st.Root(), ln.Addr())
+	if c.Upstream != "" {
+		logger.Printf("the upstream registry: %s (reads only; the database store answers first)", client.URL(c.Upstream))
+	}
 	if c.PublicURL != "" {
 		logger.Printf("a resolve answers member URLs under %s", c.PublicURL)
 	}

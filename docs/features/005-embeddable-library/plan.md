@@ -129,18 +129,24 @@ answers the same requests the same way.
 
 ## Phase 6 — the upstream store [5]
 
-- [ ] `go/registry`: a read-only store over another instance's
+- [x] `go/registry`: a read-only store over another instance's
       `/v1/` routes, through `go/client`. `Member` answers only after
-      the digest matches the manifest.
-- [ ] No `Writer`: no publish and no bind crosses to an upstream.
-- [ ] No cache in the first cut; the store's doc says why a member
+      the digest matches the manifest. It landed as the sub-package
+      `go/registry/upstream`: the client imports the registry for the
+      value rules, so the registry cannot import the client back.
+- [x] No `Writer`: no publish and no bind crosses to an upstream.
+- [x] No cache in the first cut; the store's doc says why a member
       cache is safe later and the bindings' never is.
-- [ ] `uireg serve --upstream <url>`: the first composed assembly,
+- [x] `uireg serve --upstream <url>`: the first composed assembly,
       PRD section 6. The flag is optional and absent by default.
+      With it, the database store answers first and the upstream
+      second; writes stay in the database store. The fix rode along:
+      `/v1/bindings.json` now answers the hits with the errors apart,
+      so a down store does not 500 the route.
 
 **Done when**
 
-- [ ] Test over `httptest`: a second registry as upstream; a hit from
+- [x] Test over `httptest`: a second registry as upstream; a hit from
       it names the store; a flipped byte is refused; a down upstream
       hides no local hit.
 

@@ -153,6 +153,7 @@ type indexBody struct {
 type apartStore interface {
 	ResolveApart(ask uireg.Ask) (uireg.Answer, []error)
 	IndexApart() ([]registry.Component, []error)
+	BindingsApart() ([]uireg.Binding, []error)
 }
 
 // New builds the routes over one store. Every pattern names its method,
@@ -237,11 +238,17 @@ func (s *server) index(w http.ResponseWriter, r *http.Request) {
 // authenticates the caller.
 func (s *server) bindings(w http.ResponseWriter, r *http.Request) {
 	var (
-		bs   []uireg.Binding
-		data []byte
-		err  error
+		bs    []uireg.Binding
+		errs  []error
+		apart apartStore
+		data  []byte
+		ok    bool
+		err   error
 	)
-	if bs, err = s.cfg.Store.Bindings(); err != nil {
+	if apart, ok = s.cfg.Store.(apartStore); ok {
+		bs, errs = apart.BindingsApart()
+		s.logApart(r, errs)
+	} else if bs, err = s.cfg.Store.Bindings(); err != nil {
 		s.fail(w, r, http.StatusInternalServerError, err)
 		return
 	}

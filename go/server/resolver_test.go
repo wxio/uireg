@@ -146,6 +146,15 @@ func TestADownStoreHidesNothing(t *testing.T) {
 	if len(body.Components) != 1 || body.Components[0].Stores[0] != "mem" {
 		t.Errorf("the index is %v, want the live store's entry", body.Components)
 	}
+	// The bindings route too: a down store must not 500 it. The live
+	// store's one binding answers, and the error goes to the log.
+	w = do(h, httptest.NewRequest(http.MethodGet, "/v1/bindings.json", nil))
+	if w.Code != http.StatusOK {
+		t.Fatalf("GET /v1/bindings.json answered %d, want 200: %s", w.Code, w.Body.String())
+	}
+	if !strings.Contains(w.Body.String(), "ui_cust_comp.geoloc") {
+		t.Errorf("the bindings are %q, want the live store's one", w.Body.String())
+	}
 	if !strings.Contains(logged.String(), "the store is down") ||
 		!strings.Contains(logged.String(), `"up"`) {
 		t.Errorf("the log is %q, want the down store's error, named", logged.String())

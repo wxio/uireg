@@ -1,13 +1,19 @@
 package servecmd
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"log"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"uireg/registry"
 )
 
 // TestCheckAddr is prd section 13.1: the address must be loopback
@@ -64,6 +70,119 @@ func TestRunRefusesANonLoopbackAddress(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "--insecure-anyone-may-publish") {
 		t.Errorf("the refusal does not name the flag: %v", err)
+	}
+}
+
+// startServe runs one serve on a free port and answers its address.
+// The server stops with the test, and a stop error fails it.
+func startServe(t *testing.T, c *ServeCmd) string {
+	t.Helper()
+	var (
+		ctx, cancel = context.WithCancel(context.Background())
+		ready       = make(chan string, 1)
+		done        = make(chan error, 1)
+		addr        string
+		err         error
+	)
+	c.Addr = "127.0.0.1:0"
+	go func() {
+		done <- c.run(ctx, log.New(io.Discard, "", 0), ready)
+	}()
+	select {
+	case addr = <-ready:
+	case err = <-done:
+		cancel()
+		t.Fatalf("run ended before it listened: %v", err)
+	case <-time.After(10 * time.Second):
+		cancel()
+		t.Fatal("run did not listen")
+	}
+	t.Cleanup(func() {
+		cancel()
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Errorf("run ended with %v", err)
+			}
+		case <-time.After(10 * time.Second):
+			t.Error("run did not stop")
+		}
+	})
+	return addr
+}
+
+// getBody reads one route of a serve under test.
+func getBody(t *testing.T, addr, path string) (int, []byte) {
+	t.Helper()
+	var (
+		res  *http.Response
+		data []byte
+		err  error
+	)
+	if res, err = http.Get("http://" + addr + path); err != nil {
+		t.Fatalf("GET %s: %v", path, err)
+	}
+	defer res.Body.Close()
+	if data, err = io.ReadAll(res.Body); err != nil {
+		t.Fatalf("reading GET %s: %v", path, err)
+	}
+	return res.StatusCode, data
+}
+
+// TestRunComposesAnUpstream is phase 6's assembly, 005 prd section 6:
+// a second registry as the upstream of the first. The downstream's
+// index names the upstream's version to the "upstream" store, and the
+// member route serves the upstream's bytes, digest-checked.
+func TestRunComposesAnUpstream(t *testing.T) {
+	var (
+		one  = NewServeCmd()
+		two  = NewServeCmd()
+		body struct {
+			Components []registry.Component `json:"components"`
+		}
+		addr1  string
+		addr2  string
+		status int
+		data   []byte
+		want   []byte
+		err    error
+	)
+	// The upstream: seeded with the registry package's fixture,
+	// fixture.widget 1.2.0.
+	one.Root = t.TempDir()
+	one.Components = filepath.Join("..", "registry", "testdata", "components")
+	addr1 = startServe(t, one)
+	// The downstream: an empty root, no bundle, the upstream composed.
+	two.Root = t.TempDir()
+	two.Components = filepath.Join(t.TempDir(), "none")
+	two.Upstream = "http://" + addr1
+	addr2 = startServe(t, two)
+	status, data = getBody(t, addr2, "/v1/index.json")
+	if status != http.StatusOK {
+		t.Fatalf("GET /v1/index.json answered %d: %s", status, data)
+	}
+	if err = json.Unmarshal(data, &body); err != nil {
+		t.Fatalf("the answer is not an index: %v: %s", err, data)
+	}
+	if len(body.Components) != 1 || body.Components[0].Name != "fixture.widget" {
+		t.Fatalf("the index is %s, want the upstream's fixture.widget", data)
+	}
+	if len(body.Components[0].Stores) != 1 || body.Components[0].Stores[0] != "upstream" {
+		t.Errorf("the stores are %v, want [upstream]", body.Components[0].Stores)
+	}
+	// The member route walks to the upstream, and the bytes are the
+	// fixture's own.
+	status, data = getBody(t, addr2, "/v1/c/fixture.widget/1.2.0/component.js")
+	if status != http.StatusOK {
+		t.Fatalf("GET the member answered %d: %s", status, data)
+	}
+	if want, err = os.ReadFile(filepath.Join(
+		"..", "registry", "testdata", "components", "widget", "component.js",
+	)); err != nil {
+		t.Fatalf("the fixture member: %v", err)
+	}
+	if !bytes.Equal(data, want) {
+		t.Error("the member is not the upstream's bytes")
 	}
 }
 
