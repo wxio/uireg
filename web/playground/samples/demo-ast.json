@@ -1,0 +1,695 @@
+{
+    "common.ui": {
+        "annotations": [],
+        "decls": {
+            "CustomRenderer": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "The key a custom renderer is registered under.\n"
+                    }
+                ],
+                "name": "CustomRenderer",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "FormLabel": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "The label a form shows for a field, in place of its name.\n"
+                    }
+                ],
+                "name": "FormLabel",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [
+            {
+                "moduleName": "sys.annotations"
+            }
+        ],
+        "name": "common.ui"
+    },
+    "demo": {
+        "annotations": [],
+        "decls": {
+            "Address": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "Where an order goes.\n"
+                    }
+                ],
+                "name": "Address",
+                "type_": {
+                    "struct_": {
+                        "fields": [
+                            {
+                                "annotations": [
+                                    {
+                                        "k": {
+                                            "moduleName": "common.ui",
+                                            "name": "FormLabel"
+                                        },
+                                        "v": "Street and number"
+                                    }
+                                ],
+                                "default": "nothing",
+                                "name": "street",
+                                "serializedName": "street",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "String"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "city",
+                                "serializedName": "city",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "String"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": {
+                                    "just": "3000"
+                                },
+                                "name": "postcode",
+                                "serializedName": "postcode",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "String"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "Dispatch": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "How the order travels.\n"
+                    }
+                ],
+                "name": "Dispatch",
+                "type_": {
+                    "union_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "pickup",
+                                "serializedName": "pickup",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "Void"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "courier",
+                                "serializedName": "courier",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "reference": {
+                                            "moduleName": "demo",
+                                            "name": "Address"
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "Line": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "One line of an order.\n"
+                    }
+                ],
+                "name": "Line",
+                "type_": {
+                    "struct_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "sku",
+                                "serializedName": "sku",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "String"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [
+                                    {
+                                        "k": {
+                                            "moduleName": "sys.annotations",
+                                            "name": "Doc"
+                                        },
+                                        "v": "How many of it.\n"
+                                    }
+                                ],
+                                "default": {
+                                    "just": 1
+                                },
+                                "name": "count",
+                                "serializedName": "count",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "Word32"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "Order": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "An order: the shapes the walk draws, in one type.\n"
+                    }
+                ],
+                "name": "Order",
+                "type_": {
+                    "struct_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "reference",
+                                "serializedName": "reference",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "String"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "lines",
+                                "serializedName": "lines",
+                                "typeExpr": {
+                                    "parameters": [
+                                        {
+                                            "parameters": [],
+                                            "typeRef": {
+                                                "reference": {
+                                                    "moduleName": "demo",
+                                                    "name": "Line"
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "typeRef": {
+                                        "primitive": "Vector"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "dispatch",
+                                "serializedName": "dispatch",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "reference": {
+                                            "moduleName": "demo",
+                                            "name": "Dispatch"
+                                        }
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "note",
+                                "serializedName": "note",
+                                "typeExpr": {
+                                    "parameters": [
+                                        {
+                                            "parameters": [],
+                                            "typeRef": {
+                                                "primitive": "String"
+                                            }
+                                        }
+                                    ],
+                                    "typeRef": {
+                                        "reference": {
+                                            "moduleName": "sys.types",
+                                            "name": "Maybe"
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [
+            {
+                "moduleName": "sys.annotations"
+            },
+            {
+                "scopedName": {
+                    "moduleName": "common.ui",
+                    "name": "FormLabel"
+                }
+            },
+            {
+                "scopedName": {
+                    "moduleName": "sys.types",
+                    "name": "Maybe"
+                }
+            }
+        ],
+        "name": "demo"
+    },
+    "sys.annotations": {
+        "annotations": [],
+        "decls": {
+            "CustomSerialization": {
+                "annotations": [],
+                "name": "CustomSerialization",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "Bool"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "Doc": {
+                "annotations": [],
+                "name": "Doc",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "SerializedName": {
+                "annotations": [],
+                "name": "SerializedName",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "SerializedWithInternalTag": {
+                "annotations": [],
+                "name": "SerializedWithInternalTag",
+                "type_": {
+                    "struct_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "tag",
+                                "serializedName": "tag",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "String"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [],
+        "name": "sys.annotations"
+    },
+    "sys.types": {
+        "annotations": [],
+        "decls": {
+            "Either": {
+                "annotations": [],
+                "name": "Either",
+                "type_": {
+                    "union_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "left",
+                                "serializedName": "left",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "typeParam": "T1"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "right",
+                                "serializedName": "right",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "typeParam": "T2"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": [
+                            "T1",
+                            "T2"
+                        ]
+                    }
+                },
+                "version": "nothing"
+            },
+            "Map": {
+                "annotations": [],
+                "name": "Map",
+                "type_": {
+                    "newtype_": {
+                        "default": "nothing",
+                        "typeExpr": {
+                            "parameters": [
+                                {
+                                    "parameters": [
+                                        {
+                                            "parameters": [],
+                                            "typeRef": {
+                                                "typeParam": "K"
+                                            }
+                                        },
+                                        {
+                                            "parameters": [],
+                                            "typeRef": {
+                                                "typeParam": "V"
+                                            }
+                                        }
+                                    ],
+                                    "typeRef": {
+                                        "reference": {
+                                            "moduleName": "sys.types",
+                                            "name": "MapEntry"
+                                        }
+                                    }
+                                }
+                            ],
+                            "typeRef": {
+                                "primitive": "Vector"
+                            }
+                        },
+                        "typeParams": [
+                            "K",
+                            "V"
+                        ]
+                    }
+                },
+                "version": "nothing"
+            },
+            "MapEntry": {
+                "annotations": [],
+                "name": "MapEntry",
+                "type_": {
+                    "struct_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "key",
+                                "serializedName": "k",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "typeParam": "K"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "value",
+                                "serializedName": "v",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "typeParam": "V"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": [
+                            "K",
+                            "V"
+                        ]
+                    }
+                },
+                "version": "nothing"
+            },
+            "Maybe": {
+                "annotations": [],
+                "name": "Maybe",
+                "type_": {
+                    "union_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "nothing",
+                                "serializedName": "nothing",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "Void"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "just",
+                                "serializedName": "just",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "typeParam": "T"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": [
+                            "T"
+                        ]
+                    }
+                },
+                "version": "nothing"
+            },
+            "Pair": {
+                "annotations": [],
+                "name": "Pair",
+                "type_": {
+                    "struct_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "v1",
+                                "serializedName": "v1",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "typeParam": "T1"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "v2",
+                                "serializedName": "v2",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "typeParam": "T2"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": [
+                            "T1",
+                            "T2"
+                        ]
+                    }
+                },
+                "version": "nothing"
+            },
+            "Result": {
+                "annotations": [],
+                "name": "Result",
+                "type_": {
+                    "union_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "ok",
+                                "serializedName": "ok",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "typeParam": "T"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "error",
+                                "serializedName": "error",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "typeParam": "E"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": [
+                            "T",
+                            "E"
+                        ]
+                    }
+                },
+                "version": "nothing"
+            },
+            "Set": {
+                "annotations": [],
+                "name": "Set",
+                "type_": {
+                    "newtype_": {
+                        "default": "nothing",
+                        "typeExpr": {
+                            "parameters": [
+                                {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "typeParam": "T"
+                                    }
+                                }
+                            ],
+                            "typeRef": {
+                                "primitive": "Vector"
+                            }
+                        },
+                        "typeParams": [
+                            "T"
+                        ]
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [
+            {
+                "moduleName": "sys.annotations"
+            }
+        ],
+        "name": "sys.types"
+    }
+}

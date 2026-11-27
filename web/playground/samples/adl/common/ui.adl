@@ -1,0 +1,12 @@
+// The annotations the samples carry. It restates the module the
+// example components import, so a sample's text compiles here on its
+// own: the registry never serves ADL to a build.
+module common.ui {
+
+/// The key a custom renderer is registered under.
+type CustomRenderer = String;
+
+/// The label a form shows for a field, in place of its name.
+type FormLabel = String;
+
+};

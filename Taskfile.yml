@@ -121,9 +121,10 @@ tasks:
 
   web:build:
     desc: Build every member of the page workspace that has a build
-    # No member has one today: the two packages are libraries, which
-    # a consumer builds. The playground of feature 008 is the first
-    # package here that will.
+    # The playground is the one member with a build today: the other
+    # two packages are libraries, which a consumer builds. Its output
+    # is web/playground/dist, which .gitignore holds; the service of
+    # feature 008 phase 2 embeds it.
     dir: web
     cmds:
       - pnpm -r build

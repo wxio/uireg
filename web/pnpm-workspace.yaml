@@ -6,9 +6,9 @@
 # workspace of its own, because a component is built the way a person
 # outside this repository builds one. This workspace is the pages and
 # the libraries they draw with.
-# Every directory here is a member: adl-runtime and adl-ui today. A
-# glob, and not the two names, so a package that lands later needs no
-# edit here.
+# Every directory here is a member: adl-runtime, adl-ui and
+# playground today. A glob, and not the names, so a package that
+# lands later needs no edit here.
 packages:
   - '*'
 

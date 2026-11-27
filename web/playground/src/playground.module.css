@@ -1,0 +1,114 @@
+/* The page's own layout. The form's look is adl-ui's theme, which
+   its package imports for itself. */
+
+.page {
+  margin: 0 auto;
+  max-width: 80rem;
+  padding: 1rem 1.5rem 3rem;
+  font-family: system-ui, sans-serif;
+  color: #1a1a24;
+}
+
+.head {
+  margin-bottom: 1rem;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.sub {
+  margin: 0.25rem 0 0;
+  color: #555;
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+.pane {
+  border: 1px solid #d8d8e0;
+  border-radius: 6px;
+  padding: 0.75rem 1rem 1rem;
+  background: #fff;
+  min-width: 0;
+}
+
+.paneHead {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.pickerRow {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.picker {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+}
+
+.source {
+  margin: 0;
+  padding: 0.6rem;
+  border: 1px solid #e3e3ea;
+  border-radius: 4px;
+  background: #f7f7fa;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  overflow: auto;
+  max-height: 32rem;
+  white-space: pre;
+}
+
+.note {
+  margin: 0.5rem 0 0;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.status {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.status[data-state='failed'] {
+  color: #a0243a;
+}
+
+.box {
+  min-height: 2rem;
+}
+
+.line {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.value {
+  margin: 0;
+  padding: 0.6rem;
+  border: 1px solid #e3e3ea;
+  border-radius: 4px;
+  background: #f7f7fa;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  overflow: auto;
+  max-height: 32rem;
+  min-height: 2rem;
+  white-space: pre-wrap;
+}
+
+.value[data-state='invalid'] {
+  color: #a0243a;
+}

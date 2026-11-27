@@ -11,26 +11,27 @@ that lands it.
 
 ## Before starting
 
-- [ ] The store column of phase 3 waits on 005 phase 4. Everything
+- [x] The store column of phase 3 waits on 005 phase 4. Everything
       else here stands alone.
-- [ ] Read `web/adl-ui`'s exports and the proof page's loader: the
+- [x] Read `web/adl-ui`'s exports and the proof page's loader: the
       page is a composition of the two.
 
 ## Phase 1 — the page [1, 2, 4]
 
-- [ ] `web/playground`: a third package of the web workspace. Panes:
+- [x] `web/playground`: a third package of the web workspace. Panes:
       source (read-only, with the sample picker), form, value.
-- [ ] The samples: ADL modules in this repository, compiled by `adlc`
+- [x] The samples: ADL modules in this repository, compiled by `adlc`
       at build time; the AST output committed, so a checkout without
-      `adlc` builds.
-- [ ] The form pane's three states, PRD section 2, kept in the code
+      `adlc` builds. Three: the two example types, and `demo.Order`;
+      `pnpm samples` regenerates.
+- [x] The form pane's three states, PRD section 2, kept in the code
       even while the waiting state cannot show.
-- [ ] Tests: the walk draws each sample; the value pane follows the
+- [x] Tests: the walk draws each sample; the value pane follows the
       form; the does-not-compile state renders its line.
 
 **Done when**
 
-- [ ] `pnpm build` and `pnpm test` pass in `web/playground`;
+- [x] `pnpm build` and `pnpm test` pass in `web/playground`;
       `task web:typecheck` passes.
 
 ## Phase 2 — the service [3]

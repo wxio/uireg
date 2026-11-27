@@ -1,0 +1,17 @@
+// The type the datepicker example renders. example/datepicker/adl
+// declares the same module, so a seeded registry answers this
+// sample's type too.
+module ui_date {
+
+import common.ui.CustomRenderer;
+
+/// Three numbers. The generic form is three boxes, and nobody reads
+/// a month as 11; the datepicker draws a month instead.
+@CustomRenderer "datepicker"
+struct Date {
+  Int32 year;
+  Int32 month;
+  Int32 day;
+};
+
+};

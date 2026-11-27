@@ -1,0 +1,220 @@
+{
+    "common.ui": {
+        "annotations": [],
+        "decls": {
+            "CustomRenderer": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "The key a custom renderer is registered under.\n"
+                    }
+                ],
+                "name": "CustomRenderer",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "FormLabel": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "The label a form shows for a field, in place of its name.\n"
+                    }
+                ],
+                "name": "FormLabel",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [
+            {
+                "moduleName": "sys.annotations"
+            }
+        ],
+        "name": "common.ui"
+    },
+    "sys.annotations": {
+        "annotations": [],
+        "decls": {
+            "CustomSerialization": {
+                "annotations": [],
+                "name": "CustomSerialization",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "Bool"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "Doc": {
+                "annotations": [],
+                "name": "Doc",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "SerializedName": {
+                "annotations": [],
+                "name": "SerializedName",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "SerializedWithInternalTag": {
+                "annotations": [],
+                "name": "SerializedWithInternalTag",
+                "type_": {
+                    "struct_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "tag",
+                                "serializedName": "tag",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "String"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [],
+        "name": "sys.annotations"
+    },
+    "ui_date": {
+        "annotations": [],
+        "decls": {
+            "Date": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "common.ui",
+                            "name": "CustomRenderer"
+                        },
+                        "v": "datepicker"
+                    },
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "Three numbers. The generic form is three boxes, and nobody reads\na month as 11; the datepicker draws a month instead.\n"
+                    }
+                ],
+                "name": "Date",
+                "type_": {
+                    "struct_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "year",
+                                "serializedName": "year",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "Int32"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "month",
+                                "serializedName": "month",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "Int32"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "day",
+                                "serializedName": "day",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "Int32"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [
+            {
+                "moduleName": "sys.annotations"
+            },
+            {
+                "scopedName": {
+                    "moduleName": "common.ui",
+                    "name": "CustomRenderer"
+                }
+            }
+        ],
+        "name": "ui_date"
+    }
+}

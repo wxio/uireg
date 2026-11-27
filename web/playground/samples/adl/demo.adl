@@ -1,0 +1,38 @@
+// The wide sample: one struct that reaches a vector, a union, a
+// Maybe, a default, a label annotation and a docstring, so the walk
+// shows every shape it draws on one screen.
+module demo {
+
+import common.ui.FormLabel;
+import sys.types.Maybe;
+
+/// Where an order goes.
+struct Address {
+  @FormLabel "Street and number"
+  String street;
+  String city;
+  String postcode = "3000";
+};
+
+/// One line of an order.
+struct Line {
+  String sku;
+  /// How many of it.
+  Word32 count = 1;
+};
+
+/// How the order travels.
+union Dispatch {
+  Void pickup;
+  Address courier;
+};
+
+/// An order: the shapes the walk draws, in one type.
+struct Order {
+  String reference;
+  Vector<Line> lines;
+  Dispatch dispatch;
+  Maybe<String> note;
+};
+
+};
