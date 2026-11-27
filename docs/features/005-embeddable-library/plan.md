@@ -152,10 +152,12 @@ answers the same requests the same way.
 
 ## Phase 7 — the close
 
-- [ ] `docs/overview.md` and `docs/tutorial.md`: the library, the
+- [x] `docs/overview.md` and `docs/tutorial.md`: the library, the
       stores, the one assembly that is `serve`.
-- [ ] `README.md` and `AGENTS.md`: the layout rows for `go/registry`.
-- [ ] The feature's line in `docs/features/README.md` is still right.
+- [x] `README.md` and `AGENTS.md`: the layout rows for `go/registry`.
+- [x] The feature's line in `docs/features/README.md` is still right.
+      Checked: the line stands, and the index paragraph now says 005
+      is built.
 
 ## The holes
 

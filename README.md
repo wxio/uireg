@@ -481,11 +481,48 @@ user:dj@wx.io/ui_cust_comp.Geoloc         one person
 it and takes the first class that has a binding, so the simpler key is
 always the fallback.
 
+## The registry as a library
+
+**The registry is a Go library, and the binary is one caller of it.**
+[`docs/features/005-embeddable-library/prd.md`](docs/features/005-embeddable-library/prd.md)
+is the argument, built in seven phases. `go/registry` holds the
+`Store` and `Writer` interfaces, the resolution rule — written once,
+every store answers `Resolve` through it — and the shared value rules
+of the protocol. A host application composes the stores it wants,
+mounts the HTTP adapter on its own mux, or calls the operations with
+no HTTP at all. Four stores answer the interfaces:
+
+| store    | package                | holds                            |
+|----------|------------------------|----------------------------------|
+| database | `go/store`             | the tree under `--root`, on disk |
+| built-in | `registry.FSStore`     | an `fs.FS` fixed at build time   |
+| dynamic  | `registry.DynStore`    | packages handed over at run time |
+| upstream | `go/registry/upstream` | another instance's `/v1/` routes |
+
+**`registry.Resolver` composes them in the host's order.** Per type,
+the first store that answers a hit wins, and the store order outranks
+the key order: a side-loaded bare binding beats a built-in `user:`
+one. A store that errors is skipped, apart, so a down upstream hides
+no built-in's answer; the adapter logs the errors and answers the
+hits. `GET /v1/index.json` names the store that holds each version,
+and the admin page shows the column. Only a store with a `Writer`
+takes a publish or a bind, so a publish to a read-only store is
+refused by the compiler, not at run time.
+
+**`uireg serve` is one assembly of the library** — the database store,
+the adapter, a listener — and `--upstream <url>` is the first composed
+one: the database store answers first, the upstream second, reads
+only, every member digest-checked before it is served. The other
+assemblies are features 007 to 011 of
+[`docs/features/README.md`](docs/features/README.md), and the
+browser-side store is the wasm module of feature 009.
+
 ## The store
 
-`go/store/` holds one registry: the tree below, and the resolution
-rule. It speaks no HTTP and knows no URL. `uireg serve` is the only
-thing above it, and "The service" below is that layer.
+`go/store/` holds the **database store**: the tree below. It
+implements `go/registry`'s `Store` and `Writer`, speaks no HTTP and
+knows no URL. `uireg serve` is the only thing above it, and "The
+service" below is that layer.
 
 **A registry is a directory, and a person reads it by hand.** PRD
 section 6 is the layout:
@@ -536,10 +573,10 @@ PRD section 13.7 names both.
 
 ### The resolution
 
-`Resolve(ask)` answers one `Ask`. For each type it walks the candidate
-keys in the order of PRD section 4 — `user:`, then each role, then
-each flag, then the bare key — and takes **the first key that has a
-binding**. The `Hit` carries the key that matched, so the page reports
+`Resolve(ask)` answers one `Ask`, through the one rule `go/registry`
+holds. For each type it walks the candidate keys in the order of PRD
+section 4 — `user:`, then each role, then each flag, then the bare
+key — and takes **the first key that has a binding**. The `Hit` carries the key that matched, so the page reports
 what the registry decided and guesses nothing.
 
 Two cases the PRD left open, and the choice the store makes:
@@ -571,11 +608,11 @@ is refused at the bind, so no resolution has to guess.
 
 ## The service
 
-`uireg serve` is the one thing above the store: `go/server/` reads a
-request, calls one method, and writes the answer. It is thin on
-purpose. The store holds the resolution rule, the name check and the
-member lookup, so a route cannot answer one thing and a command
-another.
+`uireg serve` is the one thing above the stores: `go/server/` reads a
+request, calls one method of `go/registry`'s interfaces, and writes
+the answer. It is thin on purpose. The library holds the resolution
+rule, the name check and the member lookup, so a route cannot answer
+one thing and a command another.
 
 ```sh
 task serve                                  # 127.0.0.1:8099, over ./registry

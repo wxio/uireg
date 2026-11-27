@@ -33,9 +33,16 @@ page that showed them was a host repository's testing ground, at
 place is this project's own feature 008, and this binary serves no
 such route today.
 
-`go/` holds one package per part: `store`, `server`, `client`, `keys`,
-`pack`, `fetch`, `scaffold`, `seed`, and one `*cmd` package per
-subcommand. **`go/feedback` is the feedback recording**: the typed
+`go/` holds one package per part: `registry`, `store`, `server`,
+`client`, `keys`, `pack`, `fetch`, `scaffold`, `seed`, and one `*cmd`
+package per subcommand. **`go/registry` is the registry as a
+library**: the `Store` and `Writer` interfaces, the resolution rule,
+the built-in and dynamic stores, and the resolver that composes stores
+in a host's order. `go/registry/upstream` is a read-only store over
+another instance's `/v1/` routes; `uireg serve --upstream <url>`
+composes it behind the database store.
+`docs/features/005-embeddable-library/prd.md` is the argument.
+**`go/feedback` is the feedback recording**: the typed
 value, the Markdown report, and the replay that applies a recording to
 a fresh root. `go/feedbackcmd` is `uireg feedback render`, and
 `go/server/feedback/` holds the recorder module and the reader page.

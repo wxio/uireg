@@ -15,15 +15,19 @@ built on nothing but this library: the registry service
 [`../../overview.md`](../../overview.md) is the argument for the
 registry; this feature is the argument for its shape.
 
-**Status.** In progress: phase 1, the seam, landed 2026-11-27 —
-`go/registry` holds the interfaces, the resolver and the shared
-rules, and `serve` answers unchanged. Written 2026-11-27 as a stub;
-sections 1 to 6 written later the same day, and
-[plan.md](plan.md)'s phases filled with them. **First in the
-implementation order**: this feature, then the wasm module
-([009](../009-wasm-registry/prd.md)); after 009 the work moves to the
-host repository's embedding feature, and the other assemblies follow
-on demand. The decisions below are defaults to review; the
+**Status.** Built: all seven phases of [plan.md](plan.md) landed
+2026-11-27. `go/registry` holds the interfaces, the value rules, the
+resolution rule, the built-in and dynamic stores and the resolver;
+`go/registry/upstream` is the read-only store over another instance;
+`uireg serve --upstream <url>` is the first composed assembly, and
+`serve` without it answers unchanged. The browser-side store builds
+nothing here: the wasm module ([009](../009-wasm-registry/prd.md))
+realizes it. Written 2026-11-27 as a stub; sections 1 to 6 written
+later the same day, and [plan.md](plan.md)'s phases filled with them.
+**First in the implementation order**: this feature, then the wasm
+module ([009](../009-wasm-registry/prd.md)); after 009 the work moves
+to the host repository's embedding feature, and the other assemblies
+follow on demand. The decisions below are defaults to review; the
 browser-side store (section 4), the one that stayed open, was decided
 2026-11-27 by the implementation run on
 [kb/browser-store.md](../../kb/browser-store.md)'s analysis — the one

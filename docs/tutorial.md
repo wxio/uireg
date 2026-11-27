@@ -121,6 +121,14 @@ speaks to it.
 without it the route answers a page that says so, and the registry is
 unaffected.
 
+**`serve` is one assembly of the registry library.** The library,
+`go/registry`, holds the store interfaces; `serve` composes the one
+store with a disk — the database store, over `registry/` — and
+listens. Everything this tutorial publishes lands there.
+`--upstream <url>` adds a second, read-only store: another registry's
+`/v1/` routes, asked where the local store misses. This tutorial
+needs no upstream.
+
 On a compose stack the registry is a service, reached at the stack's
 own name and port; the stack's own page says which.
 

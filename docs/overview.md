@@ -38,6 +38,16 @@ a button on the page records the calls, the loader's stages and the
 registry's state at both ends, and the registry writes one report
 from it.
 
+**The registry is a library now, and `serve` is one assembly of it.**
+Feature 005 cut the seam: `go/registry` holds the store interfaces,
+the resolution rule and a resolver over an ordered list of stores, and
+a host application composes the stores it wants — built-in at build
+time, dynamic at run time, the database on disk, another `uireg`
+instance upstream. `serve` assembles the database store and listens,
+as it always did; `--upstream <url>` composes a second, read-only
+store behind it. The browser-side store is the wasm module of feature
+009, which compiles the same library to the page.
+
 ## 2. The gap
 
 Every step from cradle to build needs **a developer machine**: node,
@@ -111,16 +121,20 @@ Four parts, and they stack: each is useful without the ones after it.
 
 ## 5. The features
 
-| feature                                                              | the question it answers                           |
-|----------------------------------------------------------------------|---------------------------------------------------|
-| [000-meta](features/000-meta/prd.md)                                 | the workflow: docs tree, numbering, checks        |
-| [001-embed-coding-harness](features/001-embed-coding-harness/prd.md) | which editor and which build, embedded how        |
-| [002-component-builder](features/002-component-builder/prd.md)       | the builder page: files, preview, publish, drafts |
-| [003-agent-harness](features/003-agent-harness/prd.md)               | the tool surface an agent develops a component on |
-| [004-feedback-recording](features/004-feedback-recording/prd.md)     | what a person sends when a step above goes wrong  |
+| feature                                                              | the question it answers                             |
+|----------------------------------------------------------------------|-----------------------------------------------------|
+| [000-meta](features/000-meta/prd.md)                                 | the workflow: docs tree, numbering, checks          |
+| [001-embed-coding-harness](features/001-embed-coding-harness/prd.md) | which editor and which build, embedded how          |
+| [002-component-builder](features/002-component-builder/prd.md)       | the builder page: files, preview, publish, drafts   |
+| [003-agent-harness](features/003-agent-harness/prd.md)               | the tool surface an agent develops a component on   |
+| [004-feedback-recording](features/004-feedback-recording/prd.md)     | what a person sends when a step above goes wrong    |
+| [005-embeddable-library](features/005-embeddable-library/prd.md)     | the registry as a library: the stores, the resolver |
 
 The order is the dependency order: 002 stands on 001's choices, and
 003 on 002's surface. 001 can start as soon as its kb page's open
 questions are settled. **004 is built**, and it stands on none of the
 other three: 003 reads the reports it writes, and 002's builds are a
-branch it leaves room for.
+branch it leaves room for. **005 is built too**, and the assemblies
+over it — the registry service, the playground, the wasm module and
+the rest, features 007 to 012 — are indexed in
+[features/README.md](features/README.md).
