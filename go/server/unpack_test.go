@@ -82,11 +82,11 @@ func assertNothingWritten(t *testing.T, st *store.Store, root string) {
 		found []string
 		err   error
 	)
-	if len(st.Index()) != 0 {
-		t.Errorf("the index holds %d components, want none", len(st.Index()))
+	if len(indexOf(t, st)) != 0 {
+		t.Errorf("the index holds %d components, want none", len(indexOf(t, st)))
 	}
-	if len(st.Bindings()) != 0 {
-		t.Errorf("the store holds %d bindings, want none", len(st.Bindings()))
+	if len(bindingsOf(t, st)) != 0 {
+		t.Errorf("the store holds %d bindings, want none", len(bindingsOf(t, st)))
 	}
 	// Every file the store writes is under blobs/ or c/. index.json is
 	// the one file Open writes on a fresh root, so it is not a write a

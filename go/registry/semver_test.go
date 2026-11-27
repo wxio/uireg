@@ -1,6 +1,8 @@
-package store
+package registry
 
-import "testing"
+import (
+	"testing"
+)
 
 // TestParseVersion reads the one form a version takes, and refuses
 // every other.
@@ -45,8 +47,8 @@ func TestParseVersion(t *testing.T) {
 	}
 }
 
-// TestCompare is the order Latest picks the highest version by. 1.10.0
-// is above 1.2.0, which a sort by text gets wrong.
+// TestCompare is the order LatestMatch picks the highest version by.
+// 1.10.0 is above 1.2.0, which a sort by text gets wrong.
 func TestCompare(t *testing.T) {
 	var cases = []struct {
 		a    string
@@ -138,7 +140,7 @@ func TestRangeMatches(t *testing.T) {
 	}
 }
 
-// TestParseRangeRefusals holds the forms the store does not take. A
+// TestParseRangeRefusals holds the forms the rule does not take. A
 // range it cannot read is refused at the bind, so no resolution has
 // to guess.
 func TestParseRangeRefusals(t *testing.T) {
@@ -162,6 +164,53 @@ func TestParseRangeRefusals(t *testing.T) {
 			if r, err = parseRange(c); err == nil {
 				t.Errorf("parseRange(%q): accepted as %v", c, r)
 			}
+			if err = CheckRange(c); err == nil {
+				t.Errorf("CheckRange(%q): accepted", c)
+			}
 		})
+	}
+}
+
+// TestLatestMatch picks the highest version a range matches, over a
+// bare list: the function every store's Latest goes through.
+func TestLatestMatch(t *testing.T) {
+	var (
+		versions = []string{"1.0.0", "1.1.0", "1.1.3", "2.0.0", "2.1.0"}
+		cases    = []struct {
+			rng  string
+			want string
+		}{
+			{rng: "*", want: "2.1.0"},
+			{rng: "^1.0.0", want: "1.1.3"},
+			{rng: "^2.0.0", want: "2.1.0"},
+			{rng: "~1.1.0", want: "1.1.3"},
+			{rng: "1.1.0", want: "1.1.0"},
+		}
+	)
+	for _, c := range cases {
+		t.Run(c.rng, func(t *testing.T) {
+			var (
+				got string
+				ok  bool
+				err error
+			)
+			if got, ok, err = LatestMatch(versions, c.rng); err != nil || !ok {
+				t.Fatalf("LatestMatch(%q): ok=%v err=%v", c.rng, ok, err)
+			}
+			if got != c.want {
+				t.Errorf("LatestMatch(%q): got %s, want %s", c.rng, got, c.want)
+			}
+		})
+	}
+	var (
+		got string
+		ok  bool
+		err error
+	)
+	if got, ok, err = LatestMatch(versions, "^3.0.0"); ok || err != nil {
+		t.Errorf("LatestMatch(^3.0.0): got %q ok=%v err=%v, want a miss", got, ok, err)
+	}
+	if _, _, err = LatestMatch(versions, ">=1.0.0"); err == nil {
+		t.Error("LatestMatch(>=1.0.0): the range was read")
 	}
 }

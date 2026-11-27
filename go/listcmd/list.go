@@ -25,7 +25,7 @@ import (
 
 	"uireg/adl/uireg"
 	"uireg/client"
-	"uireg/store"
+	"uireg/registry"
 )
 
 // ListCmd is the flags of `uireg list`.
@@ -58,7 +58,7 @@ func (c *ListCmd) Run() error {
 func (c *ListCmd) run(out io.Writer) error {
 	var (
 		cl    = client.New(c.Registry)
-		comps []store.Component
+		comps []registry.Component
 		bs    []uireg.Binding
 		err   error
 	)
@@ -75,7 +75,7 @@ func (c *ListCmd) run(out io.Writer) error {
 		}
 		for _, b := range bs {
 			fmt.Fprintf(out, "%-44s %s@%s\n",
-				store.KeyOf(b).String(), b.Component, b.VersionRange)
+				registry.KeyOf(b).String(), b.Component, b.VersionRange)
 		}
 		return nil
 	}
@@ -98,10 +98,10 @@ func (c *ListCmd) run(out io.Writer) error {
 // printIndex writes the index as GET /v1/index.json answers it. The
 // index is the store's own shape and not a type of the protocol, prd
 // section 5.1, so it goes through encoding/json and not an ADL codec.
-func printIndex(out io.Writer, comps []store.Component) error {
+func printIndex(out io.Writer, comps []registry.Component) error {
 	var (
 		body = struct {
-			Components []store.Component `json:"components"`
+			Components []registry.Component `json:"components"`
 		}{
 			Components: comps,
 		}

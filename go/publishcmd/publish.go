@@ -26,7 +26,7 @@ import (
 	"uireg/client"
 	"uireg/keys"
 	"uireg/pack"
-	"uireg/store"
+	"uireg/registry"
 )
 
 // PublishCmd is the flags of `uireg publish`.
@@ -140,7 +140,7 @@ func bindings(m uireg.Manifest) ([]uireg.Binding, error) {
 		return nil, fmt.Errorf("the manifest names no renders; there is no key to bind")
 	}
 	for _, t := range m.Renders {
-		out = append(out, store.BindingOf(
+		out = append(out, registry.BindingOf(
 			keys.Bare(t),
 			m.Name,
 			"^"+major(m.Version)+".0.0",
@@ -150,7 +150,7 @@ func bindings(m uireg.Manifest) ([]uireg.Binding, error) {
 }
 
 // major is a version's first part. The version went through
-// store.CheckVersion in the pack, so it has three parts here.
+// registry.CheckVersion in the pack, so it has three parts here.
 func major(version string) string {
 	var parts = strings.SplitN(version, ".", 2)
 	return parts[0]

@@ -9,7 +9,7 @@ import (
 	"uireg/adl/uireg"
 	"uireg/client"
 	"uireg/keys"
-	"uireg/store"
+	"uireg/registry"
 )
 
 // ShowCmd is the flags of `uireg show`: one version's manifest.
@@ -97,7 +97,7 @@ func parseTarget(cl *client.Client, text string) (string, string, error) {
 		return "", "", fmt.Errorf("no component is named; write <name>[@<version>]")
 	}
 	if name, version, found = strings.Cut(text, "@"); !found {
-		if err = store.CheckName(name); err != nil {
+		if err = registry.CheckName(name); err != nil {
 			return "", "", err
 		}
 		if version, err = cl.Latest(name); err != nil {
@@ -105,10 +105,10 @@ func parseTarget(cl *client.Client, text string) (string, string, error) {
 		}
 		return name, version, nil
 	}
-	if err = store.CheckName(name); err != nil {
+	if err = registry.CheckName(name); err != nil {
 		return "", "", err
 	}
-	if err = store.CheckVersion(version); err != nil {
+	if err = registry.CheckVersion(version); err != nil {
 		return "", "", fmt.Errorf(
 			"%w; uireg show and uireg fetch read one version, and uireg resolve reads a range",
 			err,

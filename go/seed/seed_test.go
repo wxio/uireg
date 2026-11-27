@@ -12,6 +12,7 @@ import (
 
 	"uireg/adl/uireg"
 	"uireg/keys"
+	"uireg/registry"
 	"uireg/store"
 )
 
@@ -33,6 +34,34 @@ func newStore(t *testing.T) *store.Store {
 		t.Fatalf("store.Open: %v", err)
 	}
 	return st
+}
+
+// bindingsOf reads the table and fails the test on an error, which
+// the disk store never answers.
+func bindingsOf(t *testing.T, st *store.Store) []uireg.Binding {
+	t.Helper()
+	var (
+		bs  []uireg.Binding
+		err error
+	)
+	if bs, err = st.Bindings(); err != nil {
+		t.Fatalf("Bindings: %v", err)
+	}
+	return bs
+}
+
+// indexOf reads the index and fails the test on an error, which the
+// disk store never answers.
+func indexOf(t *testing.T, st *store.Store) []registry.Component {
+	t.Helper()
+	var (
+		comps []registry.Component
+		err   error
+	)
+	if comps, err = st.Index(); err != nil {
+		t.Fatalf("Index: %v", err)
+	}
+	return comps
 }
 
 // write writes one unpacked package into dir/<sub>, as
@@ -58,10 +87,10 @@ func write(t *testing.T, dir, sub, name, version string, renders []uireg.TypeNam
 		renders,
 		[]string{},
 		[]string{},
-		uireg.MakeAll_FileRef("component.js", store.HashBytes(js), uint64(len(js))),
+		uireg.MakeAll_FileRef("component.js", registry.HashBytes(js), uint64(len(js))),
 		types.Make_Maybe_nothing[uireg.FileRef](),
 		[]uireg.FileRef{
-			uireg.MakeAll_FileRef("adl/ui_cust_comp.adl", store.HashBytes(adl), uint64(len(adl))),
+			uireg.MakeAll_FileRef("adl/ui_cust_comp.adl", registry.HashBytes(adl), uint64(len(adl))),
 		},
 	)
 	if data, err = gojson.Marshal(&m, uireg.Encode_Manifest); err != nil {
@@ -116,8 +145,8 @@ func TestSeedPublishesAndBinds(t *testing.T) {
 	}
 	for _, want := range []string{"ui_cust_comp.Geoloc", "demo.Geoloc"} {
 		var found bool
-		for _, b := range st.Bindings() {
-			if store.KeyOf(b).String() == want {
+		for _, b := range bindingsOf(t, st) {
+			if registry.KeyOf(b).String() == want {
 				found = true
 				if b.VersionRange != "^1.0.0" {
 					t.Errorf("%s has the range %q, want ^1.0.0", want, b.VersionRange)
@@ -155,8 +184,8 @@ func TestSeedIsIdempotent(t *testing.T) {
 	if len(got.Held) != 1 {
 		t.Errorf("held %v, want the one version it left alone", got.Held)
 	}
-	if len(st.Bindings()) != 2 {
-		t.Errorf("the second run changed the binding table: %d keys", len(st.Bindings()))
+	if len(bindingsOf(t, st)) != 2 {
+		t.Errorf("the second run changed the binding table: %d keys", len(bindingsOf(t, st)))
 	}
 }
 
@@ -167,7 +196,7 @@ func TestSeedLeavesAMovedBinding(t *testing.T) {
 	var (
 		st    = newStore(t)
 		dir   = t.TempDir()
-		moved = store.BindingOf(
+		moved = registry.BindingOf(
 			keys.Bare(uireg.MakeAll_TypeName("demo", "Geoloc")),
 			"ui_cust_comp.Geoloc.leaflet",
 			"^2.0.0",
@@ -184,8 +213,8 @@ func TestSeedLeavesAMovedBinding(t *testing.T) {
 	if _, err = Run(st, dir); err != nil {
 		t.Fatalf("the second run: %v", err)
 	}
-	for _, b := range st.Bindings() {
-		if store.KeyOf(b).String() == "demo.Geoloc" && b.Component != "ui_cust_comp.Geoloc.leaflet" {
+	for _, b := range bindingsOf(t, st) {
+		if registry.KeyOf(b).String() == "demo.Geoloc" && b.Component != "ui_cust_comp.Geoloc.leaflet" {
 			t.Errorf("the seed took the key back: it points at %s", b.Component)
 		}
 	}
@@ -218,8 +247,8 @@ func TestSeedRefusesABadHash(t *testing.T) {
 	if len(got.Skipped) != 1 || !strings.Contains(got.Skipped[0], "component.js") {
 		t.Fatalf("skipped %v, want one line naming component.js", got.Skipped)
 	}
-	if len(st.Index()) != 0 {
-		t.Errorf("the store holds %d components, want none", len(st.Index()))
+	if len(indexOf(t, st)) != 0 {
+		t.Errorf("the store holds %d components, want none", len(indexOf(t, st)))
 	}
 }
 
@@ -318,8 +347,8 @@ func TestSeedTwoComponents(t *testing.T) {
 	if len(got.Bound) != 4 {
 		t.Errorf("bound %v, want four keys", got.Bound)
 	}
-	if len(st.Index()) != 2 {
-		t.Errorf("the index holds %d components, want 2", len(st.Index()))
+	if len(indexOf(t, st)) != 2 {
+		t.Errorf("the index holds %d components, want 2", len(indexOf(t, st)))
 	}
 }
 

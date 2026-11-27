@@ -15,7 +15,9 @@ built on nothing but this library: the registry service
 [`../../overview.md`](../../overview.md) is the argument for the
 registry; this feature is the argument for its shape.
 
-**Status.** Ready to implement. Written 2026-11-27 as a stub;
+**Status.** In progress: phase 1, the seam, landed 2026-11-27 —
+`go/registry` holds the interfaces, the resolver and the shared
+rules, and `serve` answers unchanged. Written 2026-11-27 as a stub;
 sections 1 to 6 written later the same day, and
 [plan.md](plan.md)'s phases filled with them. **First in the
 implementation order**: this feature, then the wasm module

@@ -7,6 +7,7 @@ import (
 
 	"uireg/adl/uireg"
 	"uireg/keys"
+	"uireg/registry"
 )
 
 // bindRow is one line of a case's binding table: a key in the written
@@ -55,11 +56,25 @@ func resolveStore(t *testing.T, c resolveCase) *Store {
 		if k, err = keys.Parse(b.key); err != nil {
 			t.Fatalf("keys.Parse(%q): %v", b.key, err)
 		}
-		if err = s.Bind(BindingOf(k, b.component, b.rng)); err != nil {
+		if err = s.Bind(registry.BindingOf(k, b.component, b.rng)); err != nil {
 			t.Fatalf("Bind(%q): %v", b.key, err)
 		}
 	}
 	return s
+}
+
+// bindingsOf reads the table and fails the test on an error, which
+// the disk store never answers.
+func bindingsOf(t *testing.T, s *Store) []uireg.Binding {
+	t.Helper()
+	var (
+		bs  []uireg.Binding
+		err error
+	)
+	if bs, err = s.Bindings(); err != nil {
+		t.Fatalf("Bindings: %v", err)
+	}
+	return bs
 }
 
 // askOf builds the Ask of one case.
@@ -303,9 +318,12 @@ func TestResolvePrecedence(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.what, func(t *testing.T) {
 			var (
-				s   = resolveStore(t, c)
-				got = s.Resolve(askOf(t, c))
+				s        = resolveStore(t, c)
+				got, err = s.Resolve(askOf(t, c))
 			)
+			if err != nil {
+				t.Fatalf("Resolve: %v", err)
+			}
 			if got.Base != "" {
 				t.Errorf("Base is %q; the store does not know the URL it is served at", got.Base)
 			}
@@ -365,10 +383,10 @@ func TestResolveTheDemosUpgrade(t *testing.T) {
 	}
 	// The ranges the two commands write: `publish` binds `^<major>.0.0`
 	// for every type in renders, and the beta bind names the same form.
-	if err = s.Bind(BindingOf(bare, "ui_cust_comp.Geoloc", "^1.0.0")); err != nil {
+	if err = s.Bind(registry.BindingOf(bare, "ui_cust_comp.Geoloc", "^1.0.0")); err != nil {
 		t.Fatalf("Bind the bare key: %v", err)
 	}
-	if err = s.Bind(BindingOf(flag, "ui_cust_comp.Geoloc.leaflet", "^2.0.0")); err != nil {
+	if err = s.Bind(registry.BindingOf(flag, "ui_cust_comp.Geoloc.leaflet", "^2.0.0")); err != nil {
 		t.Fatalf("Bind the flag key: %v", err)
 	}
 
@@ -403,10 +421,13 @@ func TestResolveTheDemosUpgrade(t *testing.T) {
 	}
 	for _, c := range cases {
 		t.Run(c.what, func(t *testing.T) {
-			var got = s.Resolve(askOf(t, resolveCase{
+			var got, err = s.Resolve(askOf(t, resolveCase{
 				flags: c.flags,
 				types: []string{"ui_cust_comp.Geoloc"},
 			}))
+			if err != nil {
+				t.Fatalf("Resolve: %v", err)
+			}
 			if len(got.Hits) != 1 {
 				t.Fatalf("the answer holds %d hits, want 1: %v", len(got.Hits), got.Hits)
 			}
@@ -445,13 +466,13 @@ func TestBindReplacesOneKey(t *testing.T) {
 	if k, err = keys.Parse("ui_cust_comp.Geoloc"); err != nil {
 		t.Fatalf("keys.Parse: %v", err)
 	}
-	if err = s.Bind(BindingOf(k, "ui_cust_comp.Geoloc", "^1.0.0")); err != nil {
+	if err = s.Bind(registry.BindingOf(k, "ui_cust_comp.Geoloc", "^1.0.0")); err != nil {
 		t.Fatalf("Bind: %v", err)
 	}
-	if err = s.Bind(BindingOf(k, "ui_cust_comp.Geoloc.leaflet", "^2.0.0")); err != nil {
+	if err = s.Bind(registry.BindingOf(k, "ui_cust_comp.Geoloc.leaflet", "^2.0.0")); err != nil {
 		t.Fatalf("Bind again: %v", err)
 	}
-	if bs = s.Bindings(); len(bs) != 1 {
+	if bs = bindingsOf(t, s); len(bs) != 1 {
 		t.Fatalf("the table holds %d bindings, want 1", len(bs))
 	}
 	if bs[0].Component != "ui_cust_comp.Geoloc.leaflet" {
@@ -462,11 +483,11 @@ func TestBindReplacesOneKey(t *testing.T) {
 	if s2, err = Open(s.Root()); err != nil {
 		t.Fatalf("Open again: %v", err)
 	}
-	if bs = s2.Bindings(); len(bs) != 1 || bs[0].Component != "ui_cust_comp.Geoloc.leaflet" {
+	if bs = bindingsOf(t, s2); len(bs) != 1 || bs[0].Component != "ui_cust_comp.Geoloc.leaflet" {
 		t.Errorf("after a second Open the table is %v", bs)
 	}
-	if KeyOf(bs[0]) != k {
-		t.Errorf("the binding's key reads back as %s, want %s", KeyOf(bs[0]).String(), k.String())
+	if registry.KeyOf(bs[0]) != k {
+		t.Errorf("the binding's key reads back as %s, want %s", registry.KeyOf(bs[0]).String(), k.String())
 	}
 }
 
@@ -486,10 +507,10 @@ func TestUnbind(t *testing.T) {
 	if flag, err = keys.Parse("flag:beta-map/ui_cust_comp.Geoloc"); err != nil {
 		t.Fatalf("keys.Parse: %v", err)
 	}
-	if err = s.Bind(BindingOf(bare, "ui_cust_comp.Geoloc", "*")); err != nil {
+	if err = s.Bind(registry.BindingOf(bare, "ui_cust_comp.Geoloc", "*")); err != nil {
 		t.Fatalf("Bind: %v", err)
 	}
-	if err = s.Bind(BindingOf(flag, "ui_cust_comp.Geoloc", "*")); err != nil {
+	if err = s.Bind(registry.BindingOf(flag, "ui_cust_comp.Geoloc", "*")); err != nil {
 		t.Fatalf("Bind: %v", err)
 	}
 	if hit, err = s.Unbind(flag); err != nil || !hit {
@@ -498,8 +519,8 @@ func TestUnbind(t *testing.T) {
 	if hit, err = s.Unbind(flag); err != nil || hit {
 		t.Errorf("the second Unbind: hit=%v err=%v", hit, err)
 	}
-	if len(s.Bindings()) != 1 || KeyOf(s.Bindings()[0]) != bare {
-		t.Errorf("the table is %v", s.Bindings())
+	if bs := bindingsOf(t, s); len(bs) != 1 || registry.KeyOf(bs[0]) != bare {
+		t.Errorf("the table is %v", bs)
 	}
 }
 
@@ -566,47 +587,9 @@ func TestBindRefusals(t *testing.T) {
 			if err = s.Bind(c.binding); err == nil {
 				t.Fatal("the bind was accepted")
 			}
-			if len(s.Bindings()) != 0 {
-				t.Errorf("the refused bind left %v in the table", s.Bindings())
+			if bs := bindingsOf(t, s); len(bs) != 0 {
+				t.Errorf("the refused bind left %v in the table", bs)
 			}
 		})
-	}
-}
-
-// TestCandidatesOrder is the key order of prd section 4, written out:
-// the user, then each role in the ask's order, then each flag in the
-// ask's order, then the bare key.
-func TestCandidatesOrder(t *testing.T) {
-	var (
-		tn   uireg.TypeName
-		got  []string
-		want = []string{
-			"user:dj@wx.io/ui_cust_comp.Geoloc",
-			"role:admin/ui_cust_comp.Geoloc",
-			"role:analyst/ui_cust_comp.Geoloc",
-			"flag:beta-map/ui_cust_comp.Geoloc",
-			"flag:expert-map/ui_cust_comp.Geoloc",
-			"ui_cust_comp.Geoloc",
-		}
-		err error
-	)
-	if tn, err = keys.ParseTypeName("ui_cust_comp.Geoloc"); err != nil {
-		t.Fatalf("keys.ParseTypeName: %v", err)
-	}
-	for _, k := range candidates(uireg.MakeAll_Ask(
-		[]uireg.TypeName{tn},
-		types.Make_Maybe_just("dj@wx.io"),
-		[]string{"admin", "analyst"},
-		[]string{"beta-map", "expert-map"},
-	), tn) {
-		got = append(got, k.String())
-	}
-	if len(got) != len(want) {
-		t.Fatalf("the candidates are %v, want %v", got, want)
-	}
-	for i := range want {
-		if got[i] != want[i] {
-			t.Errorf("candidate %d: got %s, want %s", i, got[i], want[i])
-		}
 	}
 }

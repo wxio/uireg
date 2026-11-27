@@ -1,24 +1,12 @@
 package store
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
 	"fmt"
 	"os"
 	"path/filepath"
-)
 
-// HashBytes is the name a blob is stored under: the lower-case hex of
-// the SHA-256 of the bytes.
-//
-// It is exported because `uireg pack` writes the same hash into a
-// manifest that the store checks a member by, prd section 3.1. One
-// hasher, in one place: a publisher and a registry that hashed two ways
-// would disagree about every member.
-func HashBytes(data []byte) string {
-	var sum = sha256.Sum256(data)
-	return hex.EncodeToString(sum[:])
-}
+	"uireg/registry"
+)
 
 // checkHash refuses a hash that is not 64 lower-case hex digits. A
 // hash reaches blobPath from a manifest, and a manifest reaches the
@@ -63,7 +51,7 @@ func writeBlob(root, hash string, data []byte) (bool, error) {
 	if err = checkHash(hash); err != nil {
 		return false, err
 	}
-	if got = HashBytes(data); got != hash {
+	if got = registry.HashBytes(data); got != hash {
 		return false, fmt.Errorf("the bytes hash to %s, and the name given is %s", got, hash)
 	}
 	path = blobPath(root, hash)
@@ -96,7 +84,7 @@ func readBlob(root, hash string) ([]byte, error) {
 	if data, err = os.ReadFile(blobPath(root, hash)); err != nil {
 		return nil, err
 	}
-	if got = HashBytes(data); got != hash {
+	if got = registry.HashBytes(data); got != hash {
 		return nil, fmt.Errorf("the blob %s holds bytes that hash to %s", hash, got)
 	}
 	return data, nil

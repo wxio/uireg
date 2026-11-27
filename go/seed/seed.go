@@ -42,6 +42,7 @@ import (
 	"uireg/adl/uireg"
 	"uireg/keys"
 	"uireg/pack"
+	"uireg/registry"
 	"uireg/store"
 )
 
@@ -176,7 +177,7 @@ func read(dir string) (map[string][]byte, error) {
 // the same rule and before anything is written.
 func check(m uireg.Manifest, files map[string][]byte) error {
 	var (
-		want  = refs(m)
+		want  = registry.Members(m)
 		named = make([]string, 0, len(want))
 		data  []byte
 		ok    bool
@@ -185,7 +186,7 @@ func check(m uireg.Manifest, files map[string][]byte) error {
 		if data, ok = files[r.Path]; !ok {
 			return fmt.Errorf("the manifest names %s, which the directory does not hold", r.Path)
 		}
-		if got := store.HashBytes(data); got != r.Sha256 {
+		if got := registry.HashBytes(data); got != r.Sha256 {
 			return fmt.Errorf(
 				"%s hashes to %s, and the manifest says %s", r.Path, got[:12], r.Sha256[:12],
 			)
@@ -208,18 +209,6 @@ func check(m uireg.Manifest, files map[string][]byte) error {
 	return nil
 }
 
-// refs is every member the manifest names, in the order a package holds
-// them.
-func refs(m uireg.Manifest) []uireg.FileRef {
-	var out = make([]uireg.FileRef, 0, 2+len(m.Adl))
-	out = append(out, m.JsModule)
-	if styles, ok := m.Styles.Cast_just(); ok {
-		out = append(out, styles)
-	}
-	out = append(out, m.Adl...)
-	return out
-}
-
 // publish writes the version, unless the registry holds it already.
 //
 // **A version the registry holds is left as it is**, even when the
@@ -228,17 +217,17 @@ func refs(m uireg.Manifest) []uireg.FileRef {
 // version it left.
 func publish(st *store.Store, m uireg.Manifest, files map[string][]byte, out *Result) error {
 	var (
-		dup *store.DuplicateError
+		dup *registry.DuplicateError
 		err error
 	)
 	if _, err = st.Get(m.Name, m.Version); err == nil {
 		out.Held = append(out.Held, m.Name+" "+m.Version)
 		return nil
 	}
-	if !errors.Is(err, store.ErrNotFound) {
+	if !errors.Is(err, registry.ErrNotFound) {
 		return err
 	}
-	if err = st.Put(m, files); err != nil {
+	if err = st.Publish(m, files); err != nil {
 		// A publish that lost a race with another writer is the same
 		// answer as a version held: the registry has it.
 		if errors.As(err, &dup) {
@@ -261,15 +250,19 @@ func publish(st *store.Store, m uireg.Manifest, files map[string][]byte, out *Re
 func bind(st *store.Store, m uireg.Manifest, out *Result) error {
 	var (
 		held = map[string]bool{}
+		bs   []uireg.Binding
 		err  error
 	)
-	for _, b := range st.Bindings() {
-		held[store.KeyOf(b).String()] = true
+	if bs, err = st.Bindings(); err != nil {
+		return err
+	}
+	for _, b := range bs {
+		held[registry.KeyOf(b).String()] = true
 	}
 	for _, t := range m.Renders {
 		var (
 			key = keys.Bare(t)
-			b   = store.BindingOf(key, m.Name, "^"+major(m.Version)+".0.0")
+			b   = registry.BindingOf(key, m.Name, "^"+major(m.Version)+".0.0")
 		)
 		if held[key.String()] {
 			continue
@@ -284,7 +277,7 @@ func bind(st *store.Store, m uireg.Manifest, out *Result) error {
 }
 
 // major is a version's first part. A manifest went through
-// store.CheckVersion in the publish that wrote it, so a version with no
+// registry.CheckVersion in the publish that wrote it, so a version with no
 // dot cannot reach a store; this answers the whole string for one that
 // does, and the bind then fails where a reader can see it.
 func major(version string) string {

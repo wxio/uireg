@@ -17,6 +17,7 @@ import (
 	"uireg/pack"
 	"uireg/packcmd"
 	"uireg/publishcmd"
+	"uireg/registry"
 	"uireg/server"
 	"uireg/store"
 )
@@ -120,7 +121,7 @@ func TestEndToEnd(t *testing.T) {
 		JSON:     true,
 	})
 	var index struct {
-		Components []store.Component `json:"components"`
+		Components []registry.Component `json:"components"`
 	}
 	if err := json.Unmarshal([]byte(out), &index); err != nil {
 		t.Fatalf("uireg list --json is not JSON: %v\n%s", err, out)
@@ -471,7 +472,8 @@ func newRegistry(t *testing.T) (string, string) {
 		t.Fatalf("store.Open: %v", err)
 	}
 	var srv = httptest.NewServer(server.New(server.Config{
-		Store: st,
+		Store:  st,
+		Writer: st,
 	}))
 	t.Cleanup(srv.Close)
 	return srv.URL, root

@@ -12,6 +12,7 @@ import (
 	adlfb "uireg/adl/feedback"
 	"uireg/adl/uireg"
 	"uireg/keys"
+	"uireg/registry"
 	"uireg/store"
 )
 
@@ -218,11 +219,15 @@ func refusedAs(c adlfb.Call) string {
 // bindings in the file's order.
 func registryOf(s *store.Store) (adlfb.Registry, error) {
 	var (
-		out = adlfb.Make_Registry()
-		v   store.Version
-		err error
+		out   = adlfb.Make_Registry()
+		comps []registry.Component
+		v     store.Version
+		err   error
 	)
-	for _, c := range s.Index() {
+	if comps, err = s.Index(); err != nil {
+		return out, err
+	}
+	for _, c := range comps {
 		var held = adlfb.Make_Component(c.Name)
 		for _, text := range c.Versions {
 			if v, err = s.Get(c.Name, text); err != nil {
@@ -235,7 +240,9 @@ func registryOf(s *store.Store) (adlfb.Registry, error) {
 		}
 		out.Components = append(out.Components, held)
 	}
-	out.Bindings = s.Bindings()
+	if out.Bindings, err = s.Bindings(); err != nil {
+		return out, err
+	}
 	return out, nil
 }
 

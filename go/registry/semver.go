@@ -1,4 +1,4 @@
-package store
+package registry
 
 import (
 	"fmt"
@@ -6,10 +6,11 @@ import (
 	"strings"
 )
 
-// version is a semver of three numbers. The store takes no prerelease
-// and no build metadata: prd section 3.2 writes a version as "1.0.0",
-// and a spike needs no more. A version with a suffix is refused, so a
-// person learns of the limit at the publish and not at the resolve.
+// version is a semver of three numbers. The registry takes no
+// prerelease and no build metadata: a version is written as "1.0.0",
+// and the protocol needs no more. A version with a suffix is refused,
+// so a person learns of the limit at the publish and not at the
+// resolve.
 type version struct {
 	major uint64
 	minor uint64
@@ -72,8 +73,7 @@ func (v version) compare(o version) int {
 }
 
 // versionRange is the subset of semver a binding's range needs. The
-// four written forms are the ones prd section 9 and the plan's phase 2
-// name:
+// four written forms:
 //
 //	"*"        every version
 //	"1.2.3"    that version alone
@@ -169,6 +169,57 @@ func caretHigh(v version) version {
 			patch: v.patch + 1,
 		}
 	}
+}
+
+// LatestMatch answers the highest of the versions that the range
+// matches. ok is false when none does; the error is a range the rule
+// cannot read. A version text the rule cannot read is passed over: a
+// store checks a version at the publish, so such a text is not one of
+// its own.
+func LatestMatch(versions []string, rng string) (string, bool, error) {
+	var (
+		r     versionRange
+		best  version
+		found bool
+		v     version
+		err   error
+	)
+	if r, err = parseRange(rng); err != nil {
+		return "", false, err
+	}
+	for _, text := range versions {
+		if v, err = parseVersion(text); err != nil {
+			continue
+		}
+		if !r.matches(v) {
+			continue
+		}
+		if !found || v.compare(best) > 0 {
+			best, found = v, true
+		}
+	}
+	if !found {
+		return "", false, nil
+	}
+	return best.String(), true, nil
+}
+
+// CompareVersions orders two written versions by their numbers, and
+// falls back to the text for one the rule cannot read. An index's
+// versions sort by it, lowest first.
+func CompareVersions(a, b string) int {
+	var (
+		va  version
+		vb  version
+		err error
+	)
+	if va, err = parseVersion(a); err != nil {
+		return strings.Compare(a, b)
+	}
+	if vb, err = parseVersion(b); err != nil {
+		return strings.Compare(a, b)
+	}
+	return va.compare(vb)
 }
 
 // isDigits answers whether s is one or more decimal digits.

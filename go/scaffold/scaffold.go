@@ -43,7 +43,7 @@ import (
 
 	"uireg/adl/uireg"
 	"uireg/keys"
-	"uireg/store"
+	"uireg/registry"
 )
 
 // templates holds every source of prd section 8. `all:` is needed
@@ -146,7 +146,7 @@ func NewParams(name, renders, api, hostPackage string) (Params, error) {
 		list  []uireg.TypeName
 		err   error
 	)
-	if err = store.CheckName(name); err != nil {
+	if err = registry.CheckName(name); err != nil {
 		return p, err
 	}
 	if renders == "" {

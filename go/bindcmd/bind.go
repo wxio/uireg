@@ -28,7 +28,7 @@ import (
 	"uireg/adl/uireg"
 	"uireg/client"
 	"uireg/keys"
-	"uireg/store"
+	"uireg/registry"
 )
 
 // Selector is the three flags that name a key's selector, and the type
@@ -170,7 +170,7 @@ func (c *BindCmd) run(out io.Writer) error {
 	} else if k, err = c.Selector.key(name); err != nil {
 		return err
 	}
-	b = store.BindingOf(k, name, rng)
+	b = registry.BindingOf(k, name, rng)
 	if err = cl.Bind(b); err != nil {
 		return err
 	}
@@ -242,7 +242,7 @@ func (c *UnbindCmd) run(out io.Writer) error {
 		return err
 	}
 	for i := range bs {
-		if store.KeyOf(bs[i]) == k {
+		if registry.KeyOf(bs[i]) == k {
 			held = &bs[i]
 			break
 		}
@@ -284,7 +284,7 @@ func parseTarget(s string) (string, string, error) {
 	if rng == "" {
 		return "", "", fmt.Errorf("the component %q ends in @ and names no range", s)
 	}
-	if err = store.CheckName(name); err != nil {
+	if err = registry.CheckName(name); err != nil {
 		return "", "", err
 	}
 	return name, rng, nil

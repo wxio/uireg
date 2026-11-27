@@ -1,12 +1,15 @@
 // Package server is the HTTP half of uireg: the eight routes of
 // docs/features/071-spike-uireg prd section 5.2 over one
-// [store.Store].
+// [registry.Store] and its [registry.Writer].
 //
-// It is a thin layer. The store holds the resolution rule, the name
-// check and the member lookup; this package reads a request, calls one
-// method, and writes the answer. The one thing it adds is the URL: the
-// store does not know the address it is served at, so the server fills
-// in `Answer.base` ([baseURL]) before it encodes an answer.
+// It is a thin adapter, and it mounts on a caller's mux: `uireg
+// serve` is one assembly of it over the database store, and an
+// embedding host is another (docs/features/005-embeddable-library prd
+// section 1). The store holds the resolution rule, the name check and
+// the member lookup; this package reads a request, calls one method,
+// and writes the answer. The one thing it adds is the URL: a store
+// does not know the address it is served at, so the server fills in
+// `Answer.base` ([baseURL]) before it encodes an answer.
 //
 //	GET    /v1/index.json                  every component, and its versions
 //	GET    /v1/bindings.json               every binding
@@ -56,7 +59,7 @@ import (
 
 	"uireg/adl/uireg"
 	"uireg/keys"
-	"uireg/store"
+	"uireg/registry"
 )
 
 // DefaultMaxUpload is the bytes POST /v1/publish reads from a body, prd
@@ -79,10 +82,15 @@ const manifestMember = "manifest.json"
 // either, prd section 5.2.
 const fileCacheControl = "public, max-age=31536000, immutable"
 
-// Config is what [New] needs. Store is the only field with no default.
+// Config is what [New] needs. Store and Writer are the fields with no
+// default.
 type Config struct {
-	// Store is the registry the routes read and write.
-	Store *store.Store
+	// Store is the registry the read routes ask.
+	Store registry.Store
+	// Writer is the write side the mutating routes call: publish,
+	// bind and unbind. `uireg serve` passes the database store as
+	// both fields.
+	Writer registry.Writer
 	// MaxUpload is the bytes POST /v1/publish reads from a body. Zero
 	// is DefaultMaxUpload.
 	MaxUpload int64
@@ -131,11 +139,11 @@ type server struct {
 	feedbackMu sync.Mutex
 }
 
-// indexBody is the shape of GET /v1/index.json, and of the store's own
-// index.json. It is an object and not a bare list, so the route can
-// take a second field later without changing its readers.
+// indexBody is the shape of GET /v1/index.json, and of the database
+// store's own index.json. It is an object and not a bare list, so the
+// route can take a second field later without changing its readers.
 type indexBody struct {
-	Components []store.Component `json:"components"`
+	Components []registry.Component `json:"components"`
 }
 
 // New builds the routes over one store. Every pattern names its method,
@@ -193,9 +201,17 @@ func New(cfg Config) http.Handler {
 // index answers every component and its versions. The answer is
 // no-store: a publish changes it.
 func (s *server) index(w http.ResponseWriter, r *http.Request) {
+	var (
+		comps []registry.Component
+		err   error
+	)
+	if comps, err = s.cfg.Store.Index(); err != nil {
+		s.fail(w, r, http.StatusInternalServerError, err)
+		return
+	}
 	w.Header().Set("Cache-Control", "no-store")
 	s.writeJSON(w, r, http.StatusOK, indexBody{
-		Components: s.cfg.Store.Index(),
+		Components: comps,
 	})
 }
 
@@ -205,10 +221,14 @@ func (s *server) index(w http.ResponseWriter, r *http.Request) {
 // authenticates the caller.
 func (s *server) bindings(w http.ResponseWriter, r *http.Request) {
 	var (
-		bs   = s.cfg.Store.Bindings()
+		bs   []uireg.Binding
 		data []byte
 		err  error
 	)
+	if bs, err = s.cfg.Store.Bindings(); err != nil {
+		s.fail(w, r, http.StatusInternalServerError, err)
+		return
+	}
 	if data, err = gojson.Marshal(&bs, encodeBindings); err != nil {
 		s.fail(w, r, http.StatusInternalServerError, err)
 		return
@@ -272,14 +292,18 @@ func (s *server) resolveGet(w http.ResponseWriter, r *http.Request) {
 }
 
 // answer resolves one Ask and writes the Answer. It fills in
-// Answer.base, which the store leaves empty: the store does not know
+// Answer.base, which the store leaves empty: a store does not know
 // the URL it is served at.
 func (s *server) answer(w http.ResponseWriter, r *http.Request, ask uireg.Ask) {
 	var (
-		out  = s.cfg.Store.Resolve(ask)
+		out  uireg.Answer
 		data []byte
 		err  error
 	)
+	if out, err = s.cfg.Store.Resolve(ask); err != nil {
+		s.fail(w, r, http.StatusInternalServerError, err)
+		return
+	}
 	out.Base = s.baseURL(r)
 	if data, err = gojson.Marshal(&out, uireg.Encode_Answer); err != nil {
 		s.fail(w, r, http.StatusInternalServerError, err)
@@ -293,38 +317,44 @@ func (s *server) answer(w http.ResponseWriter, r *http.Request, ask uireg.Ask) {
 // file answers one member of one version, with its hash as the ETag and
 // a long Cache-Control: a version never changes.
 //
-// The name and the version are matched against the store's own patterns
-// before they are used, and the member is looked up in files.json, so
-// no path from a request is joined onto a directory, prd section 13.7.
+// The name and the version are matched against the registry's own
+// patterns before they are used, and the member is looked up in the
+// manifest, so no path from a request is joined onto a directory, prd
+// section 13.7.
 func (s *server) file(w http.ResponseWriter, r *http.Request) {
 	var (
 		name    = r.PathValue("name")
 		version = r.PathValue("version")
 		member  = r.PathValue("file")
-		v       store.Version
+		m       uireg.Manifest
 		hash    string
 		etag    string
 		data    []byte
-		ok      bool
 		err     error
 	)
-	if err = store.CheckName(name); err != nil {
+	if err = registry.CheckName(name); err != nil {
 		s.fail(w, r, http.StatusBadRequest, err)
 		return
 	}
-	if err = store.CheckVersion(version); err != nil {
+	if err = registry.CheckVersion(version); err != nil {
 		s.fail(w, r, http.StatusBadRequest, err)
 		return
 	}
-	if v, err = s.cfg.Store.Get(name, version); err != nil {
+	if m, err = s.cfg.Store.Manifest(name, version); err != nil {
 		s.failStore(w, r, err)
 		return
 	}
 	if member == manifestMember {
-		s.manifest(w, r, v)
+		s.manifest(w, r, m)
 		return
 	}
-	if hash, ok = v.Files[member]; !ok {
+	for _, ref := range registry.Members(m) {
+		if ref.Path == member {
+			hash = ref.Sha256
+			break
+		}
+	}
+	if hash == "" {
 		s.fail(w, r, http.StatusNotFound, fmt.Errorf(
 			"%s %s holds no member %q", name, version, member,
 		))
@@ -338,7 +368,7 @@ func (s *server) file(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNotModified)
 		return
 	}
-	if data, err = s.cfg.Store.File(name, version, member); err != nil {
+	if data, err = s.cfg.Store.Member(name, version, member); err != nil {
 		s.failStore(w, r, err)
 		return
 	}
@@ -357,17 +387,17 @@ func (s *server) file(w http.ResponseWriter, r *http.Request) {
 // the first member of a package, so a person, `uireg show` and `uireg
 // fetch` all read it where the other members are. A version never
 // changes, so the answer is immutable like the rest.
-func (s *server) manifest(w http.ResponseWriter, r *http.Request, v store.Version) {
+func (s *server) manifest(w http.ResponseWriter, r *http.Request, m uireg.Manifest) {
 	var (
 		data []byte
 		etag string
 		err  error
 	)
-	if data, err = gojson.Marshal(&v.Manifest, uireg.Encode_Manifest); err != nil {
+	if data, err = gojson.Marshal(&m, uireg.Encode_Manifest); err != nil {
 		s.fail(w, r, http.StatusInternalServerError, err)
 		return
 	}
-	etag = `"` + store.HashBytes(data) + `"`
+	etag = `"` + registry.HashBytes(data) + `"`
 	w.Header().Set("ETag", etag)
 	w.Header().Set("Cache-Control", fileCacheControl)
 	w.Header().Set("Content-Type", "application/json")
@@ -387,7 +417,7 @@ func (s *server) publish(w http.ResponseWriter, r *http.Request) {
 		files map[string][]byte
 		m     uireg.Manifest
 		data  []byte
-		dup   *store.DuplicateError
+		dup   *registry.DuplicateError
 		ok    bool
 		err   error
 	)
@@ -409,7 +439,7 @@ func (s *server) publish(w http.ResponseWriter, r *http.Request) {
 		))
 		return
 	}
-	if err = s.cfg.Store.Put(m, files); err != nil {
+	if err = s.cfg.Writer.Publish(m, files); err != nil {
 		if errors.As(err, &dup) {
 			s.fail(w, r, http.StatusConflict, err)
 			return
@@ -440,7 +470,7 @@ func (s *server) bind(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, http.StatusBadRequest, fmt.Errorf("the body is not a Binding: %w", err))
 		return
 	}
-	if err = s.cfg.Store.Bind(b); err != nil {
+	if err = s.cfg.Writer.Bind(b); err != nil {
 		s.fail(w, r, http.StatusBadRequest, err)
 		return
 	}
@@ -467,7 +497,7 @@ func (s *server) unbind(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, http.StatusBadRequest, err)
 		return
 	}
-	if _, err = s.cfg.Store.Unbind(k); err != nil {
+	if _, err = s.cfg.Writer.Unbind(k); err != nil {
 		s.fail(w, r, http.StatusInternalServerError, err)
 		return
 	}
@@ -596,7 +626,7 @@ func (s *server) fail(w http.ResponseWriter, r *http.Request, status int, err er
 // version or a member it does not hold, and 500 for anything else,
 // which is a broken tree and not a bad request.
 func (s *server) failStore(w http.ResponseWriter, r *http.Request, err error) {
-	if errors.Is(err, store.ErrNotFound) {
+	if errors.Is(err, registry.ErrNotFound) {
 		s.fail(w, r, http.StatusNotFound, err)
 		return
 	}

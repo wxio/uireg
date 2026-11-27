@@ -9,6 +9,7 @@ import (
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
 	"uireg/adl/uireg"
+	"uireg/registry"
 )
 
 // manifestFor builds the manifest of one version: one ES module, no
@@ -29,10 +30,10 @@ func manifestFor(name, ver, js, adl string) (uireg.Manifest, map[string][]byte) 
 		},
 		[]string{"mapWidget"},
 		[]string{"solid-js"},
-		uireg.MakeAll_FileRef("component.js", HashBytes([]byte(js)), uint64(len(js))),
+		uireg.MakeAll_FileRef("component.js", registry.HashBytes([]byte(js)), uint64(len(js))),
 		types.Make_Maybe_nothing[uireg.FileRef](),
 		[]uireg.FileRef{
-			uireg.MakeAll_FileRef("ui_cust_comp.adl", HashBytes([]byte(adl)), uint64(len(adl))),
+			uireg.MakeAll_FileRef("ui_cust_comp.adl", registry.HashBytes([]byte(adl)), uint64(len(adl))),
 		},
 	), files
 }
@@ -47,9 +48,23 @@ func put(t *testing.T, s *Store, name, ver, js string) {
 		err   error
 	)
 	m, files = manifestFor(name, ver, js, "module ui_cust_comp { struct Geoloc { Double lat; Double long; }; };")
-	if err = s.Put(m, files); err != nil {
-		t.Fatalf("Put(%s %s): %v", name, ver, err)
+	if err = s.Publish(m, files); err != nil {
+		t.Fatalf("Publish(%s %s): %v", name, ver, err)
 	}
+}
+
+// indexOf reads the index and fails the test on an error, which the
+// disk store never answers.
+func indexOf(t *testing.T, s *Store) []registry.Component {
+	t.Helper()
+	var (
+		got []registry.Component
+		err error
+	)
+	if got, err = s.Index(); err != nil {
+		t.Fatalf("Index: %v", err)
+	}
+	return got
 }
 
 // openTemp opens a store on a fresh directory.
@@ -82,14 +97,14 @@ func TestPutThenGet(t *testing.T) {
 	if v.Manifest.Version != "1.0.0" {
 		t.Errorf("the version read back is %q, want %q", v.Manifest.Version, "1.0.0")
 	}
-	if v.Files["component.js"] != HashBytes([]byte("export default {api:'1'}")) {
+	if v.Files["component.js"] != registry.HashBytes([]byte("export default {api:'1'}")) {
 		t.Errorf("files.json names %q for component.js", v.Files["component.js"])
 	}
-	if data, err = s.File("ui_cust_comp.Geoloc", "1.0.0", "component.js"); err != nil {
-		t.Fatalf("File: %v", err)
+	if data, err = s.Member("ui_cust_comp.Geoloc", "1.0.0", "component.js"); err != nil {
+		t.Fatalf("Member: %v", err)
 	}
 	if string(data) != "export default {api:'1'}" {
-		t.Errorf("File read %q", string(data))
+		t.Errorf("Member read %q", string(data))
 	}
 	// The tree is the whole state: a second Open reads the same
 	// version with no help from the first store.
@@ -118,22 +133,22 @@ func TestPutThenGet(t *testing.T) {
 func TestPutRefusesASecondPublish(t *testing.T) {
 	var (
 		s     = openTemp(t)
-		dup   *DuplicateError
+		dup   *registry.DuplicateError
 		m     uireg.Manifest
 		files map[string][]byte
 		err   error
 	)
 	put(t, s, "ui_cust_comp.Geoloc", "1.0.0", "the first bytes")
 	m, files = manifestFor("ui_cust_comp.Geoloc", "1.0.0", "other bytes", "module ui_cust_comp {};")
-	if err = s.Put(m, files); err == nil {
+	if err = s.Publish(m, files); err == nil {
 		t.Fatal("the second publish of 1.0.0 was accepted")
 	}
 	if !errors.As(err, &dup) {
-		t.Fatalf("the refusal is %T, want a *DuplicateError: %v", err, err)
+		t.Fatalf("the refusal is %T, want a *registry.DuplicateError: %v", err, err)
 	}
-	if dup.Sha256 != HashBytes([]byte("the first bytes")) {
+	if dup.Sha256 != registry.HashBytes([]byte("the first bytes")) {
 		t.Errorf("the refusal names the hash %s, want the stored %s",
-			dup.Sha256, HashBytes([]byte("the first bytes")))
+			dup.Sha256, registry.HashBytes([]byte("the first bytes")))
 	}
 	if dup.Name != "ui_cust_comp.Geoloc" || dup.Version != "1.0.0" {
 		t.Errorf("the refusal names %s %s", dup.Name, dup.Version)
@@ -143,7 +158,7 @@ func TestPutRefusesASecondPublish(t *testing.T) {
 	if v, err = s.Get("ui_cust_comp.Geoloc", "1.0.0"); err != nil {
 		t.Fatalf("Get: %v", err)
 	}
-	if v.Files["component.js"] != HashBytes([]byte("the first bytes")) {
+	if v.Files["component.js"] != registry.HashBytes([]byte("the first bytes")) {
 		t.Error("the refused publish changed the version it refused")
 	}
 }
@@ -162,7 +177,7 @@ func TestPutSharesABlob(t *testing.T) {
 		err   error
 	)
 	put(t, s, "ui_cust_comp.Geoloc", "1.0.0", js)
-	path = blobPath(s.Root(), HashBytes([]byte(js)))
+	path = blobPath(s.Root(), registry.HashBytes([]byte(js)))
 	if first, err = os.Stat(path); err != nil {
 		t.Fatalf("the blob of 1.0.0 is absent: %v", err)
 	}
@@ -195,7 +210,7 @@ func TestPutChecksTheMembers(t *testing.T) {
 		{
 			what: "a hash that is not the bytes",
 			change: func(m *uireg.Manifest, files map[string][]byte) {
-				m.JsModule = uireg.MakeAll_FileRef("component.js", HashBytes([]byte("other")), m.JsModule.Size)
+				m.JsModule = uireg.MakeAll_FileRef("component.js", registry.HashBytes([]byte("other")), m.JsModule.Size)
 			},
 		},
 		{
@@ -245,20 +260,20 @@ func TestPutChecksTheMembers(t *testing.T) {
 			)
 			m, files = manifestFor("ui_cust_comp.Geoloc", "1.0.0", "export default {}", "module ui_cust_comp {};")
 			c.change(&m, files)
-			if err = s.Put(m, files); err == nil {
+			if err = s.Publish(m, files); err == nil {
 				t.Fatal("the publish was accepted")
 			}
-			if len(s.Index()) != 0 {
-				t.Errorf("the refused publish left %v in the index", s.Index())
+			if got := indexOf(t, s); len(got) != 0 {
+				t.Errorf("the refused publish left %v in the index", got)
 			}
 		})
 	}
 }
 
-// TestFileLooksUpInFilesJson is prd section 13.7: a member's path is
-// looked up in files.json and never joined onto a directory, so a
+// TestMemberLooksUpInFilesJson is prd section 13.7: a member's path
+// is looked up in files.json and never joined onto a directory, so a
 // path from a request cannot name a file the version does not hold.
-func TestFileLooksUpInFilesJson(t *testing.T) {
+func TestMemberLooksUpInFilesJson(t *testing.T) {
 	var (
 		s   = openTemp(t)
 		err error
@@ -270,45 +285,9 @@ func TestFileLooksUpInFilesJson(t *testing.T) {
 		"manifest.json",
 		"component.js.map",
 	} {
-		if _, err = s.File("ui_cust_comp.Geoloc", "1.0.0", p); !errors.Is(err, ErrNotFound) {
-			t.Errorf("File(%q): the error is %v, want ErrNotFound", p, err)
+		if _, err = s.Member("ui_cust_comp.Geoloc", "1.0.0", p); !errors.Is(err, registry.ErrNotFound) {
+			t.Errorf("Member(%q): the error is %v, want registry.ErrNotFound", p, err)
 		}
-	}
-}
-
-// TestCheckName holds prd section 3.2's pattern. The name is the
-// directory under c/, so a name that holds a path separator is
-// refused before it becomes a path.
-func TestCheckName(t *testing.T) {
-	var cases = []struct {
-		name string
-		ok   bool
-	}{
-		{name: "ui_cust_comp.Geoloc", ok: true},
-		{name: "ui_cust_comp.Geoloc.leaflet", ok: true},
-		{name: "_private.Thing", ok: true},
-		{name: "ui_cust_comp", ok: true},
-		{name: "ui_cust_comp.Geoloc_2", ok: true},
-		{name: "", ok: false},
-		{name: "Geoloc", ok: false},
-		{name: "ui_cust_comp/Geoloc", ok: false},
-		{name: "../escape", ok: false},
-		{name: "ui_cust_comp..Geoloc", ok: false},
-		{name: ".Geoloc", ok: false},
-		{name: "ui_cust_comp.", ok: false},
-		{name: "ui cust comp.Geoloc", ok: false},
-		{name: "2geoloc", ok: false},
-	}
-	for _, c := range cases {
-		t.Run(c.name, func(t *testing.T) {
-			var err = CheckName(c.name)
-			if c.ok && err != nil {
-				t.Errorf("CheckName(%q): %v", c.name, err)
-			}
-			if !c.ok && err == nil {
-				t.Errorf("CheckName(%q): accepted", c.name)
-			}
-		})
 	}
 }
 
@@ -343,11 +322,11 @@ func TestLatest(t *testing.T) {
 		})
 	}
 	var err error
-	if _, err = s.Latest("ui_cust_comp.Geoloc", "^3.0.0"); !errors.Is(err, ErrNotFound) {
-		t.Errorf("Latest(^3.0.0): the error is %v, want ErrNotFound", err)
+	if _, err = s.Latest("ui_cust_comp.Geoloc", "^3.0.0"); !errors.Is(err, registry.ErrNotFound) {
+		t.Errorf("Latest(^3.0.0): the error is %v, want registry.ErrNotFound", err)
 	}
-	if _, err = s.Latest("no.such.component", "*"); !errors.Is(err, ErrNotFound) {
-		t.Errorf("Latest of an unknown component: the error is %v, want ErrNotFound", err)
+	if _, err = s.Latest("no.such.component", "*"); !errors.Is(err, registry.ErrNotFound) {
+		t.Errorf("Latest of an unknown component: the error is %v, want registry.ErrNotFound", err)
 	}
 }
 
@@ -359,16 +338,16 @@ func TestWriteBlobRefusesWrongBytes(t *testing.T) {
 		wrote bool
 		err   error
 	)
-	if _, err = writeBlob(root, HashBytes([]byte("a")), []byte("b")); err == nil {
+	if _, err = writeBlob(root, registry.HashBytes([]byte("a")), []byte("b")); err == nil {
 		t.Error("a blob whose bytes are not its name was written")
 	}
 	if _, err = writeBlob(root, "not a hash", []byte("b")); err == nil {
 		t.Error("a blob with a name that is not a hash was written")
 	}
-	if wrote, err = writeBlob(root, HashBytes([]byte("b")), []byte("b")); err != nil || !wrote {
+	if wrote, err = writeBlob(root, registry.HashBytes([]byte("b")), []byte("b")); err != nil || !wrote {
 		t.Fatalf("writeBlob: wrote=%v err=%v", wrote, err)
 	}
-	if wrote, err = writeBlob(root, HashBytes([]byte("b")), []byte("b")); err != nil || wrote {
+	if wrote, err = writeBlob(root, registry.HashBytes([]byte("b")), []byte("b")); err != nil || wrote {
 		t.Errorf("the second write of one blob: wrote=%v err=%v", wrote, err)
 	}
 }
@@ -378,12 +357,12 @@ func TestWriteBlobRefusesWrongBytes(t *testing.T) {
 func TestIndex(t *testing.T) {
 	var (
 		s   = openTemp(t)
-		got = []Component{}
+		got = []registry.Component{}
 	)
 	put(t, s, "ui_cust_comp.Geoloc", "1.10.0", "a")
 	put(t, s, "ui_cust_comp.Geoloc", "1.2.0", "b")
 	put(t, s, "a_comp.Thing", "1.0.0", "c")
-	got = s.Index()
+	got = indexOf(t, s)
 	if len(got) != 2 || got[0].Name != "a_comp.Thing" || got[1].Name != "ui_cust_comp.Geoloc" {
 		t.Fatalf("the index is %v", got)
 	}

@@ -97,8 +97,11 @@ func (c *ServeCmd) run(ctx context.Context, logger *log.Logger, ready chan<- str
 		return fmt.Errorf("listening on %s: %w", c.Addr, err)
 	}
 	hs = &http.Server{
+		// One assembly: the database store is the read side and the
+		// write side both, behind the adapter, on one listener.
 		Handler: server.New(server.Config{
 			Store:       st,
+			Writer:      st,
 			MaxUpload:   c.MaxUpload,
 			Logger:      logger,
 			Pages:       !c.NoPages,

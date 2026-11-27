@@ -14,7 +14,7 @@
 // `uireg` type, through the generated codecs of `adl/uireg`. This
 // package writes no second encoding of a protocol type. The index is the
 // one answer that is not an ADL type: it is the store's own shape, and
-// [Client.Index] decodes it as [store.Component].
+// [Client.Index] decodes it as [registry.Component].
 package client
 
 import (
@@ -32,7 +32,7 @@ import (
 
 	"uireg/adl/uireg"
 	"uireg/keys"
-	"uireg/store"
+	"uireg/registry"
 )
 
 const (
@@ -119,10 +119,10 @@ func (e *StatusError) Error() string {
 
 // Index is every component and its versions, prd section 5.2. The shape
 // is the store's own, and not a type of the protocol.
-func (c *Client) Index() ([]store.Component, error) {
+func (c *Client) Index() ([]registry.Component, error) {
 	var (
 		body struct {
-			Components []store.Component `json:"components"`
+			Components []registry.Component `json:"components"`
 		}
 		data []byte
 		err  error
@@ -254,7 +254,7 @@ func (c *Client) Member(name, version string, ref uireg.FileRef) ([]byte, error)
 	if data, err = c.get(memberPath(name, version, ref.Path)); err != nil {
 		return nil, err
 	}
-	if got = store.HashBytes(data); got != ref.Sha256 {
+	if got = registry.HashBytes(data); got != ref.Sha256 {
 		return nil, fmt.Errorf(
 			"%s %s: the member %q arrived as %s, and the manifest says %s",
 			name, version, ref.Path, got, ref.Sha256,
@@ -274,7 +274,7 @@ func (c *Client) Member(name, version string, ref uireg.FileRef) ([]byte, error)
 // the name and not "no versions".
 func (c *Client) Versions(name string) ([]string, error) {
 	var (
-		comps []store.Component
+		comps []registry.Component
 		err   error
 	)
 	if comps, err = c.Index(); err != nil {

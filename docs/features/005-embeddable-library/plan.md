@@ -15,7 +15,7 @@ section 4. Phase 5 writes its analysis before that tick moves.
 
 ## Before starting
 
-- [ ] Read `go/store`, `go/server` and `go/client`: the seam of phase
+- [x] Read `go/store`, `go/server` and `go/client`: the seam of phase
       1 cuts between them.
 - [ ] The PRD's browser-side store decision is open. Phase 5 writes
       the analysis before any tick moves.
@@ -25,25 +25,25 @@ section 4. Phase 5 writes its analysis before that tick moves.
 **No behaviour changes in this phase.** The binary before and after
 answers the same requests the same way.
 
-- [ ] `go/registry`: the `Store` and `Writer` interfaces of PRD
+- [x] `go/registry`: the `Store` and `Writer` interfaces of PRD
       section 1, and the resolution rule moved from
       `go/store/resolve.go` as one exported function over a store's
       bindings and versions.
-- [ ] `go/registry`: the shared value rules move in — `CheckName`,
+- [x] `go/registry`: the shared value rules move in — `CheckName`,
       `CheckVersion`, `KeyOf`, `BindingOf`, `SelectorOf`. The CLI
       packages read them from the new home.
-- [ ] `go/store`: the disk tree implements `registry.Store` and
+- [x] `go/store`: the disk tree implements `registry.Store` and
       `registry.Writer`. It becomes the **database store**; its tests
       pass unchanged.
-- [ ] `go/server`: the handlers call the interfaces, not
+- [x] `go/server`: the handlers call the interfaces, not
       `*store.Store`. The caps, CORS, ETags, pages and feedback
       routes do not move.
-- [ ] `go/servecmd`: `serve` is one assembly — the database store,
+- [x] `go/servecmd`: `serve` is one assembly — the database store,
       the adapter, a listener. No flag changes.
 
 **Done when**
 
-- [ ] `task test` passes, and the tutorial's publish walkthrough runs
+- [x] `task test` passes, and the tutorial's publish walkthrough runs
       against the rebuilt binary unchanged.
 
 ## Phase 2 — the built-in store [2]

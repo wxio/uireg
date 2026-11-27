@@ -12,7 +12,7 @@
 // `manifest.json` is written here, not by hand: every file reference in
 // it — the path, the hash and the size — is read off the bytes that go
 // in the same package, so a manifest cannot disagree with its members.
-// The hash is [store.HashBytes], the one the registry checks a member
+// The hash is [registry.HashBytes], the one the registry checks a member
 // by.
 //
 // # The package is the same bytes twice
@@ -38,8 +38,8 @@ import (
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
 	"uireg/adl/uireg"
+	"uireg/registry"
 	"uireg/server"
-	"uireg/store"
 )
 
 const (
@@ -185,10 +185,10 @@ func Build(dir string) (Package, error) {
 // and `uireg serve` agree about both.
 func checkConfig(cfg Config) error {
 	var err error
-	if err = store.CheckName(cfg.Name); err != nil {
+	if err = registry.CheckName(cfg.Name); err != nil {
 		return fmt.Errorf("%s: %w", ConfigFile, err)
 	}
-	if err = store.CheckVersion(cfg.Version); err != nil {
+	if err = registry.CheckVersion(cfg.Version); err != nil {
 		return fmt.Errorf("%s: %w", ConfigFile, err)
 	}
 	if cfg.API == "" {
@@ -252,7 +252,7 @@ func adlMembers(dir string) ([]string, error) {
 func fileRef(member string, data []byte) uireg.FileRef {
 	return uireg.MakeAll_FileRef(
 		member,
-		store.HashBytes(data),
+		registry.HashBytes(data),
 		uint64(len(data)),
 	)
 }

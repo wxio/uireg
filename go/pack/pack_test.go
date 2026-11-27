@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"uireg/registry"
 	"uireg/server"
-	"uireg/store"
 )
 
 // theConfig is the uireg.json the scaffold writes, less the note.
@@ -80,7 +80,7 @@ func TestBuildReadsTheFourKinds(t *testing.T) {
 			t.Errorf("the package holds no %s; it holds %v", member, p.Members())
 		}
 	}
-	if p.Manifest.JsModule.Sha256 != store.HashBytes([]byte(theBundle)) {
+	if p.Manifest.JsModule.Sha256 != registry.HashBytes([]byte(theBundle)) {
 		t.Errorf("the module's hash is %s, want the store's own hash of the bytes",
 			p.Manifest.JsModule.Sha256)
 	}

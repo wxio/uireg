@@ -18,6 +18,7 @@ import (
 
 	"uireg/adl/uireg"
 	"uireg/keys"
+	"uireg/registry"
 	"uireg/store"
 )
 
@@ -40,7 +41,36 @@ func newServer(t *testing.T, cfg Config) (http.Handler, *store.Store, string) {
 		t.Fatalf("store.Open: %v", err)
 	}
 	cfg.Store = st
+	cfg.Writer = st
 	return New(cfg), st, root
+}
+
+// bindingsOf reads the table and fails the test on an error, which
+// the disk store never answers.
+func bindingsOf(t *testing.T, st *store.Store) []uireg.Binding {
+	t.Helper()
+	var (
+		bs  []uireg.Binding
+		err error
+	)
+	if bs, err = st.Bindings(); err != nil {
+		t.Fatalf("Bindings: %v", err)
+	}
+	return bs
+}
+
+// indexOf reads the index and fails the test on an error, which the
+// disk store never answers.
+func indexOf(t *testing.T, st *store.Store) []registry.Component {
+	t.Helper()
+	var (
+		comps []registry.Component
+		err   error
+	)
+	if comps, err = st.Index(); err != nil {
+		t.Fatalf("Index: %v", err)
+	}
+	return comps
 }
 
 // hashOf is the hex SHA-256 of some bytes, as a manifest writes it.
@@ -149,7 +179,7 @@ func publish(t *testing.T, h http.Handler, body []byte, want int) *httptest.Resp
 func bind(t *testing.T, h http.Handler, k keys.Key, component, versionRange string) {
 	t.Helper()
 	var (
-		b    = store.BindingOf(k, component, versionRange)
+		b    = registry.BindingOf(k, component, versionRange)
 		data []byte
 		w    *httptest.ResponseRecorder
 		err  error
@@ -627,8 +657,8 @@ func TestBindingsRoute(t *testing.T) {
 		t.Fatalf("the bindings read %s", w.Body.String())
 	}
 	// The route and the store agree, because the route asks the store.
-	if len(st.Bindings()) != 1 {
-		t.Errorf("the store holds %d bindings", len(st.Bindings()))
+	if len(bindingsOf(t, st)) != 1 {
+		t.Errorf("the store holds %d bindings", len(bindingsOf(t, st)))
 	}
 	// A bind the store refuses is a 400 and not a written table.
 	w = do(h, httptest.NewRequest(http.MethodPut, "/v1/bind", strings.NewReader(
@@ -650,8 +680,8 @@ func TestUnbind(t *testing.T) {
 	if w.Code != http.StatusNoContent {
 		t.Fatalf("DELETE /v1/bind answered %d: %s", w.Code, w.Body.String())
 	}
-	if len(st.Bindings()) != 0 {
-		t.Errorf("the store holds %d bindings after the unbind", len(st.Bindings()))
+	if len(bindingsOf(t, st)) != 0 {
+		t.Errorf("the store holds %d bindings after the unbind", len(bindingsOf(t, st)))
 	}
 	if w = do(h, httptest.NewRequest(http.MethodDelete, "/v1/bind?key=ui_cust_comp.Geoloc", nil)); w.Code != http.StatusNoContent {
 		t.Errorf("a second DELETE answered %d, want 204", w.Code)
