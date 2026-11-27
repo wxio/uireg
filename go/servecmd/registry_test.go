@@ -159,8 +159,9 @@ func TestRegistryWalkthrough(t *testing.T) {
 }
 
 // TestRegistryServesNoTutorial: the landing page and the admin page
-// answer, and /tutorial/ is a 404. 007 plan phase 1: the tutorial is
-// not served, and the landing page is `serve`'s as-is until phase 3.
+// answer, /tutorial/ is a 404, and the landing page does not link it.
+// 007 plan phases 1 and 3: the tutorial is not served, and the landing
+// page is trimmed to the pages this binary has.
 //
 // It runs under --http, the terminating-proxy form, which also covers
 // that flag: the routes answer plain, with no pair written.
@@ -182,6 +183,12 @@ func TestRegistryServesNoTutorial(t *testing.T) {
 		if status, data = getBody(t, addr, page); status != http.StatusOK {
 			t.Errorf("GET %s answered %d: %s", page, status, data)
 		}
+	}
+	if status, data = getBody(t, addr, "/"); status != http.StatusOK {
+		t.Fatalf("GET / answered %d: %s", status, data)
+	}
+	if strings.Contains(string(data), "/tutorial/") {
+		t.Errorf("the registry's landing page still links /tutorial/")
 	}
 	if status, _ = getBody(t, addr, "/tutorial/"); status != http.StatusNotFound {
 		t.Errorf("GET /tutorial/ answered %d, want 404", status)

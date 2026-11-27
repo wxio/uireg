@@ -179,9 +179,10 @@ func New(cfg Config) http.Handler {
 		cfg:  cfg,
 		site: openSite(),
 	}
-	// The card is a link where the route is, and the route is where
-	// the directory is. One answer, read once.
-	s.landingPage = renderLanding(s.hasFeedback())
+	// A card is there, or is a link, where its route is: the feedback
+	// card follows the directory, and the tutorial card follows the
+	// route NoTutorial takes away. One answer, read once.
+	s.landingPage = renderLanding(s.hasFeedback(), !cfg.NoTutorial)
 	// Every GET, and POST /v1/resolve: the page reads these from
 	// another origin, so each answers Access-Control-Allow-Origin.
 	mux.HandleFunc("GET /v1/index.json", cors(s.index))

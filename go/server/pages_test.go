@@ -1,6 +1,7 @@
 package server
 
 import (
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"regexp"
@@ -49,6 +50,40 @@ func TestLandingPage(t *testing.T) {
 	}
 }
 
+// TestLandingTrimmed: with Config.NoTutorial, the landing page holds
+// no tutorial card and still links the admin page, 007 prd section 3.
+// It is the registry service's front door: the route is not served, so
+// the page must not name it.
+func TestLandingTrimmed(t *testing.T) {
+	var (
+		h, _, _ = newServer(t, Config{
+			Pages:      true,
+			NoTutorial: true,
+		})
+		w    = httptest.NewRecorder()
+		r    = httptest.NewRequest(http.MethodGet, "/", nil)
+		body string
+	)
+	h.ServeHTTP(w, r)
+	if w.Code != http.StatusOK {
+		t.Fatalf("GET /: %d, want 200: %s", w.Code, w.Body.String())
+	}
+	body = w.Body.String()
+	for _, gone := range []string{"/tutorial/", "The tutorial"} {
+		if strings.Contains(body, gone) {
+			t.Errorf("the trimmed landing page still holds %q", gone)
+		}
+	}
+	for _, want := range []string{
+		`href="/registry/"`,
+		"There is no auth",
+	} {
+		if !strings.Contains(body, want) {
+			t.Errorf("the trimmed landing page does not hold %q", want)
+		}
+	}
+}
+
 // TestNoTutorial: Config.NoTutorial leaves the tutorial route off while
 // the other pages serve, 007 prd section 3. The route is not there at
 // all, so the answer is a 404 and not the placeholder's 503.
@@ -78,22 +113,27 @@ func TestNoTutorial(t *testing.T) {
 }
 
 // TestLandingHoldsNoDeadLink: every link of the landing page answers,
-// in both states of `--feedback-dir`. 004 prd section 9.4 is the rule
-// it enforces: the card loses its link rather than keeping a dead one.
+// in both states of `--feedback-dir` and of the tutorial. 004 prd
+// section 9.4 is the rule it enforces, and 007 prd section 3 extends
+// it: the card loses its link, or goes, rather than keeping a dead one.
 //
 // Every link is this registry's own, so every one is fetched.
 func TestLandingHoldsNoDeadLink(t *testing.T) {
 	for _, c := range []struct {
-		feedback string
+		feedback   string
+		noTutorial bool
 	}{
 		{feedback: ""},
 		{feedback: t.TempDir()},
+		{feedback: "", noTutorial: true},
+		{feedback: t.TempDir(), noTutorial: true},
 	} {
-		t.Run("--feedback-dir "+`"`+c.feedback+`"`, func(t *testing.T) {
+		t.Run(fmt.Sprintf("--feedback-dir %q, NoTutorial %v", c.feedback, c.noTutorial), func(t *testing.T) {
 			var (
 				h, _, _ = newServer(t, Config{
 					Pages:       true,
 					FeedbackDir: c.feedback,
+					NoTutorial:  c.noTutorial,
 				})
 				w = httptest.NewRecorder()
 				r = httptest.NewRequest(http.MethodGet, "/", nil)

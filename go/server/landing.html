@@ -14,11 +14,14 @@
   It names no route of its own. Every link below goes to a page the
   binary serves, and nothing here reads /v1/.
 
-  It is a Go template, with one field, Feedback. It names a card that
-  is a link only where its route is: the feedback reader exists only
+  It is a Go template, with two fields. Feedback names a card that is
+  a link only where its route is: the feedback reader exists only
   where --feedback-dir was given. Without the flag, the card stays and
   names it: a card that vanishes teaches nothing, and a dead link
-  teaches the wrong thing.
+  teaches the wrong thing. Tutorial draws the tutorial's card, which
+  is `uireg serve`'s alone: `uireg-registry` serves no /tutorial/, so
+  its landing page holds no card for it — no flag turns it on there,
+  so there is nothing for a note to name (007 prd section 3).
 -->
 <style>
   :root {
@@ -131,6 +134,7 @@
       <p class="url">/registry/</p>
     </section>
 
+{{if .Tutorial}}
     <section class="card">
       <h2>The tutorial</h2>
       <p>
@@ -141,6 +145,7 @@
       <a class="go" href="/tutorial/">Open the tutorial</a>
       <p class="url">/tutorial/</p>
     </section>
+{{end}}
 
     <section class="card">
       <h2>The feedback</h2>
@@ -171,8 +176,7 @@
     <a href="/v1/index.json">index.json</a> is every component and its
     versions, and <a href="/v1/bindings.json">bindings.json</a> every
     key. Every page here drives those routes and adds none, so
-    <code>uireg serve --no-pages</code> takes away the pages and no
-    capability.
+    <code>--no-pages</code> takes away the pages and no capability.
   </footer>
 
 </main>

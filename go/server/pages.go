@@ -20,9 +20,11 @@ import (
 // warning, so a stylesheet beside it would need a second route for one
 // reader.
 //
-// It is a template with one field, [landingData.Feedback]. It names a
-// card that is a link only where its route is: 004 prd section 9.4 for
-// the feedback reader, which `--feedback-dir` turns on.
+// It is a template with two fields, [landingData.Feedback] and
+// [landingData.Tutorial]. Each names a card that is there only where
+// its route is: 004 prd section 9.4 for the feedback reader, which
+// `--feedback-dir` turns on, and 007 prd section 3 for the tutorial,
+// which `uireg-registry` serves nowhere.
 //
 //go:embed landing.html
 var landingHTML []byte
@@ -38,6 +40,11 @@ type landingData struct {
 	// draws the card with no link, which names the flag. 004 prd
 	// section 9.4.
 	Feedback bool
+	// Tutorial is true where /tutorial/ is served, which is `uireg
+	// serve` and not `uireg-registry`. False draws no card at all: no
+	// flag turns the route on there, so a card with a note would name
+	// nothing a reader can do. 007 prd section 3.
+	Tutorial bool
 }
 
 // renderLanding builds the landing page's bytes. [New] calls it once,
@@ -46,13 +53,14 @@ type landingData struct {
 // A failure leaves the template's own text, which still reads as a
 // page. The landing page is not the service, and a broken render is no
 // reason to refuse to serve, which is the rule [openSite] follows too.
-func renderLanding(feedback bool) []byte {
+func renderLanding(feedback, tutorial bool) []byte {
 	var (
 		buf bytes.Buffer
 		err error
 	)
 	if err = landingTmpl.Execute(&buf, landingData{
 		Feedback: feedback,
+		Tutorial: tutorial,
 	}); err != nil {
 		return landingHTML
 	}
