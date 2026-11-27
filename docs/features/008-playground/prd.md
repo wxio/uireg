@@ -26,7 +26,12 @@ committed sample ASTs, tested and typechecked. Phase 2 landed
 2026-11-27: `go/cmd/uireg-playground` serves the built page by
 `go:embed`, `--addr` and `--registry` as section 3 asks, the base at
 `/config.json` with `?registry=` over it, and the warning on the
-page's face; phases 3–4 are open.
+page's face. Phase 3 landed 2026-11-27: the loader (resolve, fetch,
+digest, blob, import — the hash check kept), the registry bar with
+the store column, and an import map whose shim entries hand a loaded
+component the page's one copy of Solid;
+`web/playground/test/handpass.sh` scripts the hand pass against a
+seeded registry. Phase 4 is open.
 The implementation order is 005, then 009, then the host
 repository's embedding work; this service follows on demand. It runs
 against [007](../007-registry-service/prd.md) or any `/v1/` registry,

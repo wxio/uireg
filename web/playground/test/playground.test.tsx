@@ -8,10 +8,13 @@
 
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render } from '@solidjs/testing-library';
+import type { JSX } from 'solid-js';
+import type { RemoteComponent } from '@uireg/adl-ui/model';
 import { App } from '../src/App';
 import { FormPane } from '../src/FormPane';
 import { ValuePane } from '../src/ValuePane';
-import { formStateOf, statusText, type FormState } from '../src/form';
+import { formStateOf, sampleTypes, statusText, type FormState } from '../src/form';
+import type { LoadedComponent } from '../src/loader';
 import { samples } from '../src/samples';
 
 describe('the samples', () => {
@@ -39,6 +42,51 @@ describe('the samples', () => {
       kind: 'failed',
       message: 'ui_cust_comp.Missing is not in the compiled AST',
     });
+  });
+});
+
+describe('a loaded component draws its type', () => {
+  const fake: RemoteComponent<JSX.Element> = {
+    api: '1',
+    renders: [{ moduleName: 'ui_cust_comp', name: 'Geoloc' }],
+    keys: [],
+    veditor: () => ({
+      initialState: null,
+      stateFromValue: () => null,
+      valueFromState: () => ({ isValid: true, value: { lat: 0, long: 0 } }),
+      update: (s) => s,
+      render: () => <div data-remote-component="fake">drawn by the component</div>,
+    }),
+  };
+  const loaded: LoadedComponent<JSX.Element>[] = [
+    {
+      typeName: 'ui_cust_comp.Geoloc',
+      component: 'ui_cust_comp.Geoloc',
+      version: '1.1.0',
+      store: '',
+      module: fake,
+    },
+  ];
+
+  it('replaces the built-in widgets for the type it renders', () => {
+    const state = formStateOf(samples[0], loaded);
+    expect(state.kind).toBe('form');
+    const { container } = render(() => <FormPane state={state} />);
+    expect(container.querySelector('[data-remote-component="fake"]')).not.toBeNull();
+    expect(container.querySelector('[data-field="lat"]')).toBeNull();
+  });
+
+  it('leaves a sample that lacks the type to the built-in widgets', () => {
+    const { container } = render(() => <FormPane state={formStateOf(samples[2], loaded)} />);
+    expect(container.querySelector('[data-remote-component="fake"]')).toBeNull();
+    expect(container.querySelector('[data-field="reference"]')).not.toBeNull();
+  });
+
+  it('asks the registry for the sample’s own types and not the runtime’s', () => {
+    const types = sampleTypes(samples[2]);
+    expect(types).toContain('demo.Order');
+    expect(types).toContain('demo.Address');
+    expect(types.some((t) => t.startsWith('sys.'))).toBe(false);
   });
 });
 

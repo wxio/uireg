@@ -54,17 +54,21 @@ that lands it.
 
 ## Phase 3 — the loader and the bar [5]
 
-- [ ] The loader: resolve, fetch, digest, blob, import — the proof
-      page's chain, hash check kept.
-- [ ] The bar: registry base, one line per loaded component — type,
+- [x] The loader: resolve, fetch, digest, blob, import — the proof
+      page's chain, hash check kept. `src/loader.ts`; the import map
+      and the shim entries hand a component the page's own Solid.
+- [x] The bar: registry base, one line per loaded component — type,
       component, version, store. Store blank against an index without
-      the field.
+      the field. `src/RegistryBar.tsx`.
 
 **Done when**
 
-- [ ] A hand pass against a seeded registry: the bundled example
+- [x] A hand pass against a seeded registry: the bundled example
       answers its type, the bar names it; a flipped digest refuses
-      loudly.
+      loudly. Scripted: `web/playground/test/handpass.sh` seeds a
+      fresh registry and runs `test/live.test.ts` against it; the
+      bar's render is a jsdom test, and the blob import's evidence
+      is `proof/`.
 
 ## Phase 4 — the close
 

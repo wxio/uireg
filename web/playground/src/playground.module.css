@@ -128,3 +128,39 @@
 .value[data-state='invalid'] {
   color: #a0243a;
 }
+
+.bar {
+  margin-top: 1rem;
+  border: 1px solid #d8d8e0;
+  border-radius: 6px;
+  padding: 0.6rem 1rem 0.75rem;
+  background: #fff;
+  font-size: 0.85rem;
+}
+
+.barTable {
+  margin-top: 0.4rem;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.barTable th,
+.barTable td {
+  padding: 0.15rem 1rem 0.15rem 0;
+  text-align: left;
+}
+
+.barTable th {
+  color: #555;
+  font-weight: 600;
+}
+
+.refusal {
+  margin: 0.4rem 0 0;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid #d99;
+  border-radius: 4px;
+  background: #fdeef0;
+  color: #a0243a;
+  font-size: 0.85rem;
+}

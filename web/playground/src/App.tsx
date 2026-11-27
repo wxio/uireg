@@ -1,16 +1,15 @@
-// The page: three panes, controls that stay put.
+// The page: the three panes and the bar, controls that stay put.
 //
 //   - the source: the sample's ADL, read-only, with the picker
 //     above it. The pane unlocks the day the in-tab compiler lands
 //     (PRD section 4): an edit that compiles nothing is a lie, so
 //     today there is no edit.
-//   - the form: what adl-ui's walk builds from the compiled AST.
+//   - the form: what adl-ui's walk builds from the compiled AST,
+//     with each type a registry binds drawn by that registry's
+//     component (src/loader.ts).
 //   - the value: the form's value, as ADL JSON, live.
-//
-// The registry bar is phase 3's, and is not here yet. Phase 2's
-// header carries what the bar will grow from: the registry base the
-// page asks (src/registry.ts), and the not-a-sandbox warning of PRD
-// section 3, on the page's face.
+//   - the bar: the registry base, and one line per loaded component
+//     (src/RegistryBar.tsx).
 
 import {
   For,
@@ -22,26 +21,41 @@ import {
   type JSX,
 } from 'solid-js';
 import type { Validated } from '@uireg/adl-ui';
-import { formStateOf, type FormState } from './form';
+import { formStateOf, sampleTypes, type FormState } from './form';
+import { loadComponents } from './loader';
 import { configuredRegistry, registryBase } from './registry';
 import { samples } from './samples';
 import { FormPane } from './FormPane';
+import { RegistryBar } from './RegistryBar';
 import { ValuePane } from './ValuePane';
 import styles from './playground.module.css';
 
 export function App(): JSX.Element {
   const [picked, setPicked] = createSignal(0);
   const sample = createMemo(() => samples[picked()]);
-  const state = createMemo<FormState>(() => formStateOf(sample()));
   const [value, setValue] = createSignal<Validated<unknown> | null>(null);
 
   // The registry base, PRD section 3: `?registry=` in the page's URL
   // first, then the service's /config.json, then the fallback. The
-  // bar of phase 3 reads the same base; today the header names it.
+  // bar names it, and the loader asks it.
   const [configured] = createResource(configuredRegistry);
   const registry = createMemo(() =>
     registryBase(window.location.search, configured() ?? null),
   );
+
+  // The loader, PRD section 5: one resolve per sample and base, then
+  // fetch, digest, blob, import. It never throws; a refusal is a line
+  // of the bar. While it runs — and when nothing answers — the form
+  // draws with the built-in widgets.
+  const [load] = createResource(
+    () => ({ base: registry(), sample: sample() }),
+    (src) => loadComponents<JSX.Element>(src.base, sampleTypes(src.sample)),
+  );
+
+  // While a new sample's load is in flight, `load()` still answers
+  // the last one. A component is keyed by the types it renders, so a
+  // stale one matches nothing of a sample that lacks them.
+  const state = createMemo<FormState>(() => formStateOf(sample(), load()?.loaded ?? []));
 
   // A new sample is a new form, and nothing of the old value belongs
   // to it. The form's own onChange refills it after the swap.
@@ -53,10 +67,6 @@ export function App(): JSX.Element {
         <h1 class={styles.title}>the playground</h1>
         <p class={styles.sub}>
           a sample's ADL, the form drawn from its compiled AST, and the value it holds
-        </p>
-        <p class={styles.registryLine} data-part="registry-base">
-          the registry: <code>{registry()}</code> — <code>?registry=&lt;url&gt;</code> in
-          this page's URL points it elsewhere
         </p>
         <p class={styles.warning} data-part="warning">
           <strong>This is not a sandbox.</strong> A component the registry binds runs on
@@ -96,6 +106,7 @@ export function App(): JSX.Element {
           <ValuePane state={state()} value={value()} />
         </section>
       </div>
+      <RegistryBar base={registry()} result={load()} />
     </main>
   );
 }
