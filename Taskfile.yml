@@ -136,6 +136,18 @@ tasks:
         env -i PATH="$PATH" HOME="$HOME" GOOS=js GOARCH=wasm
         go test -exec "$(go env GOROOT)/lib/wasm/go_js_wasm_exec" ./cmd/uireg-wasm/...
 
+  wasm:test:glue:
+    desc: Test the glue's storage feed under Node, against the built module
+    # 009 phase 4's automated half: the glue of PRD section 4, run by
+    # Node's own test runner over the built dist. The storage is a
+    # fake with localStorage's methods; the module and the glue are
+    # the real files `task wasm` wrote, so the task depends on it. A
+    # fresh createRegistry over the same storage is a reload.
+    deps: [wasm]
+    dir: go
+    cmds:
+      - node --test cmd/uireg-wasm/test/glue_test.mjs
+
   wasm:test:upstream:
     desc: Run the GOOS=js tests against a live upstream registry
     # 009 phase 3's live case. A wasm module opens no listener, so the
@@ -147,6 +159,27 @@ tasks:
     dir: go
     cmds:
       - sh cmd/uireg-wasm/test/upstream.sh
+
+  wasm:proof:
+    desc: Stage the wasm proof page's dist; any static server then serves proof-wasm/
+    # 009 phase 4's proof page. The page is committed; what it loads is
+    # built: the three dist files, the bundled archive packed from
+    # go/registry's fixture with its bindings beside it, and a tampered
+    # copy the hash check must refuse. proof-wasm/dist is held by
+    # .gitignore's dist/ line, as every dist/ is.
+    #
+    # This task runs at the repository root: it joins go/'s output and
+    # proof-wasm/, which sit apart.
+    deps: [wasm]
+    cmds:
+      - mkdir -p proof-wasm/dist
+      - install -m 0644 go/cmd/uireg-wasm/dist/uireg.wasm go/cmd/uireg-wasm/dist/wasm_exec.js go/cmd/uireg-wasm/dist/uireg-wasm.js proof-wasm/dist/
+      - node go/cmd/uireg-wasm/test/make-archive.mjs go/registry/testdata/components/widget proof-wasm/dist/fixture.widget.tgz
+      - node go/cmd/uireg-wasm/test/make-archive.mjs --tamper go/registry/testdata/components/widget proof-wasm/dist/fixture.widget-tampered.tgz
+      - |
+        echo "wasm:proof: the page is staged; serve it with"
+        echo "  python3 -m http.server 8098 --directory proof-wasm"
+        echo "then open http://127.0.0.1:8098/"
 
   web:install:
     desc: Install the page workspace, uireg/web

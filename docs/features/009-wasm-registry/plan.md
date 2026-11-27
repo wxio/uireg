@@ -105,16 +105,31 @@ that lands it.
 
 ## Phase 4 — the glue and the proof [4]
 
-- [ ] `uireg-wasm.js`: load, API, and the local-storage feed of PRD
-      section 4.
-- [ ] A proof page beside `proof/`: no registry behind it — the
-      module, one bundled archive, one side-load, one upstream line.
-      The fences stated on the page.
+- [x] `uireg-wasm.js`: load, API, and the local-storage feed of PRD
+      section 4. The feed is off by default and turns on when the page
+      hands `createRegistry` a storage; archives are kept base64 under
+      one key, replayed through the same `add` at init, and a stored
+      entry that fails the digest check is warned and dropped — the
+      check never turns off.
+- [x] A proof page beside `proof/`: `proof-wasm/`, no registry behind
+      it — the module, one bundled archive into built-in, one
+      side-load into local or dynamic, one upstream line. The fences
+      stated on the page. `task wasm:proof` stages its `dist/` from
+      the build and from go/registry's fixture, the tampered copy
+      included.
 
 **Done when**
 
-- [ ] A hand pass: the proof page resolves from each slot, the hash
-      check refuses a tamper, storage survives a reload.
+- [~] A hand pass: the proof page resolves from each slot, the hash
+      check refuses a tamper, storage survives a reload. The automated
+      half ran 2026-11-27: `task wasm:test:glue` proves all three
+      through the real module and the real glue under Node — each slot
+      resolved and the order held, a tampered add refused with storage
+      untouched, a tampered stored entry refused on replay and
+      dropped, and a new instance over the same storage replaying the
+      side-load, which is the reload. (hand pass: `task wasm:proof`,
+      serve `proof-wasm/`, and see checks 1 to 5 pass, side-load and
+      reload for check 6, and the upstream line against `task serve`.)
 
 ## Phase 5 — the measurements and the close
 

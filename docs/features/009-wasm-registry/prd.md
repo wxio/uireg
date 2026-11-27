@@ -23,7 +23,10 @@ under Node. Phase 2 is built the same day: the constructor and the
 six methods of section 2 over the three fed slots, tested under Node.
 Phase 3 is built the same day too: `config.upstream` wires 005 phase
 6's store as the last slot, proven under Node against a live registry
-by `task wasm:test:upstream`. **Second in the implementation order**: it
+by `task wasm:test:upstream`. Phase 4 is built the same day: the
+glue's local-storage feed and the proof page `proof-wasm/`, the feed
+proven under Node by `task wasm:test:glue`; the browser hand pass is
+the one open check. **Second in the implementation order**: it
 follows [005](../005-embeddable-library/prd.md)'s store interface
 directly — phases 1 to 4 of 005's plan, and phase 6 for the upstream
 — and the host repository's embedding feature follows it. A host

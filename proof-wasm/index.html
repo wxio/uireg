@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>uireg wasm registry proof</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem auto;
+        max-width: 50rem;
+        line-height: 1.5;
+      }
+      #verdict {
+        font-weight: 700;
+        padding: 0.75rem 1rem;
+        border-radius: 0.25rem;
+        border: 2px solid #999;
+      }
+      #verdict[data-state='pass'] {
+        border-color: #1a7f37;
+        background: #e9f7ec;
+      }
+      #verdict[data-state='fail'] {
+        border-color: #b3261e;
+        background: #fdecea;
+      }
+      #checks li[data-ok='no'] {
+        color: #b3261e;
+      }
+      #checks li[data-ok='info'] {
+        color: #666;
+      }
+      code {
+        background: #f0f0f0;
+        padding: 0 0.2em;
+      }
+      table {
+        border-collapse: collapse;
+        margin: 0.5rem 0;
+      }
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 0.25rem 0.6rem;
+        text-align: left;
+      }
+      fieldset {
+        margin: 1rem 0;
+        border: 1px solid #ccc;
+        border-radius: 0.25rem;
+      }
+      .status {
+        font-family: ui-monospace, monospace;
+        font-size: 0.9em;
+        white-space: pre-wrap;
+      }
+      .fences li {
+        margin: 0.2rem 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>The registry as a wasm module</h1>
+    <p>
+      There is no registry behind this page. The module,
+      <code>uireg.wasm</code>, holds the stores and the resolver; the glue,
+      <code>uireg-wasm.js</code>, loads it and feeds the local slot from this
+      page's <code>localStorage</code>. The page bundles one archive into the
+      built-in slot, takes a side-load through the file input below, and
+      names an upstream registry when you give it one.
+    </p>
+    <p><strong>The fences</strong> — what the module may not do:</p>
+    <ul class="fences">
+      <li><strong>No filesystem, no listener.</strong> It serves bytes to this page and nothing else.</li>
+      <li><strong>No DOM, no storage.</strong> The glue owns the page; the module owns the registry.</li>
+      <li><strong>One network destination.</strong> The named upstream, or nothing. Every other byte arrives through <code>add</code>.</li>
+      <li><strong>No unverified byte crosses the API.</strong> <code>add</code> refuses an archive whose digests do not match; <code>member</code> re-checks before it answers.</li>
+    </ul>
+    <p>
+      What the fences do not claim: a sandbox. A component this module
+      serves runs with the page's full authority, exactly as one from the
+      service does. Side-loading is a development surface, off by default;
+      this page turns it on, because side-loading is what it proves. The
+      digest check does not turn off with it.
+    </p>
+
+    <p id="verdict" data-state="running">running…</p>
+    <ol id="checks"></ol>
+
+    <h2>The index</h2>
+    <p>Every component the module holds, with the slot that holds it.</p>
+    <div id="index-out">empty</div>
+
+    <h2>Resolve</h2>
+    <p>
+      The ask is <code>demo.Widget</code>, the type the bundled archive
+      renders. The answer's base is empty: the page reads members through
+      <code>member</code>, never a URL.
+    </p>
+    <p class="status" id="resolve-out">—</p>
+
+    <fieldset>
+      <legend>One side-load</legend>
+      <p>
+        Pick a packed component — <code>dist/fixture.widget.tgz</code> works,
+        and so does <code>dist/fixture.widget-tampered.tgz</code>, which the
+        digest check must refuse. A side-load into <code>local</code> lands in
+        this page's storage and survives a reload; <code>dynamic</code> lives
+        until the page goes.
+      </p>
+      <input type="file" id="side-file" accept=".tgz,.tar.gz" />
+      <select id="side-slot">
+        <option value="local" selected>local</option>
+        <option value="dynamic">dynamic</option>
+      </select>
+      <button id="side-add">add</button>
+      <p class="status" id="side-status"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>One upstream line</legend>
+      <p>
+        A registry's URL — <code>task serve</code> answers on
+        <code>http://127.0.0.1:8099</code>. The button builds the registry
+        again with the upstream as its read-only last slot; the local slot
+        replays from storage on its own.
+      </p>
+      <input type="url" id="upstream-url" size="30" placeholder="http://127.0.0.1:8099" />
+      <button id="upstream-set">re-create with this upstream</button>
+      <p class="status" id="upstream-status"></p>
+    </fieldset>
+
+    <p>
+      <a href="README.md">README.md</a> says how to stage and serve this
+      page, and what the hand pass of
+      <code>docs/features/009-wasm-registry/plan.md</code> phase 4 looks
+      like.
+    </p>
+    <script type="module" src="./wasm-proof.js"></script>
+  </body>
+</html>
