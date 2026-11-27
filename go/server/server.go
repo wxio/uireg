@@ -106,6 +106,11 @@ type Config struct {
 	// service; [server.pages] holds the rule, and [server.admin] the
 	// reason the admin page may publish and bind.
 	Pages bool
+	// NoTutorial leaves the tutorial route off while the other pages
+	// serve. `uireg-registry` sets it: a deployed registry teaches
+	// nothing (007 prd section 3). With Pages false it changes
+	// nothing, and false, the default, keeps `uireg serve` as it is.
+	NoTutorial bool
 	// FeedbackDir is the directory a feedback report is written into,
 	// which `--feedback-dir` gives. 004 prd section 8.1: with no
 	// directory there is no route, and the page downloads the recording

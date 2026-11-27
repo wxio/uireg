@@ -218,6 +218,12 @@ func (s *server) pages(mux *http.ServeMux) {
 	if s.hasFeedback() {
 		s.feedbackReader(mux)
 	}
+	// The bundled site, which is the tutorial. Config.NoTutorial leaves
+	// it off: `uireg-registry` serves a registry's pages and teaches
+	// nothing, 007 prd section 3.
+	if s.cfg.NoTutorial {
+		return
+	}
 	for _, part := range siteParts {
 		// A pattern that ends in a slash is a subtree, so net/http
 		// redirects /tutorial to /tutorial/ with no code of ours.

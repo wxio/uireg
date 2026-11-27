@@ -11,24 +11,26 @@ that lands it.
 
 ## Before starting
 
-- [ ] 005 phase 1 is done: the adapter stands over the library.
-- [ ] The store column of the admin page is 005 phase 4's; phase 3
-      below does not wait for it.
+- [x] 005 phase 1 is done: the adapter stands over the library.
+- [x] The store column of the admin page is 005 phase 4's; phase 3
+      below does not wait for it. It landed with 005 phase 4.
 
 ## Phase 1 — the binary [1]
 
-- [ ] `go/cmd/uireg-registry`: the assembly of PRD section 1. The
+- [x] `go/cmd/uireg-registry`: the assembly of PRD section 1. The
       flags are `serve`'s minus `--host-package`; the loopback
-      refusal is unchanged.
-- [ ] The tutorial is not served; the landing page of phase 3 is not
+      refusal is unchanged. `servecmd.RegistryCmd` shares `serve`'s
+      flags and run.
+- [x] The tutorial is not served; the landing page of phase 3 is not
       built yet — this phase serves `serve`'s landing as-is.
-- [ ] `task build` builds both binaries.
+- [x] `task build` builds both binaries.
 
 **Done when**
 
-- [ ] `task test` passes, and the tutorial's publish walkthrough runs
+- [x] `task test` passes, and the tutorial's publish walkthrough runs
       against `uireg-registry` over HTTP on loopback, answering as
-      `serve` does.
+      `serve` does. `TestRegistryWalkthrough` in `go/servecmd` is the
+      scripted form.
 
 ## Phase 2 — TLS [2]
 

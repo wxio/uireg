@@ -16,9 +16,12 @@
 version: '3'
 
 vars:
-  # The registry's store and the built binary. .gitignore holds both.
+  # The registry's store and the built binaries. .gitignore holds both.
   ROOT: ../registry
   BIN: ../bin/uireg
+  # The registry service of feature 007: serve's assembly, minus the
+  # tutorial and --host-package.
+  BIN_REGISTRY: ../bin/uireg-registry
   # 8099 is free: a host repository's own services take the ports below
   # it (prd section 7).
   # `default` makes it overridable, as HOST_PACKAGE below is: a var of
@@ -141,15 +144,19 @@ tasks:
         echo "site: the site is in {{.SITE}}; the build task puts it in the binary"
 
   build:
-    desc: Build the uireg binary into uireg/bin
+    desc: Build the uireg and uireg-registry binaries into uireg/bin
     # **The site is the site task's, not this task's.** A binary built
     # with no site answers 503 and the placeholder at /tutorial/,
     # which names the task to run (prd section 25.1). The dependency
     # is not declared, so a Go-only checkout builds with no renderer
     # on its PATH.
+    #
+    # uireg-registry is the registry service of feature 007: serve's
+    # routes, minus the tutorial and --host-package.
     dir: go
     cmds:
       - go build -o {{.BIN}} ./cmd/uireg
+      - go build -o {{.BIN_REGISTRY}} ./cmd/uireg-registry
 
   components:
     desc: Build the bundled components into uireg/components, which serve registers at start-up

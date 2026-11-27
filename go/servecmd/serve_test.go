@@ -39,7 +39,7 @@ func TestCheckAddr(t *testing.T) {
 		{name: "a name, with the flag", addr: "uireg.example:8099", insecure: true, ok: true},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			var err = checkAddr(c.addr, c.insecure)
+			var err = checkAddr("uireg serve", c.addr, c.insecure)
 			if c.ok && err != nil {
 				t.Fatalf("checkAddr(%q, %v) refused it: %v", c.addr, c.insecure, err)
 			}
@@ -60,8 +60,10 @@ func TestCheckAddr(t *testing.T) {
 func TestRunRefusesANonLoopbackAddress(t *testing.T) {
 	var (
 		c = &ServeCmd{
-			Addr: "0.0.0.0:0",
-			Root: t.TempDir(),
+			Flags: Flags{
+				Addr: "0.0.0.0:0",
+				Root: t.TempDir(),
+			},
 		}
 		err = c.Run()
 	)

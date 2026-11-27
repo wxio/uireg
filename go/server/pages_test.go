@@ -49,6 +49,34 @@ func TestLandingPage(t *testing.T) {
 	}
 }
 
+// TestNoTutorial: Config.NoTutorial leaves the tutorial route off while
+// the other pages serve, 007 prd section 3. The route is not there at
+// all, so the answer is a 404 and not the placeholder's 503.
+func TestNoTutorial(t *testing.T) {
+	var (
+		h, _, _ = newServer(t, Config{
+			Pages:      true,
+			NoTutorial: true,
+		})
+		w *httptest.ResponseRecorder
+		r *http.Request
+	)
+	for _, page := range []string{"/", "/registry/"} {
+		w = httptest.NewRecorder()
+		r = httptest.NewRequest(http.MethodGet, page, nil)
+		h.ServeHTTP(w, r)
+		if w.Code != http.StatusOK {
+			t.Errorf("GET %s: %d, want 200", page, w.Code)
+		}
+	}
+	w = httptest.NewRecorder()
+	r = httptest.NewRequest(http.MethodGet, "/tutorial/", nil)
+	h.ServeHTTP(w, r)
+	if w.Code != http.StatusNotFound {
+		t.Errorf("GET /tutorial/: %d, want 404", w.Code)
+	}
+}
+
 // TestLandingHoldsNoDeadLink: every link of the landing page answers,
 // in both states of `--feedback-dir`. 004 prd section 9.4 is the rule
 // it enforces: the card loses its link rather than keeping a dead one.
