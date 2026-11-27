@@ -49,18 +49,30 @@ that lands it.
 
 ## Phase 2 — the API [2, 3]
 
-- [ ] The constructor and methods of PRD section 2: `add`, `remove`,
-      `resolve`, `member`, `index`, `bindings`.
-- [ ] `add` names its slot — `local`, `dynamic`, `built-in` — and the
-      order among them is fixed.
-- [ ] `resolve` answers an empty base; `member` re-checks the digest;
+- [x] The constructor and methods of PRD section 2: `add`, `remove`,
+      `resolve`, `member`, `index`, `bindings`. The module's global is
+      `uireg.newRegistry(config?)`, which the glue's `createRegistry`
+      passes through; every method answers a Promise, so the surface
+      does not change when phase 3's fetch-backed upstream lands. An
+      archive crosses as a Uint8Array; a member answers as one; every
+      other value is ADL JSON text. A config that names an upstream is
+      refused until phase 3 wires it.
+- [x] `add` names its slot — `local`, `dynamic`, `built-in` — and the
+      order among them is fixed: three dynamic stores, composed in a
+      resolver in that order, the names on the index.
+- [x] `resolve` answers an empty base; `member` re-checks the digest;
       `add` refuses a bad archive whole.
-- [ ] Tests under `GOOS=js`: add, resolve, member, remove; a flipped
-      byte refused.
+- [x] Tests under `GOOS=js`: add, resolve, member, remove; a flipped
+      byte refused; the slot order; the refusals, the upstream's
+      included.
 
 **Done when**
 
-- [ ] The js tests pass; the API surface is the PRD's and no wider.
+- [x] The js tests pass; the API surface is the PRD's and no wider.
+      Ran 2026-11-27: `task wasm:test` green, `task test` and
+      `task wasm` unchanged. The global carries `newRegistry` and
+      `version` alone (phase 1's `ping` is gone), and the registry
+      object carries the six methods alone.
 
 ## Phase 3 — the upstream [3]
 

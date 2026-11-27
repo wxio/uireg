@@ -19,7 +19,8 @@ and what it must verify before it serves a byte.
 proof-of-concept host; the PRD and [plan.md](plan.md) written later
 the same day. Phase 1 of the plan is built, 2026-11-27: the
 `go/cmd/uireg-wasm` stub main, `task wasm`, and the codec round-trip
-under Node. **Second in the implementation order**: it
+under Node. Phase 2 is built the same day: the constructor and the
+six methods of section 2 over the three fed slots, tested under Node. **Second in the implementation order**: it
 follows [005](../005-embeddable-library/prd.md)'s store interface
 directly — phases 1 to 4 of 005's plan, and phase 6 for the upstream
 — and the host repository's embedding feature follows it. A host

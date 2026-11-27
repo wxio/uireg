@@ -173,18 +173,25 @@ func TestCodecRoundTrip(t *testing.T) {
 	})
 }
 
-// TestStubNamespace proves the phase 1 global: the api object answers
-// ping and names its version. main is not run under `go test`, so the
-// test registers the object the way main does.
-func TestStubNamespace(t *testing.T) {
+// TestNamespace proves the global: the api object carries the build's
+// label and the constructor, and nothing more. main is not run under
+// `go test`, so the test registers the object the way main does.
+func TestNamespace(t *testing.T) {
 	js.Global().Set("uireg", api())
 	var (
-		obj = js.Global().Get("uireg")
+		obj   = js.Global().Get("uireg")
+		names = js.Global().Get("Object").Call("keys", obj)
 	)
-	if got := obj.Call("ping").String(); got != "pong" {
-		t.Fatalf("ping answered %q", got)
+	if got := obj.Get("version").String(); got != version {
+		t.Fatalf("version is %q", got)
 	}
-	if got := obj.Call("version").String(); got != version {
-		t.Fatalf("version answered %q", got)
+	if got := obj.Get("newRegistry").Type(); got != js.TypeFunction {
+		t.Fatalf("newRegistry is a %v, want a function", got)
+	}
+	if got := names.Length(); got != 2 {
+		t.Fatalf(
+			"the namespace carries %d names, want version and newRegistry alone: %s",
+			got, js.Global().Get("JSON").Call("stringify", names).String(),
+		)
 	}
 }

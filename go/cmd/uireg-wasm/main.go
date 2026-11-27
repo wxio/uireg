@@ -10,10 +10,12 @@
 // uireg-wasm.js, loads the module and calls the API this main
 // registers.
 //
-// **Phase 1 registers a stub namespace.** The global `uireg` object
-// carries `ping` and `version` and nothing more; phase 2 fills the
-// methods of PRD section 2. The main then blocks, because the module
-// answers calls for the page's whole life.
+// The global `uireg` object carries two names: `version`, the build's
+// own label, and `newRegistry`, the constructor of PRD section 2. The
+// registry it answers holds the six methods — add, remove, resolve,
+// member, index, bindings — and nothing more; api.go is the surface.
+// The main then blocks, because the module answers calls for the
+// page's whole life.
 //
 // The fences of PRD section 4 start here: the module touches nothing
 // it is not handed. No filesystem, no listener, no DOM, no storage.
@@ -23,23 +25,20 @@ import (
 	"syscall/js"
 )
 
-// version names the stub. Phase 2 replaces it with the API; the
-// string says what a page that loads the phase 1 build is holding.
-const version = "uireg-wasm phase-1 stub"
+// version names the build, so a page can say what it is holding. The
+// phase is the plan's: phase 2 is the API over the fed slots, and
+// phase 3 adds the upstream.
+const version = "uireg-wasm phase-2"
 
-// api is the global `uireg` object: the stub namespace of phase 1.
-// The js.Func values live as long as the program, and the program
-// blocks forever, so nothing here is released.
+// api is the global `uireg` object: the constructor, and the build's
+// label. The js.Func values live as long as the program, and the
+// program blocks forever, so nothing here is released.
 func api() js.Value {
 	var (
 		obj = js.Global().Get("Object").New()
 	)
-	obj.Set("ping", js.FuncOf(func(this js.Value, args []js.Value) any {
-		return "pong"
-	}))
-	obj.Set("version", js.FuncOf(func(this js.Value, args []js.Value) any {
-		return version
-	}))
+	obj.Set("version", version)
+	obj.Set("newRegistry", js.FuncOf(jsNewRegistry))
 	return obj
 }
 
