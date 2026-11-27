@@ -56,6 +56,17 @@ generates under its root, and the CLI trusts that pair by `--ca`.
 `serve` stays the dev loop's one process; `uireg-registry` is the
 deployed one, and `deploy/` runs both.
 
+**The playground is a service of its own now, beside the two.**
+Feature 008 built the second assembly: `uireg-playground`, a third
+small binary that serves one page and nothing else — no `/v1/`, no
+store, no write route. The page draws a form from a committed sample
+AST, shows the value live, and loads a bound component the way every
+page does: resolve, fetch, digest, blob, import, the hash check kept.
+The registry it asks is named by `--registry`, or by `?registry=` in
+the page's own URL, and the bar names each loaded component with the
+store that answered. The in-tab compiler waits on the adl-go release
+of `adlc`; until then the source pane is read-only.
+
 ## 2. The gap
 
 Every step from cradle to build needs **a developer machine**: node,
@@ -138,6 +149,7 @@ Four parts, and they stack: each is useful without the ones after it.
 | [004-feedback-recording](features/004-feedback-recording/prd.md)     | what a person sends when a step above goes wrong    |
 | [005-embeddable-library](features/005-embeddable-library/prd.md)     | the registry as a library: the stores, the resolver |
 | [007-registry-service](features/007-registry-service/prd.md)         | the registry service: one assembly of 005, HTTPS    |
+| [008-playground](features/008-playground/prd.md)                     | the adl-ui editor and playground, its own service   |
 
 The order is the dependency order: 002 stands on 001's choices, and
 003 on 002's surface. 001 can start as soon as its kb page's open
@@ -147,4 +159,4 @@ branch it leaves room for. **005 is built too**, and the assemblies
 over it — the registry service, the playground, the wasm module and
 the rest, features 007 to 012 — are indexed in
 [features/README.md](features/README.md). **007, the registry
-service, is the first of them built.**
+service, and 008, the playground, are the first two of them built.**

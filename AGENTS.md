@@ -16,22 +16,24 @@ sandbox", before you run anything or publish anything.
 
 ## The layout
 
-| path            | what it holds                                             |
-|-----------------|-----------------------------------------------------------|
-| `go/`           | the registry, the CLI, the scaffold; its own `go.work`    |
-| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript           |
-| `web/`          | the page workspace: the ADL runtime, and the form library |
-| `example/`      | three component packages, each a pnpm workspace           |
-| `proof/`        | the loader proof: a page, with no registry behind it      |
-| `docs/`         | this repository's docs tree                               |
-| `deploy/`       | the image and a compose file; `README.md` is its page     |
+| path            | what it holds                                           |
+|-----------------|---------------------------------------------------------|
+| `go/`           | the registry, the CLI, the scaffold; its own `go.work`  |
+| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript         |
+| `web/`          | the page workspace: the runtime, adl-ui, the playground |
+| `example/`      | three component packages, each a pnpm workspace         |
+| `proof/`        | the loader proof: a page, with no registry behind it    |
+| `docs/`         | this repository's docs tree                             |
+| `deploy/`       | the image and a compose file; `README.md` is its page   |
 
-**`web/` holds two packages, and no page.** `adl-runtime` is the
-generated ADL runtime, and `adl-ui` draws a form from a type. The
-page that showed them was a host repository's testing ground, at
-`/adl-ui/`. It retired on 2026-11-27. The playground that takes its
-place is this project's own feature 008, and this binary serves no
-such route today.
+**`web/` holds three packages, and one of them is a page.**
+`adl-runtime` is the generated ADL runtime, `adl-ui` draws a form
+from a type, and `playground` is the page that shows the two.
+`go/cmd/uireg-playground` serves the playground's build by `go:embed`;
+`task playground:site` builds the page into the embed directory. The
+page that first showed the two was a host repository's testing
+ground, at `/adl-ui/`; it retired on 2026-11-27, and the playground,
+feature 008, takes its place.
 
 `go/` holds one package per part: `registry`, `store`, `server`,
 `client`, `keys`, `pack`, `fetch`, `scaffold`, `seed`, and one `*cmd`
@@ -42,11 +44,14 @@ in a host's order. `go/registry/upstream` is a read-only store over
 another instance's `/v1/` routes; `uireg serve --upstream <url>`
 composes it behind the database store.
 `docs/features/005-embeddable-library/prd.md` is the argument.
-**`go/cmd` holds the two mains**: `uireg`, the CLI, and
+**`go/cmd` holds the three mains**: `uireg`, the CLI;
 `uireg-registry`, the registry as its own service — `serve`'s routes
-with HTTPS by default, and no tutorial. `go/servecmd` holds both
-assemblies over one set of flags.
-`docs/features/007-registry-service/prd.md` is the argument.
+with HTTPS by default, and no tutorial; and `uireg-playground`, which
+serves the playground page and nothing else. `go/servecmd` holds the
+registry's two assemblies over one set of flags, and
+`go/playgroundcmd` holds the playground's.
+`docs/features/007-registry-service/prd.md` and
+`docs/features/008-playground/prd.md` are the arguments.
 **`go/feedback` is the feedback recording**: the typed
 value, the Markdown report, and the replay that applies a recording to
 a fresh root. `go/feedbackcmd` is `uireg feedback render`, and

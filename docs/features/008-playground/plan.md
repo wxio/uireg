@@ -72,10 +72,12 @@ that lands it.
 
 ## Phase 4 — the close
 
-- [ ] `docs/overview.md`: the playground beside the services.
-- [ ] `README.md` and `AGENTS.md`: the layout rows for
-      `web/playground`.
-- [ ] The feature's line in `docs/features/README.md` is still right.
+- [x] `docs/overview.md`: the playground beside the services, and the
+      feature's row in the section 5 table.
+- [x] `README.md` and `AGENTS.md`: the layout rows for
+      `web/playground`; `go/cmd` holds the three mains.
+- [x] The feature's line in `docs/features/README.md` is still right.
+      The line stands; the paragraph above it now counts 008 built.
 
 ## Not in any phase
 

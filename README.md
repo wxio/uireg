@@ -24,22 +24,23 @@ restates every fact it depends on. **Read "This is not a sandbox"
 below before you run anything**: a component runs with the page's full
 authority, the service has no auth, and this is not a sandbox.
 
-The spike has three parts, and one of them is outside this directory:
+The spike has three parts:
 
-| part            | what it is                                       |
-|-----------------|--------------------------------------------------|
-| `go/`           | the registry, its service, the CLI, the scaffold |
-| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript  |
-| `web/`          | the page half: the bar, the loader, the registry |
+| part            | what it is                                         |
+|-----------------|----------------------------------------------------|
+| `go/`           | the registry, its services, the CLI, the scaffold  |
+| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript    |
+| `web/`          | the page half: the runtime, adl-ui, the playground |
 
 **The Go half has a `go.work` of its own, so it is outside any host
 repository's workspace.** `go test ./...` in `go/` is its whole
 check. The page half is `web/`, a pnpm workspace of its own:
-`adl-runtime`, the generated ADL runtime, and `adl-ui`, the library
-that draws a form from a type. `task web:typecheck` and
-`task web:test` are its checks. The page that showed the two was a
-host repository's testing ground, which retired on 2026-11-27; the
-playground that takes its place is feature 008.
+`adl-runtime`, the generated ADL runtime; `adl-ui`, the library that
+draws a form from a type; and `playground`, the page that shows the
+two. `task web:typecheck` and `task web:test` are its checks. The
+page that first showed the two was a host repository's testing
+ground, which retired on 2026-11-27; the playground, feature 008,
+takes its place, and `uireg-playground` serves it.
 
 ## This is not a sandbox
 
@@ -520,9 +521,10 @@ browser-side store is the wasm module of feature 009.
 **The first of those assemblies is built: `uireg-registry`, the
 registry as its own service.**
 [`docs/features/007-registry-service/prd.md`](docs/features/007-registry-service/prd.md)
-is the argument. `go/cmd` holds the two mains, and `go/servecmd`
-holds both assemblies over one set of flags: the service's are
-`serve`'s minus `--host-package`, and the tutorial is not on board.
+is the argument. `go/cmd` holds the three mains, and `go/servecmd`
+holds the registry's two assemblies over one set of flags: the
+service's are `serve`'s minus `--host-package`, and the tutorial is
+not on board.
 It serves HTTPS by default, from a pair it generates under
 `<root>/tls/` at first start and reuses on restart; `--cert`/`--key`
 take a real pair, and `--http` serves plain, for a terminating proxy.
@@ -532,6 +534,23 @@ on the wire, not auth: the loopback refusal and
 `--insecure-anyone-may-publish` carry over unchanged. The image of
 `deploy/` carries both binaries, and its compose file runs both
 services; [`deploy/README.md`](deploy/README.md) is the page.
+
+**The second is built too: `uireg-playground`, the playground as its
+own service.**
+[`docs/features/008-playground/prd.md`](docs/features/008-playground/prd.md)
+is the argument. It serves one page, embedded with `go:embed` from
+`web/playground`'s build, and nothing else: no `/v1/`, no store, no
+write route. The page draws a form from a committed sample AST,
+shows the value live, and loads a bound component through the
+proof's chain — resolve, fetch, digest, blob, import — with the hash
+check kept; the bar names each loaded component with the store that
+answered. `--registry` names the `/v1/` base, served to the page at
+`/config.json`, and `?registry=` in the page's own URL wins over it.
+The service mutates nothing and still carries the warning: a
+component the registry binds runs on that origin with the page's
+full authority. `task playground:site` builds the page into the
+embed directory; a binary built without it answers 503 and a
+committed placeholder.
 
 ## The store
 
@@ -729,8 +748,9 @@ task build    # the binary, with the site in it
 a page, and this binary served it at `/adl-ui/` from a directory the
 flag `--adl-ui-dir` named. The route, the flag and the landing page's
 card are all gone. The playground that takes its place is this
-project's own feature 008, and the paragraphs below are the record of
-what the route was.
+project's own feature 008, built as its own service,
+`uireg-playground`; the paragraphs below are the record of what the
+route was.
 
 Nothing here renders markdown. `repo-tools artifacts` does, and it
 carries its head, its tail and its index as embedded assets, so every
