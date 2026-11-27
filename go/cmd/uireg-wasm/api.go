@@ -24,18 +24,26 @@ import (
 	"github.com/adl-lang/adl-go/adl/gojson"
 
 	"uireg/adl/uireg"
+	"uireg/client"
 	"uireg/registry"
+	"uireg/registry/upstream"
 )
 
 // slotOrder is the fixed order of PRD section 3: local, then dynamic,
-// then built-in — and the upstream after them, when phase 3 wires it.
-// `add` names its slot; the order among them is this one, always, so
-// a host cannot accidentally bury its own override.
+// then built-in — and the upstream after them, when the config names
+// one. `add` names its slot; the order among them is this one, always,
+// so a host cannot accidentally bury its own override.
 var slotOrder = []string{"local", "dynamic", "built-in"}
+
+// upstreamSlot is the upstream's name on the index, the name `uireg
+// serve --upstream` uses too. It is not a fed slot: no add and no
+// remove names it, so nothing crosses to the upstream.
+const upstreamSlot = "upstream"
 
 // wasmRegistry is one registry behind the js API: the three fed
 // slots, each a dynamic store, composed in a [registry.Resolver] in
-// the fixed order.
+// the fixed order — and the upstream store after them, when the
+// config names one.
 type wasmRegistry struct {
 	// slots maps a slot's name to its store, for add and remove.
 	slots map[string]*registry.DynStore
@@ -51,13 +59,20 @@ type indexBody struct {
 	Components []registry.Component `json:"components"`
 }
 
-// newWasmRegistry builds the three slots and composes them.
-func newWasmRegistry() *wasmRegistry {
+// newWasmRegistry builds the three fed slots and composes them. An
+// upstream URL that is not empty wires 005 phase 6's store as the last
+// entry, after built-in, the order PRD section 3 names. Under js,
+// net/http rides the page's own fetch, so the store needs no transport
+// of its own; TLS trust is the page's business, and no CA crosses the
+// config.
+func newWasmRegistry(upstreamURL string) (*wasmRegistry, error) {
 	var (
 		r = &wasmRegistry{
 			slots: map[string]*registry.DynStore{},
 		}
 		entries []registry.Entry
+		c       *client.Client
+		err     error
 	)
 	for _, name := range slotOrder {
 		var s = registry.NewDynStore()
@@ -67,20 +82,35 @@ func newWasmRegistry() *wasmRegistry {
 			Store: s,
 		})
 	}
+	if upstreamURL != "" {
+		// The one network destination of PRD section 4: the named
+		// upstream, or nothing.
+		if c, err = client.New(upstreamURL, ""); err != nil {
+			return nil, fmt.Errorf("the upstream registry: %w", err)
+		}
+		entries = append(entries, registry.Entry{
+			Name:  upstreamSlot,
+			Store: upstream.New(c),
+		})
+	}
 	r.res = registry.NewResolver(entries...)
-	return r
+	return r, nil
 }
 
 // jsNewRegistry is `uireg.newRegistry(config?)`, the constructor the
 // glue's createRegistry calls. It answers a Promise of the registry
 // object.
 //
-// The config is one optional object. Its one key is `upstream`, which
-// phase 3 wires; a config that names one today is refused, not
-// silently dropped, so a host cannot believe an upstream serves when
-// none does.
+// The config is one optional object. Its one key is `upstream`, a URL
+// as a string: the registry this module also reads, composed after the
+// three fed slots. An empty string, null and undefined each compose no
+// upstream; any other shape is refused, not silently dropped, so a
+// host cannot believe an upstream serves when none does.
 func jsNewRegistry(this js.Value, args []js.Value) any {
-	var up js.Value
+	var (
+		up     js.Value
+		upsURL string
+	)
 	if len(args) > 1 {
 		return rejected(fmt.Errorf(
 			"newRegistry takes one optional config object; it was given %d arguments",
@@ -92,15 +122,24 @@ func jsNewRegistry(this js.Value, args []js.Value) any {
 			return rejected(fmt.Errorf("the config is not an object"))
 		}
 		up = args[0].Get("upstream")
-		if up.Type() != js.TypeUndefined && up.Type() != js.TypeNull {
-			if up.Type() != js.TypeString || up.String() != "" {
-				return rejected(fmt.Errorf(
-					"the upstream store is phase 3 of the plan; the config must not name one yet",
-				))
-			}
+		switch up.Type() {
+		case js.TypeUndefined, js.TypeNull:
+		case js.TypeString:
+			upsURL = up.String()
+		default:
+			return rejected(fmt.Errorf("the config's upstream is not a string"))
 		}
 	}
-	return resolved(newWasmRegistry().object())
+	return promise(func() (any, error) {
+		var (
+			r   *wasmRegistry
+			err error
+		)
+		if r, err = newWasmRegistry(upsURL); err != nil {
+			return nil, err
+		}
+		return r.object(), nil
+	})
 }
 
 // object is the registry as the page holds it: the six methods of PRD
@@ -451,11 +490,6 @@ func promise(work func() (any, error)) js.Value {
 // of a call whose arguments are wrong, before any work runs.
 func rejected(err error) js.Value {
 	return js.Global().Get("Promise").Call("reject", jsError(err))
-}
-
-// resolved is a Promise already resolved with the value.
-func resolved(v any) js.Value {
-	return js.Global().Get("Promise").Call("resolve", v)
 }
 
 // jsError wraps a Go error as a js Error, so a rejection carries the

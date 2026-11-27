@@ -76,16 +76,32 @@ that lands it.
 
 ## Phase 3 — the upstream [3]
 
-- [ ] The upstream URL at init wires 005 phase 6's store; `net/http`
-      rides the page's fetch.
-- [ ] A js test against `httptest` is not possible in the page; the
+- [x] The upstream URL at init wires 005 phase 6's store; `net/http`
+      rides the page's fetch. The store is the resolver's last entry,
+      after built-in, named `upstream` on the index; no `add` and no
+      `remove` names it. `client.New(url, "")` works under js: no CA
+      crosses the config, so no file is read.
+- [x] A js test against `httptest` is not possible in the page; the
       test runs the module under Node against a local registry
-      started by the test harness.
+      started by the test harness. The harness is
+      `task wasm:test:upstream`, `go/cmd/uireg-wasm/test/upstream.sh`:
+      build `uireg`, serve a temporary root seeded with go/registry's
+      fixture, run the js tests with `UIREG_TEST_UPSTREAM` naming it.
+      One finding: under Node, `net/http` turns fetch off and rides an
+      in-process fake network (go.dev/issue/57613), so the harness
+      runs the tests under `test/node_exec_fetch.sh`, a `-exec` runner
+      that turns fetch back on — the page's one path. Without the
+      variable the live tests skip, so `task wasm:test` stays green
+      offline.
 
 **Done when**
 
-- [ ] A hit from the upstream names its store; a down upstream hides
-      no local hit.
+- [x] A hit from the upstream names its store; a down upstream hides
+      no local hit. Ran 2026-11-27: the harness proves the live hit,
+      its store name on the index, the member digest re-check, and
+      local outranking the upstream; the down upstream is an offline
+      case in api_test.go, green in plain `task wasm:test`.
+      `task test` and `task wasm` pass unchanged.
 
 ## Phase 4 — the glue and the proof [4]
 

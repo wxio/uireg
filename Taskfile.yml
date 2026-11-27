@@ -136,6 +136,18 @@ tasks:
         env -i PATH="$PATH" HOME="$HOME" GOOS=js GOARCH=wasm
         go test -exec "$(go env GOROOT)/lib/wasm/go_js_wasm_exec" ./cmd/uireg-wasm/...
 
+  wasm:test:upstream:
+    desc: Run the GOOS=js tests against a live upstream registry
+    # 009 phase 3's live case. A wasm module opens no listener, so the
+    # harness starts the registry: a fresh temporary root, seeded with
+    # go/registry's fixture, named to the js tests in
+    # UIREG_TEST_UPSTREAM. Without the variable those tests skip, so
+    # the plain wasm:test stays green offline. The service stops when
+    # the script ends, pass or fail.
+    dir: go
+    cmds:
+      - sh cmd/uireg-wasm/test/upstream.sh
+
   web:install:
     desc: Install the page workspace, uireg/web
     # One pnpm workspace, and two packages: the ADL runtime, and the

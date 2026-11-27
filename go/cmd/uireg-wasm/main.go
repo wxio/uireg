@@ -28,7 +28,7 @@ import (
 // version names the build, so a page can say what it is holding. The
 // phase is the plan's: phase 2 is the API over the fed slots, and
 // phase 3 adds the upstream.
-const version = "uireg-wasm phase-2"
+const version = "uireg-wasm phase-3"
 
 // api is the global `uireg` object: the constructor, and the build's
 // label. The js.Func values live as long as the program, and the

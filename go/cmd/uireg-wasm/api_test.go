@@ -4,8 +4,9 @@ package main
 
 // The phase 2 cases of docs/features/009-wasm-registry/plan.md: add,
 // resolve, member, remove, through the js surface the page calls; a
-// flipped byte refused whole; the slot order fixed; an upstream in
-// the config refused until phase 3.
+// flipped byte refused whole; the slot order fixed — and phase 3's
+// offline half: a down upstream hides no local hit. The live half is
+// upstream_test.go, under the harness of `task wasm:test:upstream`.
 //
 // The runner is Node, through go_js_wasm_exec: `task wasm:test`.
 
@@ -412,8 +413,9 @@ func TestAPISlotOrderFixed(t *testing.T) {
 }
 
 // TestAPIRefusals: a slot that is not one of the three, an argument of
-// the wrong shape, and an upstream before phase 3 each reject with the
-// defect named.
+// the wrong shape, and an upstream that is not a string each reject
+// with the defect named. The upstream slot itself takes no add: it is
+// read-only, so "add is the only door in" holds.
 func TestAPIRefusals(t *testing.T) {
 	var (
 		reg = newTestRegistry(t)
@@ -424,6 +426,10 @@ func TestAPIRefusals(t *testing.T) {
 		!strings.Contains(err.Error(), "local, dynamic and built-in") {
 		t.Errorf("a bad slot answered %v, want the slots named", err)
 	}
+	if _, err = await(reg.Call("add", "upstream", toU8(nil), "[]")); err == nil ||
+		!strings.Contains(err.Error(), "local, dynamic and built-in") {
+		t.Errorf("an add to the upstream answered %v, want a refusal", err)
+	}
 	if _, err = await(reg.Call("add", "local", "not bytes", "[]")); err == nil ||
 		!strings.Contains(err.Error(), "Uint8Array") {
 		t.Errorf("a string archive answered %v, want the shape named", err)
@@ -431,9 +437,33 @@ func TestAPIRefusals(t *testing.T) {
 	if _, err = await(reg.Call("resolve")); err == nil {
 		t.Error("resolve with no ask answered, want a refusal")
 	}
-	cfg.Set("upstream", "http://127.0.0.1:1")
+	cfg.Set("upstream", 8099)
 	if _, err = await(js.Global().Get("uireg").Call("newRegistry", cfg)); err == nil ||
-		!strings.Contains(err.Error(), "phase 3") {
-		t.Errorf("an upstream answered %v, want the phase named", err)
+		!strings.Contains(err.Error(), "not a string") {
+		t.Errorf("a number upstream answered %v, want the shape named", err)
+	}
+}
+
+// TestAPIDownUpstreamHidesNoLocalHit is half of phase 3's Done when:
+// an upstream that answers nothing — a loopback port no one listens
+// on — is an error taken apart, and the local slot's hit still
+// answers. The other half, a live hit named to its store, is
+// upstream_test.go's.
+func TestAPIDownUpstreamHidesNoLocalHit(t *testing.T) {
+	var (
+		cfg = js.Global().Get("Object").New()
+		reg js.Value
+		ans uireg.Answer
+		err error
+	)
+	js.Global().Set("uireg", api())
+	cfg.Set("upstream", "http://127.0.0.1:1")
+	if reg, err = await(js.Global().Get("uireg").Call("newRegistry", cfg)); err != nil {
+		t.Fatalf("newRegistry with a down upstream: %v", err)
+	}
+	addWidget(t, reg, "local", "1.0.0")
+	ans = resolveOne(t, reg)
+	if len(ans.Hits) != 1 || ans.Hits[0].Version != "1.0.0" {
+		t.Fatalf("the answer is %v, want the local hit: a down upstream hides nothing", ans.Hits)
 	}
 }
