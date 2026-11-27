@@ -19,12 +19,13 @@ may call the registry it points at — the page says so.
 
 **Status.** Reserved 2026-11-27, as a stub, in the breakup of the
 proof-of-concept host; the two form rules and their tables moved in
-from the host repository's feature docs the same day. Not started,
-and not scheduled: the implementation order is 005, then 009, then
-the host repository's embedding work; this service follows on demand.
-It builds on 005's phase 1 and can run against
-[007](../007-registry-service/prd.md) or any `/v1/` registry, named
-by flag.
+from the host repository's feature docs the same day, and the PRD and
+[plan.md](plan.md) were written later that day. Not started, and not
+scheduled: the implementation order is 005, then 009, then the host
+repository's embedding work; this service follows on demand. It runs
+against [007](../007-registry-service/prd.md) or any `/v1/` registry,
+named by flag; the bar's store column (section 5) waits on 005's
+phase 4. The decisions below are defaults to review, not settled.
 
 ## Decisions at a glance
 
@@ -43,6 +44,50 @@ by flag.
       on a defect, and the reader still cannot edit the type
 - [ ] keep it behind a tick in the registry bar: one more control, to
       turn off a thing nobody asked for
+
+### what the service is
+
+- [x] **its own binary, `go/cmd/uireg-playground`, serving one page**
+      (section 3): the registry it speaks to is named by
+      `--registry`, and the page may name another by `?registry=`
+- [ ] a page of the registry service: the breakup's point is one
+      service, one job, and a registry should not carry a playground
+- [ ] a static directory with no server: possible — the page's reads
+      all answer CORS — but then nothing pins the default registry,
+      the deploy, or the build route a later in-tab compiler needs
+
+### where the AST comes from
+
+- [x] **compiled at build time by `adlc`**, from sample modules this
+      repository holds; the page imports the AST as data, and the
+      generated output is committed, so a checkout without `adlc`
+      still builds (section 4)
+- [ ] in the tab: blocked until the adl-go port of `adlc` is released
+      and pinned — [005](../005-embeddable-library/prd.md) blocker
+      0.1 holds the reason
+- [ ] written by hand: an AST that drifts from the source on screen,
+      the retired ground's defect in a new place
+
+### what the source pane does today
+
+- [x] **shows the sample's source, read-only, and a picker chooses
+      the sample** (section 4): an edit that compiles nothing is a
+      lie, so the pane unlocks the day the in-tab compiler lands
+- [ ] an editable pane over a build-time AST: the form would not
+      follow the edit, and the page would teach the falsehood section
+      1 exists to kill
+- [ ] block the feature on the compiler: the form walk, the loader
+      and the registry bar need none of it
+
+### where the page lives
+
+- [x] **`web/playground`, a third package of the web workspace**,
+      built to static files the binary embeds (section 3). It is the
+      admin page's serving pattern with a build step the admin page
+      does not need: the page imports `adl-ui`, which is TypeScript
+      and Solid
+- [ ] a no-build page as the admin page is: it cannot import `adl-ui`
+- [ ] its own repository: nothing else needs it
 
 ### while the compiler runs, the form says so
 
@@ -92,3 +137,63 @@ state does not show: the AST is built by `adlc` and imported, so the
 form is ready at the first paint. The state stays in the code,
 because the rule it keeps — never draw a form the current types do
 not back — holds either way.
+
+## 3. The service
+
+`go/cmd/uireg-playground` serves the page and its assets, embedded
+with `go:embed` from `web/playground`'s build, and nothing else: no
+`/v1/`, no store, no write route. Two flags matter:
+
+| flag         | what it does                                     |
+|--------------|--------------------------------------------------|
+| `--addr`     | where to listen; default loopback                |
+| `--registry` | the `/v1/` base the page asks; default `serve`'s |
+
+The page may point elsewhere with `?registry=<url>`, and the bar
+shows the base it is asking. The registry's read routes and resolve
+answer CORS, so a remote registry works from this origin.
+
+**The service mutates nothing, and still carries the warning.** A
+component the registry binds runs on this origin with the page's full
+authority — README.md's "This is not a sandbox" — and the page says
+so on its face. There is no loopback refusal: the service has no
+mutating route to protect, and the risk rides with whoever opens the
+page.
+
+## 4. The page
+
+Four panes, controls that stay put:
+
+| pane       | holds                                               |
+|------------|-----------------------------------------------------|
+| the source | the sample's ADL, read-only; a picker above it      |
+| the form   | what `adl-ui`'s walk builds from the compiled AST   |
+| the value  | the form's value, as ADL JSON, live                 |
+| the bar    | the registry base, and each loaded component's line |
+
+The samples are modules this repository holds, compiled by `adlc` at
+build time into the AST the page imports; the output is committed, as
+`task generate`'s is, so a checkout on a platform without `adlc`
+still builds. The first samples name the types the bundled examples
+render, so a registry seeded with them shows a component answering a
+type on the first paint.
+
+## 5. The loader and the bar
+
+The page loads a bound component the way every page does: resolve,
+fetch, digest, blob, import — the proof page's chain, with the hash
+check kept. The bar writes one line per loaded component: the type,
+the component and version, **and the store that answered**, read by
+joining the resolve to the index's store field
+([005](../005-embeddable-library/prd.md) phase 4). Against a registry
+that predates the field, the store cell is blank, not wrong.
+
+## 6. Not in this feature
+
+The in-tab compiler, blocked as the status says. Publish and bind —
+the page is read-only against its registry, and the admin page and
+the CLI are where a binding moves. The feedback recorder: the
+recorder module is served on the registry's origin and answers no
+CORS, so this origin cannot import it; serving the playground from
+the registry's own origin is the workaround, and a cross-origin
+recorder is a hole this feature names and does not fill.

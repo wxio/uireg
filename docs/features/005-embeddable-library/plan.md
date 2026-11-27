@@ -3,9 +3,9 @@
 The checklist for [prd.md](prd.md). That document is the argument;
 this one is the work. A bullet is ticked in the commit that lands it.
 
-**The plan is a skeleton.** The feature is not started, and the PRD's
-numbered sections are stubs. Fill a phase's bullets when its section
-is written; review the phase list and each phase's shape now.
+**Filled 2026-11-27**, from the PRD's sections 1 to 6, written the
+same day. One decision stays open: the browser-side store, PRD
+section 4. Phase 5 writes its analysis before that tick moves.
 
 ## Legend
 
@@ -25,58 +25,105 @@ is written; review the phase list and each phase's shape now.
 **No behaviour changes in this phase.** The binary before and after
 answers the same requests the same way.
 
-- [ ] `go/registry`: the operations — publish, bind, resolve, index —
-      behind one interface, extracted from `go/server`.
-- [ ] `go/store`: today's content-addressed store implements the
-      store side of the interface. It becomes the **database store**.
-- [ ] `go/server`: the HTTP routes become one adapter over
-      `go/registry`, mountable on a caller's mux.
+- [ ] `go/registry`: the `Store` and `Writer` interfaces of PRD
+      section 1, and the resolution rule moved from
+      `go/store/resolve.go` as one exported function over a store's
+      bindings and versions.
+- [ ] `go/registry`: the shared value rules move in — `CheckName`,
+      `CheckVersion`, `KeyOf`, `BindingOf`, `SelectorOf`. The CLI
+      packages read them from the new home.
+- [ ] `go/store`: the disk tree implements `registry.Store` and
+      `registry.Writer`. It becomes the **database store**; its tests
+      pass unchanged.
+- [ ] `go/server`: the handlers call the interfaces, not
+      `*store.Store`. The caps, CORS, ETags, pages and feedback
+      routes do not move.
 - [ ] `go/servecmd`: `serve` is one assembly — the database store,
-      the adapter, a listener.
+      the adapter, a listener. No flag changes.
 
 **Done when**
 
-- [ ] `task test` passes, and the example publish walkthrough runs
+- [ ] `task test` passes, and the tutorial's publish walkthrough runs
       against the rebuilt binary unchanged.
 
 ## Phase 2 — the built-in store [2]
 
-- [ ] `go/registry`: a store over an `fs.FS`, read-only, for
-      components a host embeds at build time.
-- [ ] A test host in `go/registry`'s tests embeds one example
-      component and resolves it.
+- [ ] `go/registry`: a store over an `fs.FS`, read-only. The layout
+      is the `--components` convention: one unpacked package per
+      directory. Bindings are the manifests' bare keys, as the seed
+      binds them; a `bindings.json` beside the packages overrides.
+- [ ] Every member's digest is checked when the store opens; a broken
+      embed fails there, with the member named.
+- [ ] A test host embeds a fixture package from
+      `go/registry/testdata` with `go:embed` and resolves it. The
+      fixture's digests follow `go/pack`'s rule.
+
+**Done when**
+
+- [ ] `task test` passes; the test host resolves the fixture and
+      reads its members byte-for-byte.
 
 ## Phase 3 — the dynamic store [2]
 
-- [ ] `go/registry`: a store fed at run time — the host hands an
-      archive (base64 zip of a packed component) and a binding; the
-      store verifies and serves it.
-- [ ] The packing and hash rules are `go/pack`'s, unchanged: one
-      verifier for every store.
+- [ ] `go/registry`: a store fed at run time. `Add` takes one packed
+      component and the bindings it answers; `Remove` takes a name
+      and version.
+- [ ] The wrapper settled here, PRD section 2: the publish route's
+      tarball, the glance's zip, or both behind one reader.
+- [ ] The digests are `go/pack`'s rule, checked whole before a byte
+      is served: one verifier for every store. A mismatch refuses the
+      archive, with the member named.
+- [ ] The store takes bytes; base64 is the caller's wrapper (009).
+
+**Done when**
+
+- [ ] Tests: an added package resolves; a removed one misses; a bad
+      digest is refused whole.
 
 ## Phase 4 — the resolution order [3]
 
-- [ ] `go/registry`: a resolver over an ordered list of stores; the
-      first answer wins; the answer names its store.
-- [ ] The index route reports per store, so a page can say which
-      store answered.
+- [ ] `go/registry`: a resolver over an ordered list of stores. Per
+      type, the first store with a hit wins. Store order outranks key
+      order; the key order holds within one store.
+- [ ] Hits and errors answered apart; the adapter logs the errors and
+      answers the hits. The wire does not change.
+- [ ] `GET /v1/index.json`: each version entry gains the store that
+      holds it. The member route walks the resolver's order.
+- [ ] The admin page's index table shows the store column; blank
+      against a registry that predates the field.
+
+**Done when**
+
+- [ ] Tests: a two-store resolver answers the first store's hit; the
+      index names each store; an erroring store hides nothing.
 
 ## Phase 5 — the browser-side store, the analysis [4]
 
 **This phase decides; it may build nothing.**
 
-- [ ] `docs/kb/browser-store.md`: where the split sits — a client
-      resolver over the server's, or one protocol both ends speak;
-      what the page says about side-loaded code; what a host may turn
-      off.
+- [ ] `docs/kb/browser-store.md`: the two shapes of PRD section 4
+      costed — a client resolver over the server's, or one protocol
+      both ends speak; what the page says about side-loaded code;
+      what a host may turn off, and the default.
 - [ ] Move the PRD's open tick, with the user.
 - [ ] Build what the decision says, in this phase or a new one.
 
 ## Phase 6 — the upstream store [5]
 
-- [ ] `go/registry`: a read-only store over another instance's `/v1/`
-      routes, with the client's hash verification.
-- [ ] No publish and no bind crosses to an upstream.
+- [ ] `go/registry`: a read-only store over another instance's
+      `/v1/` routes, through `go/client`. `Member` answers only after
+      the digest matches the manifest.
+- [ ] No `Writer`: no publish and no bind crosses to an upstream.
+- [ ] No cache in the first cut; the store's doc says why a member
+      cache is safe later and the bindings' never is.
+- [ ] `uireg serve --upstream <url>`: the first composed assembly,
+      PRD section 6. The flag is optional and absent by default.
+
+**Done when**
+
+- [ ] Test over `httptest`: a second registry as upstream; a hit from
+      it names the store; a flipped byte is refused; a down upstream
+      hides no local hit.
 
 ## Phase 7 — the close
 
@@ -84,6 +131,15 @@ answers the same requests the same way.
       stores, the one assembly that is `serve`.
 - [ ] `README.md` and `AGENTS.md`: the layout rows for `go/registry`.
 - [ ] The feature's line in `docs/features/README.md` is still right.
+
+## The holes
+
+- **One name and version in two stores.** A configuration defect,
+  PRD section 3: the index shows it, the digests guard the page, and
+  nothing else resolves it.
+- **Auth on the mutating routes.** Open; deferred by
+  [007](../007-registry-service/prd.md) too, where the stance is
+  argued.
 
 ## Not in any phase
 
@@ -97,4 +153,4 @@ answers the same requests the same way.
 - Registration by source pointer:
   [012](../012-source-modules/prd.md).
 - Write federation to an upstream.
-- Auth on the mutating routes: open, recorded in the PRD.
+- A member cache in the upstream store.

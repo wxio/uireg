@@ -1,0 +1,75 @@
+# The playground: implementation plan
+
+The checklist for [prd.md](prd.md). A bullet is ticked in the commit
+that lands it.
+
+## Legend
+
+- `[ ]` not started
+- `[~]` in progress — the bullet says what is missing
+- `[x]` done and tested
+
+## Before starting
+
+- [ ] The store column of phase 3 waits on 005 phase 4. Everything
+      else here stands alone.
+- [ ] Read `web/adl-ui`'s exports and the proof page's loader: the
+      page is a composition of the two.
+
+## Phase 1 — the page [1, 2, 4]
+
+- [ ] `web/playground`: a third package of the web workspace. Panes:
+      source (read-only, with the sample picker), form, value.
+- [ ] The samples: ADL modules in this repository, compiled by `adlc`
+      at build time; the AST output committed, so a checkout without
+      `adlc` builds.
+- [ ] The form pane's three states, PRD section 2, kept in the code
+      even while the waiting state cannot show.
+- [ ] Tests: the walk draws each sample; the value pane follows the
+      form; the does-not-compile state renders its line.
+
+**Done when**
+
+- [ ] `pnpm build` and `pnpm test` pass in `web/playground`;
+      `task web:typecheck` passes.
+
+## Phase 2 — the service [3]
+
+- [ ] `go/cmd/uireg-playground`: serves the built page by `go:embed`;
+      `--addr` and `--registry`; `?registry=` override.
+- [ ] The page states the warning of PRD section 3 on its face.
+- [ ] `task build` builds it; a task target builds the page into the
+      embed directory, as `task site` does for the tutorial.
+
+**Done when**
+
+- [ ] `task test` passes; a hand pass: the service up, a sample
+      picked, the form drawn, the value live.
+
+## Phase 3 — the loader and the bar [5]
+
+- [ ] The loader: resolve, fetch, digest, blob, import — the proof
+      page's chain, hash check kept.
+- [ ] The bar: registry base, one line per loaded component — type,
+      component, version, store. Store blank against an index without
+      the field.
+
+**Done when**
+
+- [ ] A hand pass against a seeded registry: the bundled example
+      answers its type, the bar names it; a flipped digest refuses
+      loudly.
+
+## Phase 4 — the close
+
+- [ ] `docs/overview.md`: the playground beside the services.
+- [ ] `README.md` and `AGENTS.md`: the layout rows for
+      `web/playground`.
+- [ ] The feature's line in `docs/features/README.md` is still right.
+
+## Not in any phase
+
+- The in-tab compiler: waits on the adl-go release, 005 blocker 0.1.
+- Publish and bind from the page.
+- The feedback recorder across origins: named in PRD section 6, not
+  filled.
