@@ -153,9 +153,9 @@ func TestTarIsTheSameBytesTwice(t *testing.T) {
 		t.Errorf("two packs of one package differ: %d and %d bytes", len(one), len(two))
 	}
 	// The registry's own reader reads it back, with every member.
-	if files, err = server.Unpack(
+	if files, err = registry.Unpack(
 		bytes.NewReader(one),
-		server.LimitsFor(server.DefaultMaxUpload),
+		registry.LimitsFor(server.DefaultMaxUpload),
 	); err != nil {
 		t.Fatalf("the registry's unpack refused the package: %v", err)
 	}

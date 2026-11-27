@@ -1,4 +1,4 @@
-package server
+package registry
 
 import (
 	"archive/tar"
@@ -10,9 +10,9 @@ import (
 	"strings"
 )
 
-// Limits caps what [Unpack] reads out of one package. prd section 13.7
-// names each: the total it reads, the size of one member, and the count
-// of members.
+// Limits caps what [Unpack] reads out of one package.
+// docs/features/071-spike-uireg prd section 13.7 names each: the total
+// it reads, the size of one member, and the count of members.
 //
 // The caps are on the **decompressed** bytes. A gzip of one million
 // zeros is a few kilobytes, so a cap on the body is not a cap on the
@@ -74,9 +74,10 @@ func (c *capReader) Read(p []byte) (int, error) {
 }
 
 // Unpack reads one gzipped tar and answers its members, by path. It
-// writes nothing: the caller decides where the bytes go, so `uireg
-// serve` puts them in a store and phase 5's `uireg fetch` puts them in
-// a directory, through this one reader and one set of guards.
+// writes nothing: the caller decides where the bytes go, so the publish
+// route puts them in a store, `uireg fetch` puts them in a directory,
+// and [DynStore.Add] holds them in memory, through this one reader and
+// one set of guards.
 //
 // Every refusal of prd section 13.7 is here:
 //

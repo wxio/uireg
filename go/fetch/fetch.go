@@ -1,12 +1,12 @@
 // Package fetch writes the members of one package into a directory.
 //
 // **It writes no guard of its own.** Every path goes through
-// [server.CheckPath], the check `uireg serve` reads an upload with, and
-// a local package goes through [server.Unpack], the reader that holds
-// the caps of docs/features/071-spike-uireg prd section 13.7. A fetch
-// joins a member's name onto a directory on the person's own machine,
-// so it is the caller the guards were written for: one set of rules, in
-// one place, for the registry and for the CLI.
+// [registry.CheckPath], the check `uireg serve` reads an upload with,
+// and a local package goes through [registry.Unpack], the reader that
+// holds the caps of docs/features/071-spike-uireg prd section 13.7. A
+// fetch joins a member's name onto a directory on the person's own
+// machine, so it is the caller the guards were written for: one set of
+// rules, in one place, for the registry and for the CLI.
 package fetch
 
 import (
@@ -16,24 +16,24 @@ import (
 	"path/filepath"
 	"slices"
 
-	"uireg/server"
+	"uireg/registry"
 )
 
 // Limits is the caps a local package is read with. They are the
 // registry's own, for one upload cap: a package a registry would refuse
 // is a package a fetch refuses too.
-func Limits(maxUpload int64) server.Limits {
-	return server.LimitsFor(maxUpload)
+func Limits(maxUpload int64) registry.Limits {
+	return registry.LimitsFor(maxUpload)
 }
 
 // Unpack reads one gzipped tar and writes its members into dir. It is
-// [server.Unpack], then [Write].
-func Unpack(r io.Reader, lim server.Limits, dir string) ([]string, error) {
+// [registry.Unpack], then [Write].
+func Unpack(r io.Reader, lim registry.Limits, dir string) ([]string, error) {
 	var (
 		files map[string][]byte
 		err   error
 	)
-	if files, err = server.Unpack(r, lim); err != nil {
+	if files, err = registry.Unpack(r, lim); err != nil {
 		return nil, err
 	}
 	return Write(dir, files)
@@ -58,7 +58,7 @@ func Write(dir string, files map[string][]byte) ([]string, error) {
 	for member := range files {
 		// Every path, before anything is made: a package with one bad
 		// member writes no file at all.
-		if err = server.CheckPath(member); err != nil {
+		if err = registry.CheckPath(member); err != nil {
 			return nil, err
 		}
 		members = append(members, member)

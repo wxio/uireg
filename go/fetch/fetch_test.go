@@ -44,7 +44,7 @@ func TestWritePutsEveryMemberUnderTheDirectory(t *testing.T) {
 // guard: a fetch joins a member's name onto a directory on the person's
 // own machine, so a name that climbs or is absolute writes outside it.
 //
-// The guard is [server.CheckPath], the check the registry reads an
+// The guard is [registry.CheckPath], the check the registry reads an
 // upload with. This case is the proof that the fetch holds no second,
 // weaker copy of it.
 func TestWriteRefusesAPathThatClimbs(t *testing.T) {
@@ -100,7 +100,7 @@ func TestWriteRefusesAFileThatIsThere(t *testing.T) {
 }
 
 // TestUnpackIsTheRegistrysOwnReader is the second reuse: a local package
-// is read with [server.Unpack], so the caps and the refusals of prd
+// is read with [registry.Unpack], so the caps and the refusals of prd
 // section 13.7 are the registry's own.
 func TestUnpackIsTheRegistrysOwnReader(t *testing.T) {
 	var (

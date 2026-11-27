@@ -64,7 +64,8 @@ implementation order.
       time;
       **dynamic** — components the host application supplies at run
       time, from its own model or rules, as an archive it hands over
-      (a base64 zip is the working form);
+      (the gzip tarball `uireg pack` writes; base64 is the caller's
+      wrapper);
       **browser local storage** — side-loaded components the page
       holds locally, which never reach a server;
       **database** — the content-addressed store the web service uses
@@ -202,15 +203,19 @@ fails in the host's tests, not at the first resolve.
 **The dynamic store** takes one packed component at a time, at run
 time: the members the publish route reads — `manifest.json` and the
 files it names — with the bindings the store should answer. The
-wrapper is the open detail the phase that builds it settles: the
-publish route reads a gzip tarball, the glance decision holds a zip
-as the working form, and the rule that holds either way is that the
-verifier is `go/pack`'s digest rule, checked whole before a byte is
-served, the archive refused whole on a mismatch. The store takes
-bytes; base64 is the caller's wrapper where the boundary is text,
-which is the wasm host of 009. A restart empties it, and that is its
-contract: the host's model is the durable copy, and the host re-hands
-what it wants served.
+wrapper was settled in the plan's phase 3 (2026-11-27): the archive is
+the gzip tarball the publish route reads. `uireg pack` writes that
+tarball already, and nothing in this repository writes a zip, so a zip
+reader would be a second parser with no producer; the glance's "zip as
+the working form" is corrected above. One reader serves every caller —
+the unpack moved from `go/server` to `go/registry` with its caps and
+its path guards, and the publish route, `uireg fetch` and `Add` all
+read through it. The verifier is `go/pack`'s digest rule, checked
+whole before a byte is served, the archive refused whole on a
+mismatch, with the member named. The store takes bytes; base64 is the
+caller's wrapper where the boundary is text, which is the wasm host of
+009. A restart empties it, and that is its contract: the host's model
+is the durable copy, and the host re-hands what it wants served.
 
 **The local storage store** is the page's, not Go's, and section 4
 holds it apart: it is the open half of this feature.

@@ -11,6 +11,7 @@ import (
 	"uireg/client"
 	"uireg/fetch"
 	"uireg/pack"
+	"uireg/registry"
 	"uireg/server"
 )
 
@@ -20,8 +21,9 @@ import (
 // It reads a published version from a registry, or, with `--file`, a
 // local package. Either way the bytes are written through package fetch,
 // which holds no guard of its own: the paths go through
-// [server.CheckPath] and a local package through [server.Unpack], the
-// guards of prd section 13.7 that `uireg serve` reads an upload with.
+// [registry.CheckPath] and a local package through [registry.Unpack],
+// the guards of prd section 13.7 that `uireg serve` reads an upload
+// with.
 type FetchCmd struct {
 	// Component is a slice so that it may be left out: with --file there
 	// is nothing to name. opts takes a non-slice argument as required.
@@ -93,8 +95,8 @@ func (c *FetchCmd) run(out io.Writer) error {
 	return nil
 }
 
-// readFile reads a local package: [server.Unpack], with the registry's
-// own caps for the upload cap given.
+// readFile reads a local package: [registry.Unpack], with the
+// registry's own caps for the upload cap given.
 func (c *FetchCmd) readFile() (map[string][]byte, uireg.Manifest, error) {
 	var (
 		files map[string][]byte
@@ -105,7 +107,7 @@ func (c *FetchCmd) readFile() (map[string][]byte, uireg.Manifest, error) {
 	if data, err = os.ReadFile(c.File); err != nil {
 		return nil, m, err
 	}
-	if files, err = server.Unpack(bytes.NewReader(data), fetch.Limits(c.MaxUpload)); err != nil {
+	if files, err = registry.Unpack(bytes.NewReader(data), fetch.Limits(c.MaxUpload)); err != nil {
 		return nil, m, fmt.Errorf("%s: %w", c.File, err)
 	}
 	if m, err = pack.ManifestOf(files); err != nil {

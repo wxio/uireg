@@ -36,7 +36,6 @@ import (
 	"os"
 	"path"
 	"path/filepath"
-	"slices"
 	"strings"
 
 	"uireg/adl/uireg"
@@ -169,44 +168,15 @@ func read(dir string) (map[string][]byte, error) {
 
 // check holds that every member the manifest names is in the directory
 // and hashes to what the manifest says, and that the directory holds no
-// member the manifest does not name.
+// member the manifest does not name. It is [registry.CheckMembers],
+// the one verifier of every store.
 //
 // A manifest is written by `uireg pack` from the bytes beside it, so a
 // difference means the two were built apart. The registry would refuse
 // the same package on the publish route; the seed refuses it here, by
 // the same rule and before anything is written.
 func check(m uireg.Manifest, files map[string][]byte) error {
-	var (
-		want  = registry.Members(m)
-		named = make([]string, 0, len(want))
-		data  []byte
-		ok    bool
-	)
-	for _, r := range want {
-		if data, ok = files[r.Path]; !ok {
-			return fmt.Errorf("the manifest names %s, which the directory does not hold", r.Path)
-		}
-		if got := registry.HashBytes(data); got != r.Sha256 {
-			return fmt.Errorf(
-				"%s hashes to %s, and the manifest says %s", r.Path, got[:12], r.Sha256[:12],
-			)
-		}
-		if uint64(len(data)) != r.Size {
-			return fmt.Errorf(
-				"%s is %d bytes, and the manifest says %d", r.Path, len(data), r.Size,
-			)
-		}
-		named = append(named, r.Path)
-	}
-	for member := range files {
-		if member == ManifestMember {
-			continue
-		}
-		if !slices.Contains(named, member) {
-			return fmt.Errorf("%s is in the directory and not in the manifest", member)
-		}
-	}
-	return nil
+	return registry.CheckMembers(m, files)
 }
 
 // publish writes the version, unless the registry holds it already.

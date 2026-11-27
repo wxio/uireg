@@ -175,15 +175,15 @@ func (s *Store) readVersion(name, ver string) (Version, error) {
 // [registry.DuplicateError].
 //
 // files maps a member's path to its bytes, and it must hold exactly
-// the members the manifest names. A member the manifest does not name
-// could never be fetched, and a member it names and files leaves out
-// would be a dangling blob, so both are refused.
+// the members the manifest names — [registry.CheckMembers], the one
+// verifier of every store. A member the manifest does not name could
+// never be fetched, and a member it names and files leaves out would
+// be a dangling blob, so both are refused.
 func (s *Store) Publish(m uireg.Manifest, files map[string][]byte) error {
 	var (
 		refs  []uireg.FileRef
 		dir   string
 		data  []byte
-		known = map[string]bool{}
 		paths = map[string]string{}
 		held  Version
 		ok    bool
@@ -195,21 +195,10 @@ func (s *Store) Publish(m uireg.Manifest, files map[string][]byte) error {
 	if err = registry.CheckVersion(m.Version); err != nil {
 		return err
 	}
+	if err = registry.CheckMembers(m, files); err != nil {
+		return err
+	}
 	refs = registry.Members(m)
-	for _, r := range refs {
-		if _, ok = files[r.Path]; !ok {
-			return fmt.Errorf("the manifest names %q and the publish holds no such member", r.Path)
-		}
-		known[r.Path] = true
-		if err = checkMember(r, files[r.Path]); err != nil {
-			return err
-		}
-	}
-	for p := range files {
-		if !known[p] {
-			return fmt.Errorf("the publish holds the member %q and the manifest does not name it", p)
-		}
-	}
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -256,23 +245,6 @@ func (s *Store) Publish(m uireg.Manifest, files map[string][]byte) error {
 		Files:    paths,
 	}
 	return s.writeIndex()
-}
-
-// checkMember answers whether the bytes are the ones the FileRef
-// describes. The publisher writes the hash and the size, so the store
-// checks both before it believes either.
-func checkMember(r uireg.FileRef, data []byte) error {
-	var got = registry.HashBytes(data)
-	if r.Path == "" {
-		return fmt.Errorf("a member of the manifest has an empty path")
-	}
-	if got != r.Sha256 {
-		return fmt.Errorf("the member %q hashes to %s, and the manifest says %s", r.Path, got, r.Sha256)
-	}
-	if r.Size != uint64(len(data)) {
-		return fmt.Errorf("the member %q is %d bytes, and the manifest says %d", r.Path, len(data), r.Size)
-	}
-	return nil
 }
 
 // Get reads one version by its name and its version.

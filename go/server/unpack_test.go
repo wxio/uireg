@@ -11,13 +11,14 @@ import (
 	"strings"
 	"testing"
 
+	"uireg/registry"
 	"uireg/store"
 )
 
 // smallLimits are the caps a case trips on purpose. The numbers are
 // small so a bomb is a kilobyte of zeros and not a megabyte: the cap is
 // what is under test, not the size.
-var smallLimits = Limits{
+var smallLimits = registry.Limits{
 	MaxTotal:   4096,
 	MaxMember:  2048,
 	MaxMembers: 8,
@@ -228,7 +229,7 @@ func TestPublishRefusesADecompressionBomb(t *testing.T) {
 			out  map[string][]byte
 			err  error
 		)
-		if out, err = Unpack(bytes.NewReader(oneMember(t, &tar.Header{
+		if out, err = registry.Unpack(bytes.NewReader(oneMember(t, &tar.Header{
 			Name:     "component.js",
 			Typeflag: tar.TypeReg,
 		}, body)), smallLimits); err == nil {
@@ -246,7 +247,7 @@ func TestPublishRefusesAnOversizeBody(t *testing.T) {
 			MaxUpload: 512,
 			// The unpack's own caps are the usual ones, so the refusal
 			// can only be the body's cap and not a member's.
-			Limits: LimitsFor(DefaultMaxUpload),
+			Limits: registry.LimitsFor(DefaultMaxUpload),
 		})
 		w *httptest.ResponseRecorder
 	)
@@ -314,7 +315,7 @@ func TestUnpackTakesAGoodPackage(t *testing.T) {
 	if err = gz.Close(); err != nil {
 		t.Fatalf("gzip close: %v", err)
 	}
-	if out, err = Unpack(bytes.NewReader(buf.Bytes()), LimitsFor(DefaultMaxUpload)); err != nil {
+	if out, err = registry.Unpack(bytes.NewReader(buf.Bytes()), registry.LimitsFor(DefaultMaxUpload)); err != nil {
 		t.Fatalf("Unpack: %v", err)
 	}
 	if len(out) != len(want) {
@@ -355,7 +356,7 @@ func TestUnpackRefusesAMemberTwice(t *testing.T) {
 	if err = gz.Close(); err != nil {
 		t.Fatalf("gzip close: %v", err)
 	}
-	if _, err = Unpack(bytes.NewReader(buf.Bytes()), LimitsFor(DefaultMaxUpload)); err == nil {
+	if _, err = registry.Unpack(bytes.NewReader(buf.Bytes()), registry.LimitsFor(DefaultMaxUpload)); err == nil {
 		t.Fatal("Unpack took a member twice, want a refusal")
 	}
 }
@@ -370,7 +371,7 @@ func TestUnpackRefusesLimitsThatAreNotSet(t *testing.T) {
 		}, []byte("x"))
 		err error
 	)
-	if _, err = Unpack(bytes.NewReader(body), Limits{}); err == nil {
+	if _, err = registry.Unpack(bytes.NewReader(body), registry.Limits{}); err == nil {
 		t.Fatal("Unpack with no limits read the package, want a refusal")
 	}
 }

@@ -39,7 +39,6 @@ import (
 
 	"uireg/adl/uireg"
 	"uireg/registry"
-	"uireg/server"
 )
 
 const (
@@ -169,7 +168,7 @@ func Build(dir string) (Package, error) {
 	// manifest names, prd section 13.7. A path that would not unpack is
 	// refused where it is made.
 	for member := range out.Files {
-		if err = server.CheckPath(member); err != nil {
+		if err = registry.CheckPath(member); err != nil {
 			return out, err
 		}
 	}

@@ -65,19 +65,26 @@ answers the same requests the same way.
 
 ## Phase 3 — the dynamic store [2]
 
-- [ ] `go/registry`: a store fed at run time. `Add` takes one packed
+- [x] `go/registry`: a store fed at run time. `Add` takes one packed
       component and the bindings it answers; `Remove` takes a name
-      and version.
-- [ ] The wrapper settled here, PRD section 2: the publish route's
-      tarball, the glance's zip, or both behind one reader.
-- [ ] The digests are `go/pack`'s rule, checked whole before a byte
+      and version. `DynStore`, in `go/registry/dynstore.go`.
+- [x] The wrapper settled here, PRD section 2: the publish route's
+      tarball, the glance's zip, or both behind one reader. Settled:
+      the publish route's gzip tarball, and no zip reader — nothing
+      in this repository writes a zip. The one reader, `Unpack`,
+      moved from `go/server` to `go/registry` with its caps and its
+      path guards; the publish route, `uireg fetch` and `Add` read
+      through it.
+- [x] The digests are `go/pack`'s rule, checked whole before a byte
       is served: one verifier for every store. A mismatch refuses the
-      archive, with the member named.
-- [ ] The store takes bytes; base64 is the caller's wrapper (009).
+      archive, with the member named. `registry.CheckMembers`; the
+      built-in store, the database store, the seed and `Add` all
+      check through it.
+- [x] The store takes bytes; base64 is the caller's wrapper (009).
 
 **Done when**
 
-- [ ] Tests: an added package resolves; a removed one misses; a bad
+- [x] Tests: an added package resolves; a removed one misses; a bad
       digest is refused whole.
 
 ## Phase 4 — the resolution order [3]

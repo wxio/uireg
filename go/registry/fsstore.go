@@ -110,10 +110,10 @@ func OpenFS(fsys fs.FS) (*FSStore, error) {
 }
 
 // readFSPackage reads and checks one package directory. The check is
-// the seed's: every member the manifest names is there, hashes to
-// what the manifest says, and is the size the manifest says; a member
-// the manifest does not name is refused. Every refusal names the
-// directory and the member.
+// [CheckMembers], the one verifier of every store: every member the
+// manifest names is there, hashes to what the manifest says, and is
+// the size the manifest says; a member the manifest does not name is
+// refused. Every refusal names the directory and the member.
 func readFSPackage(fsys fs.FS, dir string) (fsVersion, error) {
 	var (
 		out = fsVersion{
@@ -140,36 +140,11 @@ func readFSPackage(fsys fs.FS, dir string) (fsVersion, error) {
 	if err = CheckVersion(out.manifest.Version); err != nil {
 		return out, fmt.Errorf("%s: %w", dir, err)
 	}
-	for _, r := range Members(out.manifest) {
-		if data, ok = files[r.Path]; !ok {
-			return out, fmt.Errorf(
-				"%s: the manifest names %s, which the directory does not hold",
-				dir, r.Path,
-			)
-		}
-		if got := HashBytes(data); got != r.Sha256 {
-			return out, fmt.Errorf(
-				"%s: the member %q hashes to %s, and the manifest says %s",
-				dir, r.Path, got, r.Sha256,
-			)
-		}
-		if uint64(len(data)) != r.Size {
-			return out, fmt.Errorf(
-				"%s: the member %q is %d bytes, and the manifest says %d",
-				dir, r.Path, len(data), r.Size,
-			)
-		}
-		out.members[r.Path] = true
+	if err = CheckMembers(out.manifest, files); err != nil {
+		return out, fmt.Errorf("%s: %w", dir, err)
 	}
-	for member := range files {
-		if member == manifestMember {
-			continue
-		}
-		if !out.members[member] {
-			return out, fmt.Errorf(
-				"%s: %s is in the directory and not in the manifest", dir, member,
-			)
-		}
+	for _, r := range Members(out.manifest) {
+		out.members[r.Path] = true
 	}
 	return out, nil
 }

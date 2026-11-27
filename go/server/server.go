@@ -95,8 +95,8 @@ type Config struct {
 	// is DefaultMaxUpload.
 	MaxUpload int64
 	// Limits caps the unpack of a package. A zero Limits is
-	// LimitsFor(MaxUpload).
-	Limits Limits
+	// registry.LimitsFor(MaxUpload).
+	Limits registry.Limits
 	// Logger, when it is not nil, logs every refusal: the method, the
 	// path, the status and the reason. A served request logs nothing.
 	Logger *log.Logger
@@ -157,8 +157,8 @@ func New(cfg Config) http.Handler {
 	if cfg.MaxUpload <= 0 {
 		cfg.MaxUpload = DefaultMaxUpload
 	}
-	if cfg.Limits == (Limits{}) {
-		cfg.Limits = LimitsFor(cfg.MaxUpload)
+	if cfg.Limits == (registry.Limits{}) {
+		cfg.Limits = registry.LimitsFor(cfg.MaxUpload)
 	}
 	s = &server{
 		cfg:  cfg,
@@ -422,7 +422,7 @@ func (s *server) publish(w http.ResponseWriter, r *http.Request) {
 		err   error
 	)
 	r.Body = http.MaxBytesReader(w, r.Body, s.cfg.MaxUpload)
-	if files, err = Unpack(r.Body, s.cfg.Limits); err != nil {
+	if files, err = registry.Unpack(r.Body, s.cfg.Limits); err != nil {
 		s.failBody(w, r, err)
 		return
 	}

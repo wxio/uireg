@@ -206,7 +206,7 @@ func TestEndToEnd(t *testing.T) {
 	}
 
 	// 7b. The same fetch from the local package, through
-	//     [server.Unpack] and its caps. The two directories hold the same
+	//     [registry.Unpack] and its caps. The two directories hold the same
 	//     members, so the registry gives back what the pack wrote.
 	run(t, &listcmd.FetchCmd{
 		File:      filepath.Join(dir, theComponent+"-1.0.0.tgz"),
@@ -539,9 +539,9 @@ func unpack(t *testing.T, tgz []byte) map[string][]byte {
 		files map[string][]byte
 		err   error
 	)
-	if files, err = server.Unpack(
+	if files, err = registry.Unpack(
 		bytes.NewReader(tgz),
-		server.LimitsFor(server.DefaultMaxUpload),
+		registry.LimitsFor(server.DefaultMaxUpload),
 	); err != nil {
 		t.Fatalf("unpacking the package: %v", err)
 	}
