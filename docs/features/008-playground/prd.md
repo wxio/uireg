@@ -1,0 +1,94 @@
+# 008-playground: the adl-ui editor and playground
+
+This feature specifies **the playground**: a service of its own that
+serves one page — an ADL source editor, the form `adl-ui` draws from
+it, the value pane, and the registry bar. A person writes a type,
+sees the form, and watches a registry's component answer it.
+
+**It inherits the retired testing ground's brief.** The registry
+served a testing ground at `/adl-ui/`; it retired when this project
+left its host. Its two rules carry over whole, as the two decisions
+below, with the tables that specify them (sections 1 and 2).
+
+**The editor compiles at build time first.** The sample types are
+compiled by `adlc` into an AST the page loads; the in-tab compiler
+lands the day the adl-go port of `adlc` is released and can be pinned
+([005](../005-embeddable-library/prd.md)'s blocker 0.1 holds the
+reason). A component the page loads runs on the service's origin and
+may call the registry it points at — the page says so.
+
+**Status.** Reserved 2026-11-27, as a stub, in the breakup of the
+proof-of-concept host; the two form rules and their tables moved in
+from the host repository's feature docs the same day. Not started,
+and not scheduled: the implementation order is 005, then 009, then
+the host repository's embedding work; this service follows on demand.
+It builds on 005's phase 1 and can run against
+[007](../007-registry-service/prd.md) or any `/v1/` registry, named
+by flag.
+
+## Decisions at a glance
+
+### what the form draws
+
+- [x] **the types the page holds, and nothing else** (section 1): the
+      page ships no component of its own, so every widget in the form
+      comes from the ADL on screen. A type a registry binds is drawn
+      by that registry's component, and the bar names it — the
+      component **and the store that answered**
+- [ ] a component written by hand in the page: the retired testing
+      ground held one, registered at start-up for one sample type; it
+      drew the type from a fixed field list, so an edit to the type
+      changed nothing on screen, and the page taught a falsehood
+- [ ] keep such a component and label it in the status line: a label
+      on a defect, and the reader still cannot edit the type
+- [ ] keep it behind a tick in the registry bar: one more control, to
+      turn off a thing nobody asked for
+
+### while the compiler runs, the form says so
+
+- [x] **the form pane has three states** (section 2): waiting, does
+      not compile, and the form. A form that the current source does
+      not back is never on screen
+- [ ] leave the last good form up while the compiler runs: the reason
+      an edit looks as if it did nothing for the debounce
+- [ ] show the stale form dimmed: still a form of the previous
+      source, now with a hint that the reader must decode
+- [ ] compile on every keystroke and drop the debounce: megabytes of
+      WebAssembly per character
+
+## 1. What the page ships, and what the registry binds
+
+The rule is not "no component draws a type". It is **the page ships
+none**:
+
+| drawn by                       | where it comes from       | follows the source   |
+|--------------------------------|---------------------------|----------------------|
+| the generic walk               | the compiled AST          | yes                  |
+| a component the registry binds | a version in the registry | no, and it says so   |
+| a component the page holds     | the page's own bundle     | no; the rule forbids |
+
+A registry's component is the whole point of `uireg`, and the
+registry bar names each one it loaded, with its type and the store
+that answered. A reader who sees a map instead of two number boxes
+has a line that says why. A reader who saw a hand-drawn form had
+nothing.
+
+## 2. The form pane has three states
+
+A compile takes a debounce and then a run of the WebAssembly front
+end. The pane has a state, and the status line beside its heading
+says which one:
+
+| state            | the box holds             | the status line says        |
+|------------------|---------------------------|-----------------------------|
+| waiting          | one line, no form         | waiting for the compiler…   |
+| does not compile | one line, no form         | the source does not compile |
+| the form         | the editor the walk built | drawn from the ADL source   |
+
+The value pane follows the form: with no form on screen there is no
+value, so it is empty in the first two states. While the editor
+compiles at build time (the paragraph above the status), the waiting
+state does not show: the AST is built by `adlc` and imported, so the
+form is ready at the first paint. The state stays in the code,
+because the rule it keeps — never draw a form the current types do
+not back — holds either way.

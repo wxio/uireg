@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uireg — the registry</title>
+<link rel="stylesheet" href="/registry/admin.css">
+</head>
+<body>
+
+<header>
+  <!-- The way back to the landing page, which is the front door from
+       phase 15. It is a link and not a control, so it moves nothing. -->
+  <p class="up"><a href="/">← uireg</a></p>
+  <h1>The registry <span class="sub">what is published, and who sees it</span></h1>
+  <p class="warn">
+    <strong>There is no auth.</strong> Anyone who reaches this port may
+    publish a component and bind a key, and a binding is mutable: a
+    published <code>1.0.1</code> reaches every reader of a
+    <code>^1.0.0</code> binding at the next resolve. This page is a
+    spike's admin page, not a product.
+  </p>
+  <!-- The control, then the text. The button and the count keep their
+       place, and the status line fills in after them, so a click moves
+       nothing. The count has a fixed width in the stylesheet, wide
+       enough for its longest value. -->
+  <div class="bar">
+    <button id="record" type="button" class="quiet">Record feedback</button>
+    <span id="record-count" class="count"></span>
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+  </div>
+</header>
+
+<!-- The feedback dialog, 004 prd section 6.7. Escape is keep
+     recording, which is what a dialog's own cancel does. -->
+<dialog id="feedback-dialog" aria-labelledby="feedback-title-text">
+  <form id="feedback-form">
+    <h2 id="feedback-title-text">Send the recording</h2>
+    <p class="lead">
+      The recording holds every call this page made, every step the
+      loader took and every line this page showed. It holds no header
+      and no cookie.
+    </p>
+    <label>the title
+      <input id="feedback-title" name="title"
+             placeholder="the wrong version drew" autocomplete="off" required>
+    </label>
+    <label>the kind
+      <select id="feedback-kind" name="kind">
+        <option value="bug">bug — something is wrong</option>
+        <option value="idea">idea — something could be better</option>
+        <option value="question">question — I do not understand this</option>
+      </select>
+    </label>
+    <label>what happened
+      <textarea id="feedback-said" name="said" rows="5"
+                placeholder="I bound beta-map, then resolved, and the old version drew."></textarea>
+    </label>
+    <div class="buttons">
+      <button id="feedback-send" type="submit">Send</button>
+      <button id="feedback-keep" type="button" class="quiet">Keep recording</button>
+      <button id="feedback-discard" type="button" class="quiet">Discard</button>
+    </div>
+  </form>
+</dialog>
+
+<main>
+
+  <!-- Each panel keeps its place. A click never moves a control: the
+       lists are redrawn inside their own table, and the forms are
+       never rebuilt. The host page's rule is "Controls stay put". -->
+
+  <section id="panel-components">
+    <h2>The components</h2>
+    <p class="lead">
+      One row per published version. A version never changes; what
+      changes is the binding below. <code>show</code> reads the
+      version's <code>manifest.json</code>.
+    </p>
+    <div class="scroll components">
+      <table>
+        <thead>
+          <tr>
+            <th>component</th>
+            <th>version</th>
+            <th>draws</th>
+            <th>keys</th>
+            <th>api</th>
+            <th>the manifest</th>
+          </tr>
+        </thead>
+        <tbody id="components"><tr><td colspan="6">reading…</td></tr></tbody>
+      </table>
+    </div>
+    <pre id="manifest" class="manifest">Press show on a version to read its manifest here.</pre>
+  </section>
+
+  <section id="panel-bindings">
+    <h2>The bindings</h2>
+    <p class="lead">
+      A key points at a component and a semver range. The registry
+      tries <code>user:</code>, then each role, then each flag, then
+      the bare type, and takes the first key that has a binding.
+    </p>
+    <div class="scroll bindings">
+      <table>
+        <thead>
+          <tr>
+            <th>the key</th>
+            <th>class</th>
+            <th>component</th>
+            <th>range</th>
+            <th>remove it</th>
+          </tr>
+        </thead>
+        <tbody id="bindings"><tr><td colspan="5">reading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="panel-bind">
+    <h2>Bind a key</h2>
+    <p class="lead">
+      The type is the ADL scoped name the page draws. The class decides
+      who the binding is for; <strong>everyone</strong> is the bare key,
+      the fallback for a reader with no key of their own.
+    </p>
+    <form id="bind-form">
+      <label>class
+        <select id="bind-class" name="class">
+          <option value="everyone">everyone — the bare key</option>
+          <option value="user">user — one named person</option>
+          <option value="role">role — everyone with that role</option>
+          <option value="flag">flag — everyone with that flag on</option>
+        </select>
+      </label>
+      <label>the selector
+        <input id="bind-selector" name="selector" placeholder="beta-map"
+               autocomplete="off" disabled>
+      </label>
+      <label>the type
+        <input id="bind-type" name="type" placeholder="ui_cust_comp.Geoloc"
+               autocomplete="off" required>
+      </label>
+      <label>the component
+        <input id="bind-component" name="component" list="component-names"
+               placeholder="ui_cust_comp.Geoloc" autocomplete="off" required>
+        <datalist id="component-names"></datalist>
+      </label>
+      <label>the range
+        <input id="bind-range" name="range" value="*"
+               placeholder="^1.0.0" autocomplete="off" required>
+      </label>
+      <button type="submit">bind</button>
+    </form>
+    <p class="lead">
+      The written form of the key is
+      <code id="bind-preview">ui_cust_comp.Geoloc</code>.
+    </p>
+  </section>
+
+  <section id="panel-resolve">
+    <h2>Resolve as a reader</h2>
+    <p class="lead">
+      What the page asks, and what the registry answers. The user, the
+      roles and the flags are <strong>claims</strong>: the registry
+      believes them, and anyone may ask as anyone.
+    </p>
+    <form id="resolve-form">
+      <label>the types
+        <input id="resolve-types" name="types"
+               placeholder="ui_cust_comp.Geoloc, demo.Place"
+               autocomplete="off" required>
+      </label>
+      <label>user
+        <input id="resolve-user" name="user" placeholder="dj@wx.io"
+               autocomplete="off">
+      </label>
+      <label>roles, in priority order
+        <input id="resolve-roles" name="roles" placeholder="analyst, reader"
+               autocomplete="off">
+      </label>
+      <label>flags, in priority order
+        <input id="resolve-flags" name="flags" placeholder="beta-map"
+               autocomplete="off">
+      </label>
+      <button type="submit">resolve</button>
+    </form>
+    <div class="scroll hits">
+      <table>
+        <thead>
+          <tr>
+            <th>the type</th>
+            <th>the key that matched</th>
+            <th>component</th>
+            <th>version</th>
+          </tr>
+        </thead>
+        <tbody id="hits"><tr><td colspan="4">no ask yet</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="panel-publish">
+    <h2>Publish a package</h2>
+    <p class="lead">
+      The <code>.tgz</code> that <code>uireg pack</code> writes. A
+      publish of a name and a version that is published already is
+      refused, with the hash the registry holds. Unlike
+      <code>uireg publish</code>, this page binds nothing: use
+      <strong>Bind a key</strong> above.
+    </p>
+    <form id="publish-form">
+      <label>the package
+        <input id="publish-file" name="package" type="file" accept=".tgz,.tar.gz"
+               required>
+      </label>
+      <button type="submit">publish</button>
+    </form>
+  </section>
+
+</main>
+
+<footer>
+  <p>
+    <code>GET /v1/index.json</code> · <code>GET /v1/bindings.json</code> ·
+    <code>GET /v1/resolve?type=…</code> — this page drives those routes
+    and adds none. <code>uireg serve --no-pages</code> turns off this
+    page, the landing page and <a href="/tutorial/">the tutorial</a>,
+    and takes away no capability.
+  </p>
+</footer>
+
+<script type="module" src="/registry/admin.js"></script>
+</body>
+</html>

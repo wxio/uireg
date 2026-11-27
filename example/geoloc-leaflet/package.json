@@ -1,0 +1,40 @@
+{
+  "name": "ui_cust_comp-geoloc-leaflet",
+  "private": true,
+  "version": "2.0.0",
+  "description": "A custom editor for ui_cust_comp.Geoloc, on Leaflet and OpenStreetMap tiles",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "watch": "vite build --watch"
+  },
+  "//": [
+    "solid-js is a peer dependency and a dev dependency, and it is never",
+    "a dependency. The page holds the one copy of Solid, and the import",
+    "map sends this component's bare specifiers to it. A copy in",
+    "dependencies would be installed beside it, bundled into",
+    "dist/component.js, and would break every signal that crosses the",
+    "boundary. The production build does not warn. See AGENTS.md.",
+    "",
+    "leaflet is the other half of that rule, the right way round. It is",
+    "**not** a shared name: no import map answers it, so it is a",
+    "dependency and the build bundles it into dist/component.js. A",
+    "component carries every library the page does not hold."
+  ],
+  "peerDependencies": {
+    "solid-js": "^1.9.17"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@types/leaflet": "^1.9.12",
+    "solid-js": "^1.9.17",
+    "typescript": "^5.9.3",
+    "vite": "^7.0.0",
+    "vite-plugin-solid": "^2.11.14",
+    "vitest": "4.1.11",
+    "jsdom": "^26.1.0"
+  }
+}

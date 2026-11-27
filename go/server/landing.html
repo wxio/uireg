@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uireg — a registry of custom UI components</title>
+
+<!--
+  The landing page of prd section 24.1. **One file**: the CSS is
+  inline and the page fetches nothing, because the page is three
+  cards and a warning, and a stylesheet beside it would need a second
+  route for one reader.
+
+  It names no route of its own. Every link below goes to a page the
+  binary serves, and nothing here reads /v1/.
+
+  It is a Go template, with one field, Feedback. It names a card that
+  is a link only where its route is: the feedback reader exists only
+  where --feedback-dir was given. Without the flag, the card stays and
+  names it: a card that vanishes teaches nothing, and a dead link
+  teaches the wrong thing.
+-->
+<style>
+  :root {
+    color-scheme: light dark;
+    --ink: #1a1d21;
+    --dim: #5a6472;
+    --rule: #d7dce3;
+    --card: #ffffff;
+    --page: #f4f6f9;
+    --warn-ink: #7a3b00;
+    --warn-page: #fff4e5;
+    --warn-rule: #f0c38a;
+    --link: #1b4fd8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ink: #e7eaef;
+      --dim: #9aa5b4;
+      --rule: #333a44;
+      --card: #1c2027;
+      --page: #13161b;
+      --warn-ink: #ffd9a8;
+      --warn-page: #2e2112;
+      --warn-rule: #6b4a1c;
+      --link: #86aaff;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2.5rem 1.5rem 4rem;
+    background: var(--page);
+    color: var(--ink);
+    font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 56rem; margin: 0 auto; }
+  h1 { font-size: 2rem; margin: 0 0 0.25rem; letter-spacing: -0.01em; }
+  h1 .sub { font-size: 1rem; font-weight: 400; color: var(--dim); margin-left: 0.6rem; }
+  .lead { color: var(--dim); margin: 0 0 1.5rem; max-width: 46rem; }
+  .warn {
+    background: var(--warn-page);
+    border: 1px solid var(--warn-rule);
+    color: var(--warn-ink);
+    border-radius: 8px;
+    padding: 0.8rem 1rem;
+    margin: 0 0 2rem;
+    max-width: 46rem;
+  }
+  .warn code { background: rgba(0, 0, 0, 0.08); padding: 0 0.25em; border-radius: 3px; }
+  .cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 1.1rem 1.2rem 1.3rem;
+    display: flex;
+    flex-direction: column;
+  }
+  .card h2 { font-size: 1.1rem; margin: 0 0 0.4rem; }
+  .card p { margin: 0 0 1rem; color: var(--dim); flex: 1 1 auto; }
+  .card a.go {
+    align-self: flex-start;
+    font-weight: 600;
+    color: var(--link);
+    text-decoration: none;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    padding: 0.35rem 0.75rem;
+  }
+  .card a.go:hover { text-decoration: underline; }
+  .card .url { font: 0.85rem/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--dim); margin-top: 0.6rem; }
+  .card .note { font-size: 0.9rem; color: var(--dim); margin: 0; }
+  .card .note code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  footer { margin-top: 2.5rem; border-top: 1px solid var(--rule); padding-top: 1rem; color: var(--dim); font-size: 0.9rem; }
+  footer code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  a { color: var(--link); }
+</style>
+</head>
+<body>
+<main>
+
+  <h1>uireg <span class="sub">a registry of custom UI components</span></h1>
+
+  <p class="lead">
+    A form drawn from a type at run time asks this registry before it
+    draws each part. A component published here, and bound to a key,
+    replaces what the form would have drawn — for everyone, for a
+    role, for one feature flag, or for one named person.
+  </p>
+
+  <p class="warn">
+    <strong>There is no auth.</strong> Anyone who reaches this port may
+    publish a component and bind a key, and a binding is mutable: a
+    published <code>1.0.1</code> reaches every reader of a
+    <code>^1.0.0</code> binding at the next resolve. This is a spike,
+    not a product, and a loaded component runs with the page's full
+    authority.
+  </p>
+
+  <div class="cards">
+
+    <section class="card">
+      <h2>The registry</h2>
+      <p>
+        What is published, what each version draws, and which key is
+        bound to it. Publish a package, move a binding, and resolve as
+        a reader to see which key wins.
+      </p>
+      <a class="go" href="/registry/">Open the registry</a>
+      <p class="url">/registry/</p>
+    </section>
+
+    <section class="card">
+      <h2>The tutorial</h2>
+      <p>
+        How to write a component, build it, publish it, and bind it to
+        the readers who are to see it. It is the admin manual's page,
+        served here as one self-contained file.
+      </p>
+      <a class="go" href="/tutorial/">Open the tutorial</a>
+      <p class="url">/tutorial/</p>
+    </section>
+
+    <section class="card">
+      <h2>The feedback</h2>
+      <p>
+        What a person did, step by step: every call, every stage of the
+        loader, every gesture. Press <strong>Record feedback</strong>
+        on the registry, send it, and read it here. It is a reading,
+        not a replay.
+      </p>
+{{if .Feedback}}
+      <a class="go" href="/feedback/">Open the feedback</a>
+      <p class="url">/feedback/</p>
+{{else}}
+      <p class="note" id="feedback-note">
+        A report is written into a directory this registry is given.
+        Start it with <code>--feedback-dir &lt;dir&gt;</code>, and this
+        card is a link to the reports. Without it, the
+        <strong>Record feedback</strong> button still records, and
+        <strong>Send</strong> downloads the recording instead.
+      </p>
+{{end}}
+    </section>
+
+  </div>
+
+  <footer>
+    The eight JSON routes are under <code>/v1/</code>:
+    <a href="/v1/index.json">index.json</a> is every component and its
+    versions, and <a href="/v1/bindings.json">bindings.json</a> every
+    key. Every page here drives those routes and adds none, so
+    <code>uireg serve --no-pages</code> takes away the pages and no
+    capability.
+  </footer>
+
+</main>
+
+</body>
+</html>

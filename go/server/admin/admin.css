@@ -1,0 +1,330 @@
+/* The admin page's styles. One file, no build, no framework, as
+   uireg/proof/ is: a spike's page that a person opens to read a
+   registry and move a binding.
+
+   The host page's rules, "Keep the cognitive load low", hold here
+   too: the word is at the thing, the text is left aligned, and bold is
+   the only emphasis. */
+
+:root {
+  --ink: #1a1a1a;
+  --dim: #595959;
+  --line: #d4d4d4;
+  --bg: #fdfdfc;
+  --panel: #fff;
+  --warn-bg: #fff4e5;
+  --warn-line: #e0a040;
+  --bad: #b3261e;
+  --good: #1b5e20;
+  --code: #f2f2f0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  max-width: 68rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: left;
+}
+
+/* The way back to the landing page, phase 15. It keeps its own line
+   and its own height, so nothing below it moves when the status line
+   under the warning fills in. */
+.up {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+}
+
+.up a {
+  color: var(--dim);
+  text-decoration: none;
+}
+
+.up a:hover {
+  text-decoration: underline;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+h1 .sub {
+  color: var(--dim);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+}
+
+code {
+  padding: 0.05em 0.3em;
+  background: var(--code);
+  border-radius: 3px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.warn {
+  margin: 0 0 0.75rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--warn-bg);
+  border-left: 4px solid var(--warn-line);
+}
+
+/* The control is first on the line and the text is after it: the
+   button and the count keep their place, and a message that arrives
+   moves neither. */
+.bar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  margin: 0 0 1.25rem;
+}
+
+/* The status line holds its height whether or not it has a message, so
+   nothing below it moves when a request answers. */
+.status {
+  margin: 0 0 1.25rem;
+  min-height: 1.5rem;
+  color: var(--dim);
+}
+
+/* Inside the bar the line keeps its height and gives its margin to the
+   bar, so the header is one block whatever the line says. */
+.bar .status {
+  flex: 1;
+  margin: 0;
+}
+
+/* The step count changes while a recording runs, so it is given the
+   width of its longest value, "2000 steps". A count that grew from one
+   digit to four would otherwise push the status line along. */
+.count {
+  display: inline-block;
+  width: 6rem;
+  color: var(--dim);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.status.bad {
+  color: var(--bad);
+}
+
+.status.good {
+  color: var(--good);
+}
+
+.lead {
+  margin: 0 0 0.75rem;
+  max-width: 54rem;
+  color: var(--dim);
+}
+
+section {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+/* A list keeps its height, whatever is in it: a publish that adds a row
+   and a resolve that answers must move no control below them.
+   The host page's rule is "Controls stay put", way three — keep the
+   space.
+
+   The height is on the box and not on the table, so the rows scroll
+   inside it and the forms under it never move. */
+.scroll {
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.scroll.components {
+  height: 11rem;
+}
+
+.scroll.bindings {
+  height: 8.5rem;
+}
+
+.scroll.hits {
+  height: 7rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  /* A redrawn body must not re-measure the columns, or a row that
+     arrives moves every header. */
+  table-layout: fixed;
+}
+
+/* The heading stays while the rows scroll under it. */
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+
+th,
+td {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th {
+  color: var(--dim);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+td.num {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  margin: 0 0 0.75rem;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+input,
+select {
+  padding: 0.3rem 0.4rem;
+  min-width: 14rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+input[type="file"] {
+  padding: 0.25rem;
+}
+
+input:disabled {
+  background: var(--code);
+  color: var(--dim);
+}
+
+button {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  background: var(--ink);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+button.quiet {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* The feedback dialog, 004 prd section 6.7. It is the page's own
+   idiom: the panel's background, the panel's border, the page's
+   colours. The form inside is a column and not the page's row, so each
+   label is under the one before it. */
+dialog {
+  width: 34rem;
+  max-width: 92vw;
+  padding: 1rem 1.1rem;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 35%);
+}
+
+dialog form {
+  display: block;
+  margin: 0;
+}
+
+dialog label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin: 0 0 0.75rem;
+}
+
+dialog input,
+dialog select,
+dialog textarea {
+  width: 100%;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+dialog textarea {
+  resize: vertical;
+}
+
+/* The three buttons keep one order and one place, whatever the dialog
+   says above them. */
+.buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* The manifest box is always on the page, at one height: a show that
+   made it appear pushed every control below it down. */
+.manifest {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.8rem;
+  height: 11rem;
+  overflow: auto;
+  background: var(--code);
+  border-radius: 3px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+footer {
+  color: var(--dim);
+  font-size: 0.85rem;
+}

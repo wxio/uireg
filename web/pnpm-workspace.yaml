@@ -1,0 +1,33 @@
+# The members of this project's page workspace. pnpm does not read
+# package.json's "workspaces" field, so this file is the one place the
+# set is declared.
+#
+# `example/` is not here, and must not be: each component package is a
+# workspace of its own, because a component is built the way a person
+# outside this repository builds one. This workspace is the pages and
+# the libraries they draw with.
+# Every directory here is a member: adl-runtime and adl-ui today. A
+# glob, and not the two names, so a package that lands later needs no
+# edit here.
+packages:
+  - '*'
+
+# The versions, in one place. A member spells a shared version
+# "catalog:". The numbers are this project's own: nothing here reads a
+# version from outside this directory.
+catalog:
+  '@types/node': ^26.6.4
+  solid-js: ^1.9.17
+  typescript: ^5.9.3
+  vite: ^7.0.0
+  vite-plugin-solid: ^2.11.14
+  # 4.1.11 is a floor, not a preference: everything below it is
+  # GHSA-82fw-gwwq-j7x9, the mocker's path traversal.
+  vitest: ^4.1.11
+  jsdom: ^26.1.0
+
+# A dependency's install scripts do not run unless it is listed here.
+# esbuild's postinstall is what puts its platform binary in place, and
+# vite will not start without it. `pnpm approve-builds` maintains this.
+allowBuilds:
+  esbuild: true

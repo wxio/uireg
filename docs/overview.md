@@ -1,0 +1,126 @@
+# uireg, cradle to grave
+
+This page is the discussion: what `uireg` is today, what "cradle to
+grave" would mean, and which parts a builder inside the app would add.
+It **decides nothing** — each decision it raises belongs to a feature
+under [features/](features/), and the research behind the new parts is
+under [kb/](kb/). Written 2026-11-26.
+
+## 1. What uireg is today
+
+One Go binary that is a **component registry** and everything around
+it: `serve` runs the registry and its pages, `new` writes a
+component's starting directory, `publish` ships a version, `bind`
+points a scope key at it, and the page resolves, fetches, hash-checks
+and runs the component from a blob URL. A version is immutable; a
+binding is not; the scope keys fall back from `user:` through `role:`
+and `flag:` to the bare type. The host repository's feature
+`071-spike-uireg` built it and measured it; `uireg/README.md`
+is the findings page.
+
+The lifecycle it covers, and where each step runs:
+
+| step    | what happens                                | where it runs        |
+|---------|---------------------------------------------|----------------------|
+| cradle  | `uireg new` writes sixteen files            | a developer machine  |
+| author  | edit `src/index.tsx`, run the tests         | a developer machine  |
+| build   | `pnpm build`: one ES module, externals bare | a developer machine  |
+| publish | `uireg publish`: pack, post, bare bind      | the CLI, to `serve`  |
+| target  | `uireg bind`: a key, a range                | the CLI or the admin |
+| resolve | one `Ask`, the first key that has a binding | the registry         |
+| run     | fetch, SHA-256, blob, `import()`            | the page             |
+| upgrade | publish `1.1.0`, or bind a flag to `2.0.0`  | the CLI              |
+| grave   | `unbind`; the version stays, unreachable    | the CLI or the admin |
+
+**Feedback is part of the lifecycle now.** A step above can go wrong
+at any point, and feature 004 is what a person sends when one does:
+a button on the page records the calls, the loader's stages and the
+registry's state at both ends, and the registry writes one report
+from it.
+
+## 2. The gap
+
+Every step from cradle to build needs **a developer machine**: node,
+pnpm, a checkout, a terminal. The registry, the admin page, the
+testing ground and the tutorial all travel in the one binary — but the
+*authoring* does not. A person who wants a date picker that is almost
+the bundled one cannot fork it where they found it; they must leave
+the browser, scaffold a directory, and come back minutes later with a
+tarball.
+
+"Cradle to grave" names the ambition that closes the gap: **the whole
+table above, reachable from the binary's own pages.** A person — or an
+agent — opens the builder, writes or edits a component, sees it
+rendering against real types as they type, runs its tests, and
+publishes and binds it, without leaving the origin `uireg` serves.
+
+## 3. What a builder adds, part by part
+
+Four parts, and they stack: each is useful without the ones after it.
+
+1. **An editor in the page.** A code editor component (CodeMirror or
+   Monaco class) over the files of one component: the source, the
+   `.adl`, the manifest. [kb/in-app-code-harness.md](kb/in-app-code-harness.md)
+   surveys the field.
+2. **A build where the editor is.** The hard part, because the
+   scaffold's output is compiled Solid JSX. Three shapes: a compiler
+   in the browser (Babel plus the Solid preset, wasm toolchains), a
+   small **build service** beside the registry (the binary shells to
+   esbuild, or embeds it — esbuild is Go), or a **no-compile authoring
+   form** (`@solidjs/html` templates, which parse at run time). Each
+   moves the trust boundary differently; the kb costs them.
+3. **A live preview.** The testing ground already loads a built module
+   and draws it against a chosen type; the builder's preview is the
+   same loader pointed at the editor's latest build, plus the
+   edit-to-paint loop (rebuild on change, swap the module, keep the
+   state). Running unreviewed code stays inside the existing warning:
+   the spike is not a sandbox, and a preview of hostile code is
+   hostile code running.
+4. **An agent harness.** The step the world's tools are converging on:
+   the builder exposes what an agent needs to *develop* a component —
+   read and write the files, trigger a build, read the errors, see the
+   preview (or a serialized render), run the tests, publish when told.
+   That is a tool surface, not a UI: the same operations the buttons
+   call, reachable as an API, so a person types intent and an agent
+   iterates the component. The kb surveys how bolt.diy, Sandpack-based
+   tools and artifact/canvas implementations wire this loop.
+
+## 4. What it would cost
+
+- **A compile step somewhere.** Today the registry stores bytes and
+  never compiles; nothing in the binary knows TypeScript or JSX
+  exists. Any builder breaks that symmetry — in the browser (bytes
+  shipped to every builder user), in the binary (esbuild embedded in
+  Go keeps the one-binary story but takes on a toolchain), or as a
+  no-compile form (cheapest, but a second authoring dialect beside the
+  scaffold's JSX).
+- **A place for drafts.** A version is published once and never
+  changed, which is right for releases and wrong for the hundred saves
+  of an editing session. A builder needs a draft store beside the
+  immutable one — or a convention, as `0.0.0-draft` versions it never
+  binds.
+- **The security section grows.** The testing ground being same-origin
+  with the registry is already hole 13.9 of the host PRD; a builder
+  that runs what a person just typed, with publish rights one fetch
+  away, widens it. The agent harness adds prompt-injection to the
+  list: a component's own text becomes agent input.
+- **Tests in the loop.** The scaffold's directory carries Vitest
+  cases; a browser builder needs either a test runner in the page or
+  the build service running them. Without it, the builder publishes
+  less-checked components than the CLI does.
+
+## 5. The features
+
+| feature                                                              | the question it answers                           |
+|----------------------------------------------------------------------|---------------------------------------------------|
+| [000-meta](features/000-meta/prd.md)                                 | the workflow: docs tree, numbering, checks        |
+| [001-embed-coding-harness](features/001-embed-coding-harness/prd.md) | which editor and which build, embedded how        |
+| [002-component-builder](features/002-component-builder/prd.md)       | the builder page: files, preview, publish, drafts |
+| [003-agent-harness](features/003-agent-harness/prd.md)               | the tool surface an agent develops a component on |
+| [004-feedback-recording](features/004-feedback-recording/prd.md)     | what a person sends when a step above goes wrong  |
+
+The order is the dependency order: 002 stands on 001's choices, and
+003 on 002's surface. 001 can start as soon as its kb page's open
+questions are settled. **004 is built**, and it stands on none of the
+other three: 003 reads the reports it writes, and 002's builds are a
+branch it leaves room for.

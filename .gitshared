@@ -1,0 +1,31 @@
+# Git aliases for this clone.
+#
+# `.envrc` adds this file to the repository's config as an
+# include.path, so `git config --get-regexp ^alias` lists them. It
+# does that only where this directory is the clone's root: nested in
+# a host repository, the host's config is the host's.
+#
+# The file is shared and committed, so an alias added here reaches
+# everybody who works in this repository.
+[alias]
+	st = status --short --branch
+	co = checkout
+	sw = switch
+	br = branch -vv
+	ci = commit
+	amend = commit --amend --no-edit
+	d = diff
+	ds = diff --staged
+	last = log -1 --stat
+	unstage = restore --staged
+
+	# The prompt transcripts go in a commit of their own, which the
+	# guard of prek.toml enforces.
+	cph = commit -m \"prompt history\"
+
+	lso = log --pretty=format:%C(yellow)%h\\ %ad%Cred%d\\ %Creset%s%Cblue\\ [%cn] --decorate --date=format:'%Y%m%d-%H:%M' --name-only
+	lno = log --name-only --pretty=format:
+	ll = log --pretty=format:%C(yellow)%H\\ %ad%Cred%d\\ %Creset%s%Cblue\\ [%cn] --decorate --date=short
+	ls = log --pretty=format:%C(yellow)%h\\ %ad%Cred%d\\ %Creset%s%Cblue\\ [%cn] --decorate --date=format:'%Y%m%d-%H:%M'
+	lg = log --pretty=format:%C(yellow)%h\\ %ad%Cred%d\\ %Creset%s%Cblue\\ [%cn] --decorate --date=format:'%Y%m%d-%H:%M' --graph --all
+	lgd = log --pretty=format:%C(yellow)%h\\ %ad%Cred%d\\ %Creset%s%Cblue\\ [%cn] --decorate --date=format:'%Y%m%d-%H:%M' --graph --all --simplify-by-decoration

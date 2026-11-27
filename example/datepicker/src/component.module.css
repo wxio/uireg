@@ -1,0 +1,156 @@
+/*
+ * The component's own styles, as a CSS module.
+ *
+ * The build writes them to dist/component.css, and the host adds that
+ * file to its own document. So every rule here is scoped by the module's
+ * hashed class name, and no rule names an element or a class of the
+ * page.
+ *
+ * A colour is a custom property with a fallback. The page sets the
+ * property where it has a theme, and the fallback is what a component
+ * looks like with no theme at all.
+ *
+ * **Nothing here changes size when the date changes.** The month's name
+ * has a width wide enough for September, every day cell is one square,
+ * and the grid holds six rows whatever the month needs, so a click on a
+ * day moves no control. The host page's rule is "Controls stay put".
+ */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--uireg-border, #c8c8c8);
+  border-radius: 4px;
+  color: var(--uireg-text, #202020);
+  font: inherit;
+}
+
+.head {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--uireg-muted, #606060);
+}
+
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 15.5rem;
+}
+
+.months {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.arrow {
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--uireg-border, #c8c8c8);
+  border-radius: 3px;
+  background: var(--uireg-surface, #fff);
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* One width, wide enough for "September 2026", so neither arrow moves
+   when the month changes. */
+.monthName {
+  flex: 1;
+  text-align: center;
+  font-weight: 600;
+}
+
+.grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  /* Six rows of days, and the heads: the tallest month any year has.
+     A month that needs five rows keeps the sixth as space, so the
+     boxes below never move. */
+  height: 11.5rem;
+}
+
+.weekday {
+  padding: 0;
+  color: var(--uireg-muted, #606060);
+  font-size: 0.75em;
+  font-weight: 600;
+  text-align: center;
+}
+
+.cell {
+  padding: 0;
+  text-align: center;
+}
+
+.day {
+  width: 1.9rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9em;
+  cursor: pointer;
+}
+
+.day:hover {
+  background: var(--uireg-hover, #eef2f7);
+}
+
+/* The chosen day changes its fill and its border colour. Its border
+   width and its padding stay, so the grid does not shift by a pixel
+   when the choice moves. */
+.day[data-chosen='yes'] {
+  border-color: var(--uireg-accent, #1a5fb4);
+  background: var(--uireg-accent, #1a5fb4);
+  color: var(--uireg-on-accent, #fff);
+  font-weight: 600;
+}
+
+.blank {
+  display: inline-block;
+  width: 1.9rem;
+  height: 1.6rem;
+}
+
+.boxes {
+  display: flex;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.label {
+  font-size: 0.85em;
+  color: var(--uireg-muted, #606060);
+}
+
+.input {
+  /* A fixed width, so a longer number does not move the box beside it. */
+  width: 6ch;
+  padding: 0.2rem 0.3rem;
+  border: 1px solid var(--uireg-border, #c8c8c8);
+  border-radius: 3px;
+  font: inherit;
+}
+
+.note {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--uireg-muted, #606060);
+}

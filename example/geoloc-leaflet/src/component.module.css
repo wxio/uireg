@@ -1,0 +1,91 @@
+/*
+ * The component's own styles, as a CSS module.
+ *
+ * The build writes them to dist/component.css, beside Leaflet's own
+ * stylesheet, which `component.css` carries. So every rule here is
+ * scoped by the module's hashed class name, and no rule names an
+ * element or a class of the page. Leaflet's own class names are in the
+ * plain file; `component.css` says why they cannot be in a module.
+ *
+ * A colour is a custom property with a fallback. The page sets the
+ * property where it has a theme, and the fallback is what a component
+ * looks like with no theme at all.
+ */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--uireg-border, #c8c8c8);
+  border-radius: 4px;
+  color: var(--uireg-text, #202020);
+  font: inherit;
+}
+
+.head {
+  margin: 0;
+  font-size: 0.85em;
+  color: var(--uireg-muted, #606060);
+}
+
+/* The map's box. **Its height does not change**, so no gesture on the
+   map moves the boxes under it. The host page's rule is "Controls
+   stay put".
+   Leaflet reads the element's measured height, so a box with no height
+   draws no tile at all. */
+.map {
+  height: 260px;
+  border: 1px solid var(--uireg-border, #c8c8c8);
+  border-radius: 3px;
+  overflow: hidden;
+  /* The grey a tile that has not arrived leaves behind. A pane of this
+     colour is the honest report of a machine with no route out. */
+  background: var(--uireg-sea, #dfe6ea);
+}
+
+/* The element Leaflet takes over. It fills the box, and the box keeps
+   the height. */
+.canvas {
+  width: 100%;
+  height: 100%;
+}
+
+.boxes {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.label {
+  font-size: 0.85em;
+  color: var(--uireg-muted, #606060);
+}
+
+.input {
+  /* A fixed width, so a longer number does not move the box beside it. */
+  width: 10ch;
+  padding: 0.2rem 0.3rem;
+  border: 1px solid var(--uireg-border, #c8c8c8);
+  border-radius: 3px;
+  font: inherit;
+}
+
+/* One line, always drawn, of a fixed width: it says "degrees", "out of
+   range" or "no tiles", and none of the three moves a box. */
+.note {
+  margin: 0;
+  width: 14ch;
+  font-size: 0.85em;
+  color: var(--uireg-muted, #606060);
+}
+
+.note[data-off='yes'] {
+  color: var(--uireg-error, #b00020);
+}

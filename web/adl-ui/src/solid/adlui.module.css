@@ -1,0 +1,192 @@
+/* The derived form. Its paint is in theme.css; this file is the
+   shape alone. A struct nests inside a struct to any depth, so
+   every rule that indents does it with one token. */
+
+.form {
+  font-family: var(--adlui-font);
+  font-size: var(--adlui-size);
+  color: var(--adlui-fg);
+}
+
+/* --- the struct --- */
+
+.struct {
+  display: flex;
+  flex-direction: column;
+  gap: var(--adlui-row-gap);
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--adlui-gap);
+}
+
+.label {
+  flex: 0 0 var(--adlui-label-width);
+  text-align: right;
+  color: var(--adlui-muted-fg);
+}
+
+.value {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The `///` docstring, under the input it describes. The word is at
+   the thing it names, which is the rule the docs keep too. */
+.doc {
+  margin: 2px 0 0;
+  color: var(--adlui-muted-fg);
+  white-space: pre-wrap;
+}
+
+/* --- the leaf --- */
+
+.field {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--adlui-gap);
+  width: 100%;
+}
+
+.text,
+.area,
+.mapKey,
+.select {
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--adlui-fg);
+  background: var(--adlui-field-bg);
+  border: 1px solid var(--adlui-border);
+  border-radius: var(--adlui-radius);
+  padding: 3px 6px;
+}
+
+.text,
+.area {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.area {
+  font-family: var(--adlui-mono);
+  resize: vertical;
+}
+
+.text:focus,
+.area:focus,
+.mapKey:focus,
+.select:focus {
+  outline: 2px solid var(--adlui-focus);
+  outline-offset: -1px;
+}
+
+.check {
+  margin: 0;
+}
+
+.field[data-invalid] .text,
+.field[data-invalid] .area {
+  border-color: var(--adlui-error-fg);
+}
+
+.error {
+  flex: 0 0 auto;
+  color: var(--adlui-error-fg);
+}
+
+.void,
+.unimplemented {
+  color: var(--adlui-muted-fg);
+  font-style: normal;
+}
+
+/* --- the union --- */
+
+.union {
+  display: flex;
+  flex-direction: column;
+  gap: var(--adlui-gap);
+}
+
+.branch {
+  border-left: 2px solid var(--adlui-border);
+  background: var(--adlui-nest-bg);
+  padding: var(--adlui-gap);
+  padding-left: var(--adlui-indent);
+}
+
+/* --- Maybe --- */
+
+.maybe {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--adlui-gap);
+  width: 100%;
+}
+
+.maybeInner {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* --- the vector and the string map --- */
+
+.vector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--adlui-gap);
+}
+
+/* Add is in the header: a row appended under the button would move
+   the button out from under the pointer, and a control that moves
+   on a click is the thing "Controls stay put" forbids. */
+.listHead {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.add {
+  font: inherit;
+  cursor: pointer;
+}
+
+.item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--adlui-gap);
+  border-left: 2px solid var(--adlui-border);
+  padding-left: var(--adlui-indent);
+}
+
+.itemNo {
+  flex: 0 0 2ch;
+  text-align: right;
+  color: var(--adlui-muted-fg);
+  font-family: var(--adlui-mono);
+}
+
+.itemValue {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.itemButtons {
+  flex: 0 0 auto;
+  display: inline-flex;
+  gap: 2px;
+}
+
+.itemButtons button {
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--adlui-border);
+  border-radius: var(--adlui-radius);
+  padding: 0 4px;
+}
+
+.mapKey {
+  flex: 0 0 10rem;
+}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uireg — this part was not built</title>
+
+<!--
+  The one committed file of go/server/site/, prd section 25.1.
+
+  It does two jobs. It is the page a route answers when its part of the
+  site is absent, and it is what makes `//go:embed site` compile on a
+  fresh checkout: a pattern that matches no file is a build error, and
+  the built sub-directory beside it is in .gitignore.
+
+  The answer carries **503**, not 200. The route is there and the
+  content it needs is not, which is a thing to fix and not a thing to
+  read.
+-->
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    margin: 0;
+    padding: 3rem 1.5rem;
+    font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 42rem; margin: 0 auto; }
+  h1 { font-size: 1.5rem; margin: 0 0 0.75rem; }
+  pre {
+    background: rgba(127, 127, 127, 0.14);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    font: 0.9rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body>
+<main>
+
+  <h1>This part of the site was not built</h1>
+
+  <p>
+    The tutorial is built, and a built file is not committed. This
+    binary was compiled before <code>task uireg:site</code> had
+    written it, so it carries this page in its place.
+  </p>
+
+  <pre>task uireg:site     # the tutorial into the embed
+task uireg:build    # the binary, with the site in it</pre>
+
+  <p>
+    The registry itself is unaffected. <a href="/registry/">The admin
+    page</a> and the routes under <code>/v1/</code> answer as they
+    always did, and <a href="/">the landing page</a> is in the binary
+    too.
+  </p>
+
+</main>
+</body>
+</html>

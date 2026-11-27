@@ -1,0 +1,16 @@
+.envrc
+.gitignore
+AGENTS.md
+CLAUDE.md
+README.md
+Taskfile.yml
+adl/ui_cust_comp.adl
+flake.nix
+package.json
+pnpm-workspace.yaml
+src/component.module.css
+src/index.tsx
+test/component.test.tsx
+tsconfig.json
+uireg.json
+vite.config.ts

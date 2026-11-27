@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>uireg loader proof</title>
+    <!--
+      The import map is the first thing in <head>, before any module
+      script. A browser locks the map at the first resolve, and a map
+      added after that is ignored
+      (docs/kb/remote-ui-components.md section 2).
+
+      One bare entry. `proof-shared` is not a file name and not a
+      path, so nothing but this map can resolve it.
+    -->
+    <script type="importmap">
+      {
+        "imports": {
+          "proof-shared": "/shared.js"
+        }
+      }
+    </script>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem auto;
+        max-width: 50rem;
+        line-height: 1.5;
+      }
+      #verdict {
+        font-weight: 700;
+        padding: 0.75rem 1rem;
+        border-radius: 0.25rem;
+        border: 2px solid #999;
+      }
+      #verdict[data-state='pass'] {
+        border-color: #1a7f37;
+        background: #e9f7ec;
+      }
+      #verdict[data-state='fail'] {
+        border-color: #b3261e;
+        background: #fdecea;
+      }
+      #checks li[data-ok='no'] {
+        color: #b3261e;
+      }
+      code {
+        background: #f0f0f0;
+        padding: 0 0.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Does a bare specifier inside a blob module resolve?</h1>
+    <p>
+      The page holds one copy of <code>proof-shared</code>, behind the import map
+      above. It fetches <code>component.js</code> as text, makes a
+      <code>Blob</code>, and <code>import()</code>s the blob URL.
+      <code>component.js</code> imports <code>proof-shared</code> and nothing
+      else. Checks 1 to 4 decide the verdict; check 5 records the known limit.
+    </p>
+    <p id="verdict" data-state="running">running…</p>
+    <ol id="checks"></ol>
+    <p>
+      <a href="README.md">README.md</a> says what a pass and a failure look
+      like. The answer goes into
+      <code>docs/features/071-spike-uireg/plan.md</code>, phase 7.
+    </p>
+    <script type="module" src="/proof.js"></script>
+  </body>
+</html>

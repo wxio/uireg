@@ -1,0 +1,381 @@
+{
+  "format": 1,
+  "title": "the wrong version drew",
+  "kind": { "bug": null },
+  "recorded": "2026-11-27T04:11:08.512Z",
+  "said": "I bound the key to ^1.0.0 and 2.0.0 drew.",
+  "where": {
+    "page": "registry",
+    "url": "http://127.0.0.1:8099/registry/",
+    "base": "http://127.0.0.1:8099",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) recorder-example",
+    "width": 1600,
+    "height": 900
+  },
+  "opening": {
+    "components": [
+      {
+        "name": "geoloc",
+        "versions": [
+          {
+            "version": "1.0.0",
+            "manifest": {
+              "just": {
+                "name": "geoloc",
+                "version": "1.0.0",
+                "summary": "a place picker",
+                "api": "1",
+                "renders": [{ "moduleName": "ui_cust_comp", "name": "Geoloc" }],
+                "keys": ["mapWidget"],
+                "peers": ["solid-js"],
+                "jsModule": {
+                  "path": "component.js",
+                  "sha256": "11b1f1a1c1d1e1f101112131415161718191a1b1c1d1e1f10111213141516171",
+                  "size": 2048
+                },
+                "styles": { "nothing": null },
+                "adl": []
+              }
+            }
+          },
+          {
+            "version": "2.0.0",
+            "manifest": { "nothing": null }
+          }
+        ]
+      }
+    ],
+    "bindings": [
+      {
+        "selector": { "everyone": null },
+        "typeName": { "moduleName": "ui_cust_comp", "name": "Geoloc" },
+        "component": "geoloc",
+        "versionRange": "^1.0.0"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "at": 0,
+      "what": {
+        "gesture": {
+          "name": "bind",
+          "fields": [
+            { "key": "key", "value": "ui_cust_comp.Geoloc" },
+            { "key": "component", "value": "geoloc" },
+            { "key": "versionRange", "value": "^1.0.0" }
+          ]
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 12,
+      "what": {
+        "call": {
+          "method": "GET",
+          "path": "/v1/resolve?type=ui_cust_comp.Geoloc&flag=beta-map",
+          "status": 200,
+          "took": 7,
+          "sent": {
+            "ask": {
+              "types": [{ "moduleName": "ui_cust_comp", "name": "Geoloc" }],
+              "user": { "nothing": null },
+              "roles": [],
+              "flags": ["beta-map"]
+            }
+          },
+          "got": {
+            "answer": {
+              "base": "http://127.0.0.1:8099/v1/c/",
+              "hits": [
+                {
+                  "typeName": { "moduleName": "ui_cust_comp", "name": "Geoloc" },
+                  "key": "ui_cust_comp.Geoloc",
+                  "component": "geoloc",
+                  "version": "2.0.0",
+                  "manifest": {
+                    "name": "geoloc",
+                    "version": "2.0.0",
+                    "summary": "",
+                    "api": "1",
+                    "renders": [{ "moduleName": "ui_cust_comp", "name": "Geoloc" }],
+                    "keys": [],
+                    "peers": [],
+                    "jsModule": {
+                      "path": "component.js",
+                      "sha256": "22b2f2a2c2d2e2f202122232425262728292a2b2c2d2e2f20212223242526272",
+                      "size": 4096
+                    },
+                    "styles": { "nothing": null },
+                    "adl": []
+                  }
+                }
+              ]
+            }
+          }
+        }
+      },
+      "note": "the range said ^1.0.0 and the answer is 2.0.0"
+    },
+    {
+      "at": 19,
+      "what": {
+        "stage": {
+          "which": { "resolve": null },
+          "typeName": { "just": { "moduleName": "ui_cust_comp", "name": "Geoloc" } },
+          "component": "geoloc",
+          "version": "2.0.0",
+          "target": "ui_cust_comp.Geoloc",
+          "outcome": { "ok": null }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 24,
+      "what": {
+        "call": {
+          "method": "GET",
+          "path": "/v1/c/geoloc/2.0.0/component.js",
+          "status": 200,
+          "took": 4,
+          "sent": { "nothing": null },
+          "got": {
+            "other": {
+              "size": 4096,
+              "sha256": "33b3f3a3c3d3e3f303132333435363738393a3b3c3d3e3f30313233343536373"
+            }
+          }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 28,
+      "what": {
+        "stage": {
+          "which": { "fetch": null },
+          "typeName": { "nothing": null },
+          "component": "",
+          "version": "",
+          "target": "http://127.0.0.1:8099/v1/c/geoloc/2.0.0/component.js",
+          "outcome": { "ok": null }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 28,
+      "what": {
+        "stage": {
+          "which": { "digest": null },
+          "typeName": { "nothing": null },
+          "component": "",
+          "version": "",
+          "target": "http://127.0.0.1:8099/v1/c/geoloc/2.0.0/component.js",
+          "outcome": {
+            "mismatch": {
+              "wanted": "22b2f2a2c2d2e2f202122232425262728292a2b2c2d2e2f20212223242526272",
+              "got": "33b3f3a3c3d3e3f303132333435363738393a3b3c3d3e3f30313233343536373"
+            }
+          }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 31,
+      "what": {
+        "stage": {
+          "which": { "blob": null },
+          "typeName": { "just": { "moduleName": "ui_cust_comp", "name": "Geoloc" } },
+          "component": "geoloc",
+          "version": "2.0.0",
+          "target": "",
+          "outcome": { "ok": null }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 31,
+      "what": {
+        "stage": {
+          "which": { "jsImport": null },
+          "typeName": { "just": { "moduleName": "ui_cust_comp", "name": "Geoloc" } },
+          "component": "geoloc",
+          "version": "2.0.0",
+          "target": "",
+          "outcome": {
+            "failed": "Failed to resolve module specifier \"solid-js\""
+          }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 34,
+      "what": {
+        "call": {
+          "method": "PUT",
+          "path": "/v1/bind",
+          "status": 400,
+          "took": 2,
+          "sent": {
+            "bind": {
+              "selector": { "role": "analyst" },
+              "typeName": { "moduleName": "ui_cust_comp", "name": "Geoloc" },
+              "component": "geoloc",
+              "versionRange": "^1.0.0"
+            }
+          },
+          "got": { "refused": "no component is named \"geoloc\" at ^1.0.0" }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 36,
+      "what": { "status": "binding role:analyst/ui_cust_comp.Geoloc: 400: no component is named \"geoloc\" at ^1.0.0" },
+      "note": ""
+    },
+    {
+      "at": 38,
+      "what": {
+        "call": {
+          "method": "POST",
+          "path": "/v1/publish",
+          "status": 0,
+          "took": 1,
+          "sent": {
+            "publish": {
+              "size": 10240,
+              "sha256": "44b4f4a4c4d4e4f404142434445464748494a4b4c4d4e4f40414243444546474"
+            }
+          },
+          "got": { "failed": "NetworkError when attempting to fetch resource." }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 41,
+      "what": {
+        "call": {
+          "method": "DELETE",
+          "path": "/v1/bind?key=ui_cust_comp.Geoloc",
+          "status": 204,
+          "took": 1,
+          "sent": { "nothing": null },
+          "got": { "nothing": null }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 44,
+      "what": {
+        "call": {
+          "method": "GET",
+          "path": "/v1/index.json",
+          "status": 200,
+          "took": 2,
+          "sent": { "nothing": null },
+          "got": {
+            "index": [{ "name": "geoloc", "versions": ["1.0.0", "2.0.0"] }]
+          }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 46,
+      "what": {
+        "call": {
+          "method": "GET",
+          "path": "/v1/bindings.json",
+          "status": 200,
+          "took": 2,
+          "sent": { "nothing": null },
+          "got": { "bindings": [] }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 48,
+      "what": {
+        "call": {
+          "method": "GET",
+          "path": "/v1/c/geoloc/2.0.0/manifest.json",
+          "status": 200,
+          "took": 3,
+          "sent": { "nothing": null },
+          "got": {
+            "manifest": {
+              "name": "geoloc",
+              "version": "2.0.0",
+              "summary": "",
+              "api": "1",
+              "renders": [],
+              "keys": [],
+              "peers": [],
+              "jsModule": {
+                "path": "component.js",
+                "sha256": "22b2f2a2c2d2e2f202122232425262728292a2b2c2d2e2f20212223242526272",
+                "size": 4096
+              },
+              "styles": { "nothing": null },
+              "adl": []
+            }
+          }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 52,
+      "what": {
+        "fault": {
+          "kind": "unhandledrejection",
+          "message": "Failed to resolve module specifier \"solid-js\"",
+          "stack": "at mount (http://127.0.0.1:8099/adl-ui/index.js:41:7)"
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 55,
+      "what": {
+        "stage": {
+          "which": { "render": null },
+          "typeName": { "just": { "moduleName": "ui_cust_comp", "name": "Geoloc" } },
+          "component": "geoloc",
+          "version": "2.0.0",
+          "target": "",
+          "outcome": { "failed": "the module drew nothing" }
+        }
+      },
+      "note": ""
+    }
+  ],
+  "ending": {
+    "just": {
+      "components": [
+        {
+          "name": "geoloc",
+          "versions": [
+            { "version": "1.0.0", "manifest": { "nothing": null } },
+            { "version": "2.0.0", "manifest": { "nothing": null } }
+          ]
+        }
+      ],
+      "bindings": []
+    }
+  },
+  "gaps": [
+    "the manifest of geoloc 2.0.0 could not be read: 404 geoloc 2.0.0 holds no member \"manifest.json\"",
+    "the manifest of geoloc 1.0.0 could not be read: 500 the tree holds no files.json for geoloc 1.0.0"
+  ]
+}

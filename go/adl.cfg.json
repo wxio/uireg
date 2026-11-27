@@ -1,0 +1,35 @@
+{
+  "Loader": {
+    "Searchdir": [
+      "../adl"
+    ],
+    "MergeAdlext": "adl-go",
+    "BundleMaps": [
+      {
+        "AdlModuleNamePrefix": "sys",
+        "GoModPath": "github.com/adl-lang/adl-go/adl",
+        "AdlSrc": "file://$ADLSTDLIB"
+      }
+    ],
+    "Files": [
+      "../adl/*.adl"
+    ]
+  },
+  "Mod": {
+    "Outputdir": "."
+  },
+  "GoTypes": {
+    "NoGoFmt": false,
+    "GoAdlPath": "github.com/adl-lang/adl-go/adl",
+    "ExcludeAst": false,
+    "StdLibGen": true,
+    "Outputdir": "./adl"
+  },
+  "GoApis": null,
+  "GoJson": {
+    "GoAdlPath": "github.com/adl-lang/adl-go/adl",
+    "Modules": [],
+    "Equal": true,
+    "Outputdir": "./adl"
+  }
+}

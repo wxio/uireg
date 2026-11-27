@@ -1,0 +1,10 @@
+# The build's output, the install's tree, and the package `uireg pack`
+# writes. None of the three belongs in a repository: each is derived
+# from the files beside them.
+/dist/
+/node_modules/
+*.tgz
+
+# direnv's own cache, and your local settings for this directory.
+/.direnv/
+/.envrc.local

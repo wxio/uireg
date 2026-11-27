@@ -1,0 +1,229 @@
+# uireg
+
+**One Go binary that is a component registry, and everything around
+it.** `serve` runs the registry and its pages, `new` writes a
+component's starting directory, `publish` ships a version, and `bind`
+points a scope key at it. A page asks the registry which component
+answers a type, then fetches it, checks its hash, and runs it from a
+blob URL. A version is immutable; a binding is not.
+[docs/overview.md](docs/overview.md) is the discussion, and
+[README.md](README.md) is the findings page the registry was built
+from.
+
+**This is not a sandbox.** A component runs with the page's full
+authority, and the service has no auth. Read README.md, "This is not a
+sandbox", before you run anything or publish anything.
+
+## The layout
+
+| path            | what it holds                                             |
+|-----------------|-----------------------------------------------------------|
+| `go/`           | the registry, the CLI, the scaffold; its own `go.work`    |
+| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript           |
+| `web/`          | the page workspace: the ADL runtime, and the form library |
+| `example/`      | three component packages, each a pnpm workspace           |
+| `proof/`        | the loader proof: a page, with no registry behind it      |
+| `docs/`         | this repository's docs tree                               |
+| `deploy/`       | the image and a compose file; `README.md` is its page     |
+
+**`web/` holds two packages, and no page.** `adl-runtime` is the
+generated ADL runtime, and `adl-ui` draws a form from a type. The
+page that showed them was a host repository's testing ground, at
+`/adl-ui/`. It retired on 2026-11-27. The playground that takes its
+place is this project's own feature 008, and this binary serves no
+such route today.
+
+`go/` holds one package per part: `store`, `server`, `client`, `keys`,
+`pack`, `fetch`, `scaffold`, `seed`, and one `*cmd` package per
+subcommand. **`go/feedback` is the feedback recording**: the typed
+value, the Markdown report, and the replay that applies a recording to
+a fresh root. `go/feedbackcmd` is `uireg feedback render`, and
+`go/server/feedback/` holds the recorder module and the reader page.
+`uireg serve --feedback-dir <dir>` turns the routes on;
+`docs/features/004-feedback-recording/prd.md` is the argument.
+
+Each directory has its own `AGENTS.md`, beside a `CLAUDE.md` that
+imports it. Read it before you edit there. `deploy/` is the one
+without: `deploy/README.md` is its page.
+[docs/AGENTS.md](docs/AGENTS.md) is the docs root: who reads each
+page, and the three rules the tree follows.
+
+## This directory is a whole repository
+
+**No file here names a path above this directory.** `uireg` is
+published as a repository of its own, and only this directory
+crosses. A page that needs a fact from above restates the fact here.
+A link out is not debt; it is a defect.
+
+**No file here names a closed-source project.** A host repository may
+be private, and its name must not travel with these files. Write "the
+host repository", "the host page" or "the host package" instead.
+
+**`prek.toml`, `.claude/` and the `include.path` of `.envrc` are
+inert where this directory is nested, and they run in a clone.** A
+host repository runs its own hooks, its own skills and its own git
+config, so these do nothing there. They are here so that a clone of
+the published repository works on its first day.
+
+## Development environment
+
+`flake.nix` pins the whole toolchain. Enter the shell with
+`direnv allow` (`.envrc` is `use flake`) or `nix develop`. A git
+worktree needs its own `direnv allow`.
+
+| in the shell                | why                                                 |
+|-----------------------------|-----------------------------------------------------|
+| `go` (1.27)                 | the modules of `go.work`                            |
+| `task` (go-task)            | every command below; `task --list-all` is the index |
+| `adlc`                      | `adl/uireg.adl`; absent on `aarch64-linux`          |
+| `node` (24) and `pnpm` (12) | `web/` and `example/`                               |
+| `prek`                      | the git hook runner                                 |
+| `repo-tools`                | the hooks and the prompt history                    |
+| `st`, `lg`, `d`, `ds`, `cc` | the shell's aliases; "The shell's aliases" below    |
+
+**If `task` or `pnpm` is not found, you are not in the shell.** Enter
+it rather than running `go build` or a system `pnpm` by hand; a
+different toolchain fails later and further away.
+
+```sh
+task generate     # go/adl/uireg from adl/uireg.adl
+task test         # the Go side
+task build        # the binary
+task serve        # the registry on 127.0.0.1:8099
+```
+
+**The shell carries five aliases**, `st`, `lg`, `d`, `ds` and `cc`,
+and the git aliases of `.gitshared`.
+[docs/dev-shell.md](docs/dev-shell.md) is the page: what each one is,
+why `flake.nix` holds them as scripts, and where a new one goes. `cc`
+is `claude -p "/commit"`, the `commit` skill, with git as its only
+tool.
+
+## Go style
+
+Read [docs/go-style.md](docs/go-style.md) before writing Go here:
+locals in a `var (...)` block at the top of the scope, assigned with
+`=` inside `if`; every struct literal multi-line with a trailing
+comma.
+
+## Git
+
+**Do not run `git add` or `git commit` until I say "commit".** Edit,
+test and report. On "commit", stage only the files changed for the
+task, then commit. One request is one commit.
+
+**Permission to commit lasts one prompt, and does not carry over.** A
+prompt that says "commit each phase" authorises the work of that
+prompt and nothing after it. So the default at the end of every
+prompt is: the work is in the working tree, nothing is staged, and
+the reply says so.
+
+**A `prd.md`, a `plan.md` and a mockup are never staged unless I say
+so for them.** The one exception is a plan's tick and a PRD's status
+paragraph, which land in the commit that lands the code they
+describe.
+
+**A tag is annotated**, and its message is the change log since the
+last tag: the first line names the module and the version, then one
+line per commit as `- <subject> (<short hash>)`, newest first. Let the
+command write the message:
+
+```sh
+git tag --annotate uireg/v0.2.0 --file <(
+  printf 'uireg v0.2.0\n\n'
+  git log --format='- %s (%h)' uireg/v0.1.0..HEAD
+)
+```
+
+Push a tag by name, not `--tags`.
+
+## The git hooks
+
+`prek.toml` wires up two commands from
+[wxio/repo-tools](https://github.com/wxio/repo-tools), pinned in
+`flake.lock`. Install once per clone and per worktree:
+
+```sh
+prek install           # writes .git/hooks/pre-commit
+prek run               # over what is staged
+prek run --all-files
+```
+
+The guard unstages the transcripts from a commit of anything else,
+and refuses the commit if the mix is still there. By hand:
+`git restore --staged .prompts`, commit the code, then commit the
+transcripts.
+
+`.claude/settings.json` registers two `Stop` hooks,
+`prompt-history-record` and `repo-tools notify`, and a
+`UserPromptSubmit` hook. The transcripts land in
+`.prompts/history/<branch>/`. They are generated; do not read or edit
+them.
+
+## Prompt output
+
+**Copy your final reply to
+`.prompts/output/YYYYMMDD-HHMM__<branch>__<prompt-descr>.md` at the
+end of every prompt**, relative to this repository root — a reply-only
+turn included. The one exception is a prompt that asks for a commit
+and no other work.
+
+- `YYYYMMDD-HHMM` is the local time at the end of the prompt;
+  `date +%Y%m%d-%H%M`.
+- `<branch>` is `git branch --show-current`, each `/` replaced by `-`.
+- `<prompt-descr>` is the request in 2 to 5 words, in kebab-case.
+- Copy the reply as it is. Do not summarise it.
+
+## How to work with me
+
+### Simplified Technical English
+
+Write to the ASD-STE100 writing rules. Use the rules, not the approved
+word list: 900 words cannot carry Go or ADL, and technical names and
+technical verbs are exempt in STE itself.
+
+- One idea per sentence. One instruction per sentence.
+- 20 words maximum in an instruction, 25 in a description.
+- Active voice. Imperative mood for an instruction.
+- Present tense, unless the past is the point.
+- One word, one meaning. Repeat a term; do not vary it for style.
+- Keep articles and helping verbs. 3 words maximum in a noun cluster.
+- Say the thing. Cut the preamble and the hedge.
+
+These rules cover replies, plans, commit messages and code comments.
+They do not cover prose in a page that has its own voice — there,
+match the file you are editing.
+
+### Executive function support
+
+I have ADHD. Working memory and task switching are the expensive
+parts. Carry that load for me.
+
+- Lead with the answer, or with the next action. Put a blocker in the
+  first line, never at the end.
+- Give me one next action, not a menu. Where there is a choice, choose
+  it, then say what you chose and why in one line.
+- Before a long task, repeat my request back in one sentence.
+- Work in chunks. After each chunk, write one line: what changed, what
+  is next.
+- When the work grows past what I asked, stop and name it.
+- Say the size before you start: minutes, or an afternoon.
+- Summarise long output. Quote the 5 lines that matter.
+- End every turn with one line that starts
+  "YYYYMMDD - HH:MM **Next**:".
+
+## Markdown style
+
+A page is read in the raw file as often as in a viewer, so **align
+every table**: pad each cell to the width of the widest cell in its
+column. Do not do this by hand. `md-table-fmt` does it, and a prek
+hook runs it over the Markdown files a commit stages.
+
+```sh
+md-table-fmt docs/overview.md
+md-table-fmt -n $(git ls-files '*.md')   # report only
+```
+
+**Keep a cell short.** A cell cannot wrap, so one long cell makes
+every row long. Cut a cell that runs past about 70 characters, or
+split the row.

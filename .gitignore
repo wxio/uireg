@@ -1,0 +1,31 @@
+# The registry's store, written by task uireg:serve, and the binary
+# task uireg:build writes. Neither belongs in the tree.
+/registry/
+/bin/
+
+# The bundled components, written by task uireg:components: one
+# unpacked package per sub-directory, which serve registers at
+# start-up (prd section 20.1). It is built from example/, as every
+# dist/ is, so it is built and not committed.
+/components/
+
+# The bundled site, written by task uireg:site and embedded in the
+# binary (prd section 25.1): the tutorial, rendered from docs/ by
+# `repo-tools artifacts`. It is built, so it is not committed.
+#
+# placeholder.html beside it **is** committed. It is the page the route
+# answers when the part was not built, and it is what makes
+# `//go:embed site` compile on a fresh checkout: a pattern that matches
+# no file is a build error.
+/go/server/site/tutorial/
+
+# The page workspace's installs and builds. A clone of this
+# repository runs `task web:install`, which writes them, and a host
+# repository's own .gitignore does not reach here.
+node_modules/
+dist/
+
+# The direnv cache, and the local settings .envrc sources. Neither is
+# shared: .envrc.local is yours.
+/.direnv/
+/.envrc.local

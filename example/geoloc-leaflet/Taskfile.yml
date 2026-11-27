@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+#
+# ui_cust_comp.Geoloc.leaflet: build it, test it, pack it, publish it.
+#
+# Every task runs in this directory. `uireg` comes from PATH, which
+# flake.nix puts the spike's bin directory on, and the registry's URL
+# comes from UIREG_URL, which .envrc sets to the local default.
+
+version: '3'
+
+tasks:
+
+  build:
+    desc: Build dist/component.js, one file, with every shared name external
+    # `pnpm install` is here and not a task of its own: a build with no
+    # node_modules is the first thing a new directory meets.
+    cmds:
+      - pnpm install
+      - pnpm build
+
+  test:
+    desc: The VEditor contract over the component, with no page
+    cmds:
+      - pnpm install
+      - pnpm test
+
+  pack:
+    desc: Write the package of prd section 3.1, from uireg.json and dist/
+    deps: [build]
+    cmds:
+      - uireg pack --dir .
+
+  publish:
+    desc: Pack, post to the registry, and bind the bare key for each type
+    # It publishes one version, once. Raise `version` in uireg.json
+    # before the next publish; a second publish of a held version is
+    # refused with the hash the registry holds.
+    deps: [build]
+    cmds:
+      - uireg publish --dir .
+
+  watch:
+    desc: Rebuild dist/component.js on every change, for the page's reload
+    cmds:
+      - pnpm watch

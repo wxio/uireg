@@ -1,0 +1,14 @@
+# The pages `task site` renders, one path per line, from this
+# repository's root. A blank line and a line that starts with # are
+# skipped. `repo-tools artifacts` reads this file.
+#
+# The built file takes the page's own name, with .html in place of
+# .md, so docs/tutorial.md is served at /tutorial/tutorial.html, and
+# the index beside it is /tutorial/. Two pages of one name is a
+# refusal, not a silent overwrite.
+#
+# **Add a page here and nothing else.** A built file is a
+# concatenation of a head, the markdown, and a tail, all three of them
+# assets of the renderer, so an artifact cannot drift from its source.
+
+docs/tutorial.md

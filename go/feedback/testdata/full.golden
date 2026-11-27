@@ -1,0 +1,159 @@
+# A key is unbound and the resolve then misses
+
+| field    | value                  |
+|----------|------------------------|
+| kind     | bug                    |
+| recorded | 2026-11-27T09:31:00Z   |
+| page     | registry               |
+| url      | http://127.0.0.1:8099/ |
+| base     | http://127.0.0.1:8099  |
+| browser  | a browser              |
+| viewport | 1600 x 900             |
+
+## What was said
+
+I unbound the key and the page drew nothing.
+
+## What happened
+
+| time     | kind    | what                                                                   | outcome                                                                |
+|----------|---------|------------------------------------------------------------------------|------------------------------------------------------------------------|
+| 0:00.000 | call    | POST /v1/resolve                                                       | 200                                                                    |
+| 0:00.010 | call    | POST /v1/resolve, asking ui_cust_comp.Geoloc                           | 200                                                                    |
+| 0:00.020 | call    | POST /v1/resolve, ui_cust_comp.Geoloc to geoloc@^1.0.0                 | 200                                                                    |
+| 0:00.030 | call    | POST /v1/resolve, 4096 bytes, bbbbbbbbbbbb…                            | 200                                                                    |
+| 0:00.040 | call    | POST /v1/resolve                                                       | 200                                                                    |
+| 0:00.050 | call    | POST /v1/resolve, asking ui_cust_comp.Geoloc                           | 200 refused: the version 1.0.0 is published already                    |
+| 0:00.060 | call    | POST /v1/resolve, ui_cust_comp.Geoloc to geoloc@^1.0.0                 | failed: NetworkError: the call did not complete                        |
+| 0:00.070 | call    | POST /v1/resolve, 4096 bytes, bbbbbbbbbbbb…                            | 200                                                                    |
+| 0:00.080 | stage   | resolve, ui_cust_comp.Geoloc, geoloc 1.0.0, component.js — the stage…  | ok                                                                     |
+| 0:00.090 | stage   | fetch, ui_cust_comp.Geoloc, geoloc 1.0.0, component.js — the stage th… | failed: the import threw                                               |
+| 0:00.100 | stage   | digest, ui_cust_comp.Geoloc, geoloc 1.0.0, component.js — the stage t… | mismatch: the manifest said aaaaaaaaaaaa…, the bytes are cccccccccccc… |
+| 0:00.110 | stage   | blob, ui_cust_comp.Geoloc, geoloc 1.0.0, component.js — the stage the… | ok                                                                     |
+| 0:00.120 | stage   | import, ui_cust_comp.Geoloc, geoloc 1.0.0, component.js — the stage t… | failed: the import threw                                               |
+| 0:00.130 | stage   | render, ui_cust_comp.Geoloc, geoloc 1.0.0, component.js — the stage t… | mismatch: the manifest said aaaaaaaaaaaa…, the bytes are cccccccccccc… |
+| 0:00.140 | gesture | bind: key=ui_cust_comp.Geoloc, component=geoloc                        | —                                                                      |
+| 0:00.150 | status  | the key is bound                                                       | —                                                                      |
+| 0:00.160 | fault   | unhandledrejection: TypeError: f is not a function                     | raised                                                                 |
+
+## The loader
+
+### ui_cust_comp.Geoloc — geoloc 1.0.0
+
+| stage   | time     | outcome                                                                |
+|---------|----------|------------------------------------------------------------------------|
+| resolve | 0:00.080 | ok                                                                     |
+| fetch   | 0:00.090 | failed: the import threw                                               |
+| digest  | 0:00.100 | mismatch: the manifest said aaaaaaaaaaaa…, the bytes are cccccccccccc… |
+| blob    | 0:00.110 | ok                                                                     |
+| import  | 0:00.120 | failed: the import threw                                               |
+| render  | 0:00.130 | mismatch: the manifest said aaaaaaaaaaaa…, the bytes are cccccccccccc… |
+
+The chain failed at **fetch**: failed: the import threw
+
+## The calls
+
+### POST /v1/resolve — 200 refused: the version 1.0.0 is published already
+
+```json
+{
+  "method": "POST",
+  "path": "/v1/resolve",
+  "status": 200,
+  "took": 3,
+  "sent": {
+    "ask": {
+      "types": [
+        {
+          "moduleName": "ui_cust_comp",
+          "name": "Geoloc"
+        }
+      ],
+      "user": {
+        "just": "dj"
+      },
+      "roles": [
+        "modeller"
+      ],
+      "flags": [
+        "beta-map"
+      ]
+    }
+  },
+  "got": {
+    "refused": "the version 1.0.0 is published already"
+  }
+}
+```
+
+### POST /v1/resolve — failed: NetworkError: the call did not complete
+
+```json
+{
+  "method": "POST",
+  "path": "/v1/resolve",
+  "status": 200,
+  "took": 3,
+  "sent": {
+    "bind": {
+      "selector": {
+        "everyone": null
+      },
+      "typeName": {
+        "moduleName": "ui_cust_comp",
+        "name": "Geoloc"
+      },
+      "component": "geoloc",
+      "versionRange": "^1.0.0"
+    }
+  },
+  "got": {
+    "failed": "NetworkError: the call did not complete"
+  }
+}
+```
+
+## The registry
+
+### At the start
+
+| component | versions     |
+|-----------|--------------|
+| geoloc    | 1.0.0, 2.0.0 |
+
+| key                              | component | range  |
+|----------------------------------|-----------|--------|
+| ui_cust_comp.Geoloc              | geoloc    | ^1.0.0 |
+| role:analyst/ui_cust_comp.Geoloc | geoloc    | ^1.0.0 |
+
+### What changed
+
+- the component `datepicker` was added, with 1.0.0
+- the component `geoloc` gained the version 3.0.0
+- the binding `flag:beta-map/ui_cust_comp.DatePicker` was added: datepicker@^1.0.0
+- the binding `role:analyst/ui_cust_comp.Geoloc` was removed; it was geoloc@^1.0.0
+- the binding `ui_cust_comp.Geoloc` moved: geoloc@^1.0.0 to geoloc@^2.0.0
+
+## The faults
+
+### unhandledrejection, at 0:00.160
+
+TypeError: f is not a function
+
+```
+at mount (component.js:12)
+```
+
+## Gaps
+
+- the manifest of geoloc 2.0.0 could not be read
+
+## Reading
+
+| file                    | what it decides                        |
+|-------------------------|----------------------------------------|
+| `go/store/resolve.go`   | the order a key is matched in          |
+| `go/server/server.go`   | the routes, and the member route       |
+| `go/fetch/`             | a member's bytes, and the hash check   |
+| `go/feedback/report.go` | this report                            |
+| `docs/tutorial.md`      | how a component is published and bound |

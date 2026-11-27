@@ -1,0 +1,25 @@
+/* Every token the derived form reads. The package declares them
+   here, so a form drawn outside an application that sets them still
+   has colours and sizes. An application overrides a token by
+   declaring the same name on a selector of its own. */
+
+:root {
+  --adlui-font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --adlui-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, monospace;
+  --adlui-size: 13px;
+
+  --adlui-fg: #1d2129;
+  --adlui-muted-fg: #6b7280;
+  --adlui-bg: #ffffff;
+  --adlui-field-bg: #ffffff;
+  --adlui-border: #d6dae0;
+  --adlui-focus: #2563eb;
+  --adlui-error-fg: #b42318;
+  --adlui-nest-bg: #f7f8fa;
+
+  --adlui-gap: 6px;
+  --adlui-row-gap: 8px;
+  --adlui-indent: 12px;
+  --adlui-radius: 4px;
+  --adlui-label-width: 11rem;
+}

@@ -1,0 +1,207 @@
+// One feedback recording, and everything in it. Every section number
+// below is in docs/features/004-feedback-recording/prd.md, and
+// section 5 there is this module.
+module feedback {
+
+import uireg.Ask;
+import uireg.Answer;
+import uireg.Binding;
+import uireg.Manifest;
+import uireg.TypeName;
+import sys.types.Maybe;
+
+/// One feedback recording: the registry as it was, everything that
+/// happened, the registry as it ended, and the person's words.
+struct Feedback {
+    /// The format, for a reader that meets a later one. This is 1.
+    Word32 format = 1;
+    String title;
+    Kind kind;
+    /// When the recording started, RFC 3339.
+    String recorded;
+    /// The person's words. Markdown, as typed.
+    String said = "";
+    /// Which page recorded it, and on what.
+    Where where;
+    /// The registry's whole state when the recording started.
+    Registry opening;
+    Vector<Step> steps = [];
+    /// The registry's whole state at the finish. Absent when the
+    /// reads at the finish failed, with why on the recording.
+    Maybe<Registry> ending;
+    /// Why a part of the recording is missing: a read that failed, a
+    /// cap that was reached. One line each.
+    Vector<String> gaps = [];
+};
+
+/// What the person means by sending it. The report's words follow it.
+union Kind {
+    Void bug;
+    Void idea;
+    Void question;
+};
+
+/// The page the recording was made on, and the browser it ran in.
+struct Where {
+    /// The page's own name: "registry", "ground", "tutorial", or one
+    /// a host page gives.
+    String page;
+    String url;
+    /// The registry's base, as the page reaches it.
+    String base;
+    String userAgent;
+    Word32 width = 0;
+    Word32 height = 0;
+};
+
+/// The registry's durable state, as the page can read it. The blobs
+/// are named by their manifests and never carried (section 4.3).
+struct Registry {
+    Vector<Component> components = [];
+    Vector<Binding> bindings = [];
+};
+
+struct Component {
+    String name;
+    Vector<Version> versions = [];
+};
+
+struct Version {
+    String version;
+    /// Absent when the manifest could not be read; the reason is a
+    /// gap on the recording.
+    Maybe<Manifest> manifest;
+};
+
+/// One thing that happened, at a time.
+struct Step {
+    /// Milliseconds since the start of the recording.
+    Word32 at;
+    What what;
+    /// A word from whoever made the recording, for a step that needs
+    /// one. Empty in a recording the page made on its own.
+    String note = "";
+};
+
+union What {
+    /// One call to the registry, as the tap saw it.
+    Call call;
+    /// One stage of the loader, as the page marked it.
+    Stage stage;
+    /// Something the person did on the page.
+    Gesture gesture;
+    /// A line the page's status said.
+    String status;
+    /// An error the browser raised.
+    Fault fault;
+};
+
+/// One call to a route under /v1/, with its typed body where the
+/// route has one.
+struct Call {
+    String method;
+    /// The path and the query, as asked, without the origin.
+    String path;
+    Word32 status = 0;
+    /// The round trip, in milliseconds.
+    Word32 took = 0;
+    Sent sent;
+    Got got;
+};
+
+/// What crossed on the way out.
+union Sent {
+    Void nothing;
+    Ask ask;
+    Binding bind;
+    /// A publish: the tarball's size and digest, never its bytes.
+    Blob publish;
+};
+
+/// What crossed on the way back. A refusal is plain text, which is
+/// what every route answers (section 7.2).
+union Got {
+    Void nothing;
+    Answer answer;
+    Manifest manifest;
+    Vector<Binding> bindings;
+    /// GET /v1/index.json: a name and its versions, as that route
+    /// answers them. It is not a [Registry], which carries the
+    /// manifests too.
+    Vector<IndexEntry> index;
+    /// The route refused, and this is the line it wrote.
+    String refused;
+    /// The call did not complete: the browser's message.
+    String failed;
+    /// A body of a kind no branch above names: its size and digest.
+    Blob other;
+};
+
+struct IndexEntry {
+    String name;
+    Vector<String> versions = [];
+};
+
+struct Blob {
+    Word64 size = 0;
+    String sha256 = "";
+};
+
+/// One stage of the loader's chain (section 4.4). The page marks it.
+struct Stage {
+    Which which;
+    /// The type the page is drawing, where there is one.
+    Maybe<TypeName> typeName;
+    /// The component and version, once the resolve has named them.
+    String component = "";
+    String version = "";
+    /// What the stage was working on: a member's URL, a specifier.
+    /// It is not named `what`, which is one word for one thing here:
+    /// the branch of a [Step].
+    String target = "";
+    Outcome outcome;
+};
+
+union Which {
+    Void resolve;
+    Void fetch;
+    Void digest;
+    Void blob;
+    Void jsImport;   /// "import" is a reserved word in ADL
+    Void render;
+};
+
+union Outcome {
+    Void ok;
+    /// It did not work, and this is the message.
+    String failed;
+    /// The digests differed: what the manifest said, what the bytes
+    /// hashed to.
+    Mismatch mismatch;
+};
+
+struct Mismatch {
+    String wanted;
+    String got;
+};
+
+/// Something the person did. The name is the page's own word for the
+/// control, and the fields are what the control carried.
+struct Gesture {
+    String name;
+    Vector<Field> fields = [];
+};
+
+struct Field {
+    String key;
+    String value;
+};
+
+struct Fault {
+    /// "error" or "unhandledrejection".
+    String kind;
+    String message;
+    String stack = "";
+};
+
+};

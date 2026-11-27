@@ -1,0 +1,22 @@
+# What the build context does not need. Docker reads this file because
+# it sits beside the Dockerfile and takes its name.
+#
+# **The context can be a host repository's root**, not this
+# directory's, so every pattern here is written with `**/` and names
+# no directory of any one repository. The Dockerfile copies this
+# project's parts by name, so a file the patterns miss reaches no
+# layer; it is only walked.
+**/.git
+**/node_modules
+**/dist
+**/.direnv
+**/.envrc.local
+**/.prompts
+**/.bugreports
+# What the tasks of this project write: the store, the binary, the
+# bundled components and the rendered site. The build makes each
+# again.
+**/registry
+**/bin
+**/components
+**/site/tutorial

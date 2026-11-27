@@ -1,0 +1,5 @@
+// One module today, under go/: the registry, the CLI and the
+// scaffold. README.md is the page.
+go 1.27.1
+
+use ./go

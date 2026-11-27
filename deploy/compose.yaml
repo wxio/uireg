@@ -1,0 +1,69 @@
+# The registry, on its own, for a clone of this repository.
+#
+# One service and one named volume. Dockerfile beside this file builds
+# the image, and README.md beside it says how to run it and what it
+# does not guard.
+#
+# **This file is not a host repository's stack.** A host repository
+# that holds this directory runs the registry in its own compose
+# file, with its own node, its own ports and its own flags. It builds
+# the same Dockerfile; it does not read this file.
+#
+#   docker compose -f deploy/compose.yaml up --build -d
+#
+# The port is published on the host's loopback alone, 127.0.0.1:8099.
+# Change that to a routable address and anyone who reaches it may
+# publish a component and bind a key; README.md holds the warning.
+
+services:
+  uireg:
+    build:
+      # The repository root, one directory above this file, so the
+      # Dockerfile's SRC keeps its default of `.`.
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: uireg
+    # **0.0.0.0, and the flag that says what that costs.** A container
+    # that listens on its own loopback answers no published port, so
+    # the service has to listen on every interface of its namespace.
+    # `serve` refuses such an address without the flag, because there
+    # is no auth. The guard here is the publish below, which is the
+    # host's loopback: nothing off this machine reaches the port.
+    command:
+      - --addr
+      - 0.0.0.0:8099
+      - --insecure-anyone-may-publish
+      # The store: the blobs and bindings.json, on the named volume, so
+      # a published version and a bound key survive a stop and a start.
+      - --root
+      - /registry
+      # The bundled components, built into the image and published
+      # before the listener opens. The registry of a fresh stack
+      # therefore answers for them with no publish step.
+      - --components
+      - /components
+      # The origin the page reaches this registry at. It is the base of
+      # every member URL a resolve answers with, and it must be the
+      # published address, not the one the service listens on.
+      - --public-url
+      - http://127.0.0.1:8099
+    ports:
+      - 127.0.0.1:8099:8099
+    volumes:
+      - uireg-registry:/registry
+    # It holds no large state: a published component is a few hundred
+    # kilobytes, and the store reads one member at a time.
+    mem_limit: 512m
+    mem_reservation: 128m
+    memswap_limit: 512m
+    environment:
+      GOMEMLIMIT: 400MiB
+      # The host page's import map key a scaffolded component imports
+      # its types from. The default is the placeholder, because the
+      # specifier belongs to the host page and not to this project.
+      # Set it to the page this registry serves.
+      UIREG_HOST_PACKAGE: ${UIREG_HOST_PACKAGE:-@host/adl-ui}
+    restart: unless-stopped
+
+volumes:
+  uireg-registry:

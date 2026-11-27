@@ -1,0 +1,142 @@
+// {{ .Name }}: one custom editor, loaded by the page at run time.
+//
+// The default export is the whole of the contract. The page fetches
+// this module's bytes, checks them against the manifest, and imports a
+// blob URL of them; then it asks `veditor` once per place in the walk
+// that matches `renders` or `keys`.
+//
+// **Every import of `{{ .HostPackage }}` is a type import.** The values a
+// component needs arrive on the `host` argument: the resolver, the
+// factory, the generic walk, and the field builders. A value import
+// from that package puts a second copy of the ADL runtime in this
+// bundle. AGENTS.md holds the rule.
+//
+// `solid-js` is imported for values, as a bare specifier. The page's
+// import map answers it with the page's own copy, so a signal made here
+// is read by the host and a signal the host made is read here.
+
+import { createMemo } from 'solid-js';
+import type { JSX } from 'solid-js';
+import type {
+  CustomContext,
+  Host,
+  IVEditor,
+  OVEditor,
+  RemoteComponent,
+} from {{ quote (printf "%s/model" .HostPackage) }};
+
+import styles from './component.module.css';
+
+/** The value this editor holds: the sample type of {{ .AdlPath }}. */
+interface Value {
+  lat: number;
+  long: number;
+}
+
+/**
+ * The editing state. It holds the **text** of each box, because a half
+ * typed number is text and not a value.
+ */
+interface State {
+  lat: string;
+  long: string;
+}
+
+/** What a box sends back. */
+interface Change {
+  field: 'lat' | 'long';
+  text: string;
+}
+
+/** This component's name, which the host writes on the root element. */
+const NAME = {{ quote .Name }};
+
+/** The type the sample draws, for the line above the boxes. */
+const TYPE = {{ quote .Type }};
+
+/** The two boxes, in the order they are drawn. */
+const FIELDS: { field: 'lat' | 'long'; label: string }[] = [
+  { field: 'lat', label: 'lat' },
+  { field: 'long', label: 'long' },
+];
+
+const component: RemoteComponent<JSX.Element> = {
+  api: {{ quote .API }},
+
+  // Matched by CustomRegistry.byType, so every instantiation of a
+  // generic matches too.
+  renders: [{{ range $i, $t := .Renders }}{{ if $i }}, {{ end }}{ moduleName: {{ quote $t.ModuleName }}, name: {{ quote $t.Name }} }{{ end }}],
+
+  // Matched by CustomRegistry.byAnnotation on common.ui.CustomRenderer.
+  // The same annotation on a person's own declaration reaches this
+  // component, whatever that declaration is named.
+  keys: [{{ range $i, $k := .Keys }}{{ if $i }}, {{ end }}{{ quote $k }}{{ end }}],
+
+  veditor(ctx: CustomContext, host: Host<JSX.Element>): OVEditor<unknown, JSX.Element> | null {
+    // The host's own number field: one place decides what text is a
+    // number and what the message says when it is not.
+    const number = host.numberField(null, null);
+
+    const editor: IVEditor<Value, State, Change, JSX.Element> = {
+      initialState: { lat: '0', long: '0' },
+
+      stateFromValue: (value) => ({
+        lat: number.toText(value.lat),
+        long: number.toText(value.long),
+      }),
+
+      valueFromState: (state) => {
+        const errors: string[] = [];
+        for (const { field, label } of FIELDS) {
+          const bad = number.validate(state[field]);
+          if (bad !== null) errors.push(`${label}: ${bad}`);
+        }
+        if (errors.length > 0) return { isValid: false, errors };
+        return {
+          isValid: true,
+          value: {
+            lat: number.fromText(state.lat),
+            long: number.fromText(state.long),
+          },
+        };
+      },
+
+      update: (state, change) => ({ ...state, [change.field]: change.text }),
+
+      // Called **once** per editor. It reads `state()` as it draws, so
+      // a keystroke writes to one input and keeps the caret.
+      render: (state, onUpdate) => {
+        // A memo made in this module over the host's own state thunk.
+        // One copy of Solid is what makes this read work.
+        const pair = createMemo(() => `${state().lat}, ${state().long}`);
+        return (
+          <div class={styles.root} data-remote-component={NAME}>
+            <p class={styles.head}>
+              {TYPE}, drawn by {NAME}. api {host.api}.
+            </p>
+            <div class={styles.boxes}>
+              {FIELDS.map(({ field, label }) => (
+                <label class={styles.field}>
+                  <span class={styles.label}>{label}</span>
+                  <input
+                    class={styles.input}
+                    type="text"
+                    inputmode="decimal"
+                    spellcheck={false}
+                    data-field={field}
+                    value={state()[field]}
+                    onInput={(e) => onUpdate({ field, text: e.currentTarget.value })}
+                  />
+                </label>
+              ))}
+            </div>
+            <p class={styles.note}>{pair()}</p>
+          </div>
+        );
+      },
+    };
+    return editor;
+  },
+};
+
+export default component;

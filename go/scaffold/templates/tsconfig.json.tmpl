@@ -1,0 +1,26 @@
+{
+  "//": [
+    "The settings the editor and vite-plugin-solid need. The directory",
+    "stands alone, so nothing is extended from a parent.",
+    "",
+    "There is no typecheck script. The type import of the host package is",
+    "erased at build, and this directory holds no copy of that package, so",
+    "tsc reports it as missing while the build and the test both pass.",
+    "AGENTS.md, 'The types', holds the case."
+  ],
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "jsx": "preserve",
+    "jsxImportSource": "solid-js",
+    "types": ["vite/client"]
+  },
+  "include": ["src", "test", "vite.config.ts"]
+}

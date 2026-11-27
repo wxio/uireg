@@ -1,0 +1,1097 @@
+{
+  "common.ui": {
+    "name": "common.ui",
+    "imports": [
+      {
+        "moduleName": "sys.annotations"
+      }
+    ],
+    "decls": {
+      "CustomRenderer": {
+        "name": "CustomRenderer",
+        "version": "nothing",
+        "type_": {
+          "type_": {
+            "typeParams": [],
+            "typeExpr": {
+              "typeRef": {
+                "primitive": "String"
+              },
+              "parameters": []
+            }
+          }
+        },
+        "annotations": [
+          {
+            "k": {
+              "moduleName": "sys.annotations",
+              "name": "Doc"
+            },
+            "v": "The key a custom renderer is registered under.\n"
+          }
+        ]
+      },
+      "FormLabel": {
+        "name": "FormLabel",
+        "version": "nothing",
+        "type_": {
+          "type_": {
+            "typeParams": [],
+            "typeExpr": {
+              "typeRef": {
+                "primitive": "String"
+              },
+              "parameters": []
+            }
+          }
+        },
+        "annotations": [
+          {
+            "k": {
+              "moduleName": "sys.annotations",
+              "name": "Doc"
+            },
+            "v": "The label a form shows for a field, in place of its name.\n"
+          }
+        ]
+      }
+    },
+    "annotations": []
+  },
+  "demo": {
+    "name": "demo",
+    "imports": [
+      {
+        "moduleName": "sys.annotations"
+      },
+      {
+        "scopedName": {
+          "moduleName": "common.ui",
+          "name": "FormLabel"
+        }
+      },
+      {
+        "scopedName": {
+          "moduleName": "sys.types",
+          "name": "Maybe"
+        }
+      }
+    ],
+    "decls": {
+      "Address": {
+        "name": "Address",
+        "version": "nothing",
+        "type_": {
+          "struct_": {
+            "typeParams": [],
+            "fields": [
+              {
+                "name": "street",
+                "serializedName": "street",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "String"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": [
+                  {
+                    "k": {
+                      "moduleName": "common.ui",
+                      "name": "FormLabel"
+                    },
+                    "v": "Street and number"
+                  }
+                ]
+              },
+              {
+                "name": "suburb",
+                "serializedName": "suburb",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "String"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "postcode",
+                "serializedName": "postcode",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "String"
+                  },
+                  "parameters": []
+                },
+                "default": {
+                  "just": "3000"
+                },
+                "annotations": [
+                  {
+                    "k": {
+                      "moduleName": "sys.annotations",
+                      "name": "Doc"
+                    },
+                    "v": "Four digits in Australia.\n"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "annotations": [
+          {
+            "k": {
+              "moduleName": "sys.annotations",
+              "name": "Doc"
+            },
+            "v": "A street address.\n"
+          }
+        ]
+      },
+      "Date": {
+        "name": "Date",
+        "version": "nothing",
+        "type_": {
+          "struct_": {
+            "typeParams": [],
+            "fields": [
+              {
+                "name": "year",
+                "serializedName": "year",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "Int32"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "month",
+                "serializedName": "month",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "Int32"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "day",
+                "serializedName": "day",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "Int32"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": [
+          {
+            "k": {
+              "moduleName": "sys.annotations",
+              "name": "Doc"
+            },
+            "v": "A date. The generic form is three number boxes; the bundled\ncomponent ui_date.Date draws a month.\n"
+          }
+        ]
+      },
+      "Delivery": {
+        "name": "Delivery",
+        "version": "nothing",
+        "type_": {
+          "struct_": {
+            "typeParams": [],
+            "fields": [
+              {
+                "name": "at",
+                "serializedName": "at",
+                "typeExpr": {
+                  "typeRef": {
+                    "reference": {
+                      "moduleName": "demo",
+                      "name": "Geoloc"
+                    }
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "on",
+                "serializedName": "on",
+                "typeExpr": {
+                  "typeRef": {
+                    "reference": {
+                      "moduleName": "demo",
+                      "name": "Date"
+                    }
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "note",
+                "serializedName": "note",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "String"
+                  },
+                  "parameters": []
+                },
+                "default": {
+                  "just": ""
+                },
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": [
+          {
+            "k": {
+              "moduleName": "sys.annotations",
+              "name": "Doc"
+            },
+            "v": "Where and when a drink is delivered. Pick this declaration to see\nboth custom editors at once.\n"
+          }
+        ]
+      },
+      "Email": {
+        "name": "Email",
+        "version": "nothing",
+        "type_": {
+          "newtype_": {
+            "typeParams": [],
+            "typeExpr": {
+              "typeRef": {
+                "primitive": "String"
+              },
+              "parameters": []
+            },
+            "default": "nothing"
+          }
+        },
+        "annotations": [
+          {
+            "k": {
+              "moduleName": "sys.annotations",
+              "name": "Doc"
+            },
+            "v": "An address, checked. A newtype edits as what it wraps.\n"
+          }
+        ]
+      },
+      "Geoloc": {
+        "name": "Geoloc",
+        "version": "nothing",
+        "type_": {
+          "struct_": {
+            "typeParams": [],
+            "fields": [
+              {
+                "name": "lat",
+                "serializedName": "lat",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "Double"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "long",
+                "serializedName": "long",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "Double"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": [
+          {
+            "k": {
+              "moduleName": "sys.annotations",
+              "name": "Doc"
+            },
+            "v": "Two numbers. The generic form is two boxes; the bundled component\nui_cust_comp.Geoloc draws a map with a pin.\n"
+          }
+        ]
+      },
+      "Order": {
+        "name": "Order",
+        "version": "nothing",
+        "type_": {
+          "union_": {
+            "typeParams": [],
+            "fields": [
+              {
+                "name": "person",
+                "serializedName": "person",
+                "typeExpr": {
+                  "typeRef": {
+                    "reference": {
+                      "moduleName": "demo",
+                      "name": "Person"
+                    }
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "note",
+                "serializedName": "note",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "String"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "cancelled",
+                "serializedName": "cancelled",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "Void"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": [
+          {
+            "k": {
+              "moduleName": "sys.annotations",
+              "name": "Doc"
+            },
+            "v": "What a customer asked for.\n"
+          }
+        ]
+      },
+      "Pair": {
+        "name": "Pair",
+        "version": "nothing",
+        "type_": {
+          "struct_": {
+            "typeParams": [
+              "A",
+              "B"
+            ],
+            "fields": [
+              {
+                "name": "first",
+                "serializedName": "first",
+                "typeExpr": {
+                  "typeRef": {
+                    "typeParam": "A"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "second",
+                "serializedName": "second",
+                "typeExpr": {
+                  "typeRef": {
+                    "typeParam": "B"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": [
+          {
+            "k": {
+              "moduleName": "sys.annotations",
+              "name": "Doc"
+            },
+            "v": "A generic reaches the form with its parameters substituted: the\nform below shows a String box and an Int32 box, never an A or a B.\n"
+          }
+        ]
+      },
+      "Person": {
+        "name": "Person",
+        "version": "nothing",
+        "type_": {
+          "struct_": {
+            "typeParams": [],
+            "fields": [
+              {
+                "name": "name",
+                "serializedName": "name",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "String"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "age",
+                "serializedName": "age",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "Int32"
+                  },
+                  "parameters": []
+                },
+                "default": {
+                  "just": 0
+                },
+                "annotations": [
+                  {
+                    "k": {
+                      "moduleName": "sys.annotations",
+                      "name": "Doc"
+                    },
+                    "v": "Years. Zero is allowed.\n"
+                  }
+                ]
+              },
+              {
+                "name": "member",
+                "serializedName": "member",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "Bool"
+                  },
+                  "parameters": []
+                },
+                "default": {
+                  "just": false
+                },
+                "annotations": []
+              },
+              {
+                "name": "email",
+                "serializedName": "email",
+                "typeExpr": {
+                  "typeRef": {
+                    "reference": {
+                      "moduleName": "sys.types",
+                      "name": "Maybe"
+                    }
+                  },
+                  "parameters": [
+                    {
+                      "typeRef": {
+                        "reference": {
+                          "moduleName": "demo",
+                          "name": "Email"
+                        }
+                      },
+                      "parameters": []
+                    }
+                  ]
+                },
+                "default": "nothing",
+                "annotations": [
+                  {
+                    "k": {
+                      "moduleName": "sys.annotations",
+                      "name": "Doc"
+                    },
+                    "v": "A Maybe of a type that accepts the empty text needs a tick of\nits own: \"\" is a String, so it cannot mean \"no value\".\n"
+                  }
+                ]
+              },
+              {
+                "name": "nickname",
+                "serializedName": "nickname",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "Nullable"
+                  },
+                  "parameters": [
+                    {
+                      "typeRef": {
+                        "primitive": "String"
+                      },
+                      "parameters": []
+                    }
+                  ]
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "address",
+                "serializedName": "address",
+                "typeExpr": {
+                  "typeRef": {
+                    "reference": {
+                      "moduleName": "demo",
+                      "name": "Address"
+                    }
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "tags",
+                "serializedName": "tags",
+                "typeExpr": {
+                  "typeRef": {
+                    "reference": {
+                      "moduleName": "demo",
+                      "name": "Tags"
+                    }
+                  },
+                  "parameters": []
+                },
+                "default": {
+                  "just": []
+                },
+                "annotations": []
+              },
+              {
+                "name": "notes",
+                "serializedName": "notes",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "StringMap"
+                  },
+                  "parameters": [
+                    {
+                      "typeRef": {
+                        "primitive": "String"
+                      },
+                      "parameters": []
+                    }
+                  ]
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "prefers",
+                "serializedName": "prefers",
+                "typeExpr": {
+                  "typeRef": {
+                    "reference": {
+                      "moduleName": "demo",
+                      "name": "Temperature"
+                    }
+                  },
+                  "parameters": []
+                },
+                "default": {
+                  "just": "hot"
+                },
+                "annotations": []
+              },
+              {
+                "name": "rank",
+                "serializedName": "rank",
+                "typeExpr": {
+                  "typeRef": {
+                    "reference": {
+                      "moduleName": "demo",
+                      "name": "Pair"
+                    }
+                  },
+                  "parameters": [
+                    {
+                      "typeRef": {
+                        "primitive": "String"
+                      },
+                      "parameters": []
+                    },
+                    {
+                      "typeRef": {
+                        "primitive": "Int32"
+                      },
+                      "parameters": []
+                    }
+                  ]
+                },
+                "default": "nothing",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": [
+          {
+            "k": {
+              "moduleName": "sys.annotations",
+              "name": "Doc"
+            },
+            "v": "Somebody who orders a drink.\n"
+          }
+        ]
+      },
+      "Tags": {
+        "name": "Tags",
+        "version": "nothing",
+        "type_": {
+          "type_": {
+            "typeParams": [],
+            "typeExpr": {
+              "typeRef": {
+                "primitive": "Vector"
+              },
+              "parameters": [
+                {
+                  "typeRef": {
+                    "primitive": "String"
+                  },
+                  "parameters": []
+                }
+              ]
+            }
+          }
+        },
+        "annotations": [
+          {
+            "k": {
+              "moduleName": "sys.annotations",
+              "name": "Doc"
+            },
+            "v": "A type alias is transparent to the form.\n"
+          }
+        ]
+      },
+      "Temperature": {
+        "name": "Temperature",
+        "version": "nothing",
+        "type_": {
+          "union_": {
+            "typeParams": [],
+            "fields": [
+              {
+                "name": "hot",
+                "serializedName": "hot",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "Void"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "cold",
+                "serializedName": "cold",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "Void"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": [
+          {
+            "k": {
+              "moduleName": "sys.annotations",
+              "name": "Doc"
+            },
+            "v": "How warm a drink is served. Every branch is Void, so ADL calls\nthis an enum and the form draws one menu.\n"
+          }
+        ]
+      }
+    },
+    "annotations": []
+  },
+  "sys.annotations": {
+    "name": "sys.annotations",
+    "imports": [],
+    "decls": {
+      "CustomSerialization": {
+        "name": "CustomSerialization",
+        "version": "nothing",
+        "type_": {
+          "type_": {
+            "typeParams": [],
+            "typeExpr": {
+              "typeRef": {
+                "primitive": "Bool"
+              },
+              "parameters": []
+            }
+          }
+        },
+        "annotations": []
+      },
+      "Doc": {
+        "name": "Doc",
+        "version": "nothing",
+        "type_": {
+          "type_": {
+            "typeParams": [],
+            "typeExpr": {
+              "typeRef": {
+                "primitive": "String"
+              },
+              "parameters": []
+            }
+          }
+        },
+        "annotations": []
+      },
+      "SerializedName": {
+        "name": "SerializedName",
+        "version": "nothing",
+        "type_": {
+          "type_": {
+            "typeParams": [],
+            "typeExpr": {
+              "typeRef": {
+                "primitive": "String"
+              },
+              "parameters": []
+            }
+          }
+        },
+        "annotations": []
+      },
+      "SerializedWithInternalTag": {
+        "name": "SerializedWithInternalTag",
+        "version": "nothing",
+        "type_": {
+          "struct_": {
+            "typeParams": [],
+            "fields": [
+              {
+                "name": "tag",
+                "serializedName": "tag",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "String"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": []
+      }
+    },
+    "annotations": []
+  },
+  "sys.types": {
+    "name": "sys.types",
+    "imports": [
+      {
+        "moduleName": "sys.annotations"
+      }
+    ],
+    "decls": {
+      "Either": {
+        "name": "Either",
+        "version": "nothing",
+        "type_": {
+          "union_": {
+            "typeParams": [
+              "T1",
+              "T2"
+            ],
+            "fields": [
+              {
+                "name": "left",
+                "serializedName": "left",
+                "typeExpr": {
+                  "typeRef": {
+                    "typeParam": "T1"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "right",
+                "serializedName": "right",
+                "typeExpr": {
+                  "typeRef": {
+                    "typeParam": "T2"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": []
+      },
+      "Map": {
+        "name": "Map",
+        "version": "nothing",
+        "type_": {
+          "newtype_": {
+            "typeParams": [
+              "K",
+              "V"
+            ],
+            "typeExpr": {
+              "typeRef": {
+                "primitive": "Vector"
+              },
+              "parameters": [
+                {
+                  "typeRef": {
+                    "reference": {
+                      "moduleName": "sys.types",
+                      "name": "MapEntry"
+                    }
+                  },
+                  "parameters": [
+                    {
+                      "typeRef": {
+                        "typeParam": "K"
+                      },
+                      "parameters": []
+                    },
+                    {
+                      "typeRef": {
+                        "typeParam": "V"
+                      },
+                      "parameters": []
+                    }
+                  ]
+                }
+              ]
+            },
+            "default": "nothing"
+          }
+        },
+        "annotations": []
+      },
+      "MapEntry": {
+        "name": "MapEntry",
+        "version": "nothing",
+        "type_": {
+          "struct_": {
+            "typeParams": [
+              "K",
+              "V"
+            ],
+            "fields": [
+              {
+                "name": "key",
+                "serializedName": "k",
+                "typeExpr": {
+                  "typeRef": {
+                    "typeParam": "K"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "value",
+                "serializedName": "v",
+                "typeExpr": {
+                  "typeRef": {
+                    "typeParam": "V"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": []
+      },
+      "Maybe": {
+        "name": "Maybe",
+        "version": "nothing",
+        "type_": {
+          "union_": {
+            "typeParams": [
+              "T"
+            ],
+            "fields": [
+              {
+                "name": "nothing",
+                "serializedName": "nothing",
+                "typeExpr": {
+                  "typeRef": {
+                    "primitive": "Void"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "just",
+                "serializedName": "just",
+                "typeExpr": {
+                  "typeRef": {
+                    "typeParam": "T"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": []
+      },
+      "Pair": {
+        "name": "Pair",
+        "version": "nothing",
+        "type_": {
+          "struct_": {
+            "typeParams": [
+              "T1",
+              "T2"
+            ],
+            "fields": [
+              {
+                "name": "v1",
+                "serializedName": "v1",
+                "typeExpr": {
+                  "typeRef": {
+                    "typeParam": "T1"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "v2",
+                "serializedName": "v2",
+                "typeExpr": {
+                  "typeRef": {
+                    "typeParam": "T2"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": []
+      },
+      "Result": {
+        "name": "Result",
+        "version": "nothing",
+        "type_": {
+          "union_": {
+            "typeParams": [
+              "T",
+              "E"
+            ],
+            "fields": [
+              {
+                "name": "ok",
+                "serializedName": "ok",
+                "typeExpr": {
+                  "typeRef": {
+                    "typeParam": "T"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              },
+              {
+                "name": "error",
+                "serializedName": "error",
+                "typeExpr": {
+                  "typeRef": {
+                    "typeParam": "E"
+                  },
+                  "parameters": []
+                },
+                "default": "nothing",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        "annotations": []
+      },
+      "Set": {
+        "name": "Set",
+        "version": "nothing",
+        "type_": {
+          "newtype_": {
+            "typeParams": [
+              "T"
+            ],
+            "typeExpr": {
+              "typeRef": {
+                "primitive": "Vector"
+              },
+              "parameters": [
+                {
+                  "typeRef": {
+                    "typeParam": "T"
+                  },
+                  "parameters": []
+                }
+              ]
+            },
+            "default": "nothing"
+          }
+        },
+        "annotations": []
+      }
+    },
+    "annotations": []
+  }
+}

@@ -1,0 +1,17 @@
+# This directory is a pnpm workspace root of its own.
+#
+# pnpm walks up from a package until it finds a workspace file, so a
+# component inside another repository would otherwise be installed into
+# that repository's workspace and would take its catalog, its versions
+# and its node_modules. The file makes the component stand alone,
+# wherever it sits.
+#
+# The list is empty on purpose: the root package is this component, and
+# it has no members.
+packages: []
+
+# esbuild's install script is what puts its platform binary in place.
+# Without this line pnpm skips the script and `pnpm build` cannot start
+# vite.
+allowBuilds:
+  esbuild: true

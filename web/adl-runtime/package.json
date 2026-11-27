@@ -1,0 +1,29 @@
+{
+  "name": "@uireg/adl-runtime",
+  "private": true,
+  "version": "0.0.0",
+  "description": "The ADL TypeScript runtime, and the ADL standard library's modules: what a generated type needs to serialize, resolve and walk",
+  "type": "module",
+  "exports": {
+    "./adl": "./src/runtime/adl.ts",
+    "./dynamic": "./src/runtime/dynamic.ts",
+    "./json": "./src/runtime/json.ts",
+    "./utils": "./src/runtime/utils.ts",
+    "./sys/adlast": "./src/runtime/sys/adlast.ts",
+    "./sys/dynamic": "./src/runtime/sys/dynamic.ts",
+    "./sys/types": "./src/runtime/sys/types.ts",
+    "./stdlib/annotations": "./src/sys/annotations.ts",
+    "./stdlib/types": "./src/sys/types.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "base64-js": "^1.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

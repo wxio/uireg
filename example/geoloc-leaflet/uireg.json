@@ -1,0 +1,26 @@
+{
+  "//": [
+    "What `uireg pack` reads. It is the Manifest of prd section 5.1,",
+    "without the file references: pack hashes dist/component.js,",
+    "dist/component.css and every .adl member, and writes those lines",
+    "itself.",
+    "",
+    "A version is published once. Raise `version` before the next",
+    "publish; a second publish of a version that is held is refused.",
+    "",
+    "The version is 2.0.0, and `uireg new` wrote 1.0.0: this component",
+    "is the second version of the map, and prd section 12.3 binds it to",
+    "flag:beta-map alone. `uireg new` has no --version flag, so the",
+    "number is edited here."
+  ],
+  "name": "ui_cust_comp.Geoloc.leaflet",
+  "version": "2.0.1",
+  "summary": "ui_cust_comp.Geoloc on Leaflet, with OpenStreetMap tiles",
+  "api": "1",
+  "renders": [
+    {"moduleName":"ui_cust_comp","name":"Geoloc"},
+    {"moduleName":"demo","name":"Geoloc"}
+  ],
+  "keys": ["geoloc"],
+  "peers": ["solid-js", "solid-js/web", "solid-js/store"]
+}

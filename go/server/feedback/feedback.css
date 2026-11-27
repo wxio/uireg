@@ -1,0 +1,302 @@
+/* The feedback reader page's styles. One file, no build, no
+   framework, as the admin page's stylesheet is: a spike's page that a
+   person opens to read what another person did.
+
+   The rules of "Keep the cognitive load low" hold here too: the word
+   is at the thing, the text is left aligned, and bold is the only
+   emphasis. */
+
+:root {
+  --ink: #1a1a1a;
+  --dim: #595959;
+  --line: #d4d4d4;
+  --bg: #fdfdfc;
+  --panel: #fff;
+  --warn-bg: #fff4e5;
+  --warn-line: #e0a040;
+  --bad: #b3261e;
+  --good: #1b5e20;
+  --code: #f2f2f0;
+  --pick: #eef3fb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  max-width: 68rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: left;
+}
+
+/* The way back to the landing page. It keeps its own line and its own
+   height, so nothing below it moves. */
+.up {
+  margin: 0 0 0.35rem;
+  font-size: 0.9rem;
+}
+
+.up a {
+  color: var(--dim);
+  text-decoration: none;
+}
+
+.up a:hover {
+  text-decoration: underline;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.5rem;
+}
+
+h1 .sub {
+  color: var(--dim);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+}
+
+h3 {
+  margin: 1rem 0 0.35rem;
+  font-size: 1rem;
+}
+
+code {
+  padding: 0.05em 0.3em;
+  background: var(--code);
+  border-radius: 3px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+/* The "this is not a replay" line, 004 prd section 4.5. It is the
+   page's one warning and it stands where a Run button would be. */
+.warn {
+  margin: 0 0 1.25rem;
+  padding: 0.6rem 0.8rem;
+  background: var(--warn-bg);
+  border-left: 4px solid var(--warn-line);
+}
+
+.lead {
+  margin: 0 0 0.75rem;
+  max-width: 54rem;
+  color: var(--dim);
+}
+
+section {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+/* A list keeps its height, whatever is in it: a report that is opened
+   must move no control below it. The height is on the box and not on
+   the table, so the rows scroll inside it. */
+.scroll {
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.scroll.reports {
+  height: 11rem;
+}
+
+.scroll.steps {
+  height: 18rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  /* A redrawn body must not re-measure the columns, or a row that
+     arrives moves every header. */
+  table-layout: fixed;
+}
+
+/* The heading stays while the rows scroll under it. */
+thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+}
+
+th,
+td {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  /* A cell that holds more is cut. A long path must not widen a
+     column and move the column beside it. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+th {
+  color: var(--dim);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+td.num {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The steps table's columns. The three narrow ones are given their
+   width, so the wide one takes what is left and no answer moves a
+   heading. */
+.steps th:nth-child(1),
+.steps td:nth-child(1) {
+  width: 6rem;
+}
+
+.steps th:nth-child(2),
+.steps td:nth-child(2) {
+  width: 5.5rem;
+}
+
+.steps th:nth-child(4),
+.steps td:nth-child(4) {
+  width: 16rem;
+}
+
+.reports th:nth-child(1),
+.reports td:nth-child(1) {
+  /* Wide enough for a date and a time with seconds in it, which is
+     what the listing's RFC 3339 reads as. */
+  width: 14rem;
+}
+
+.reports th:nth-child(3),
+.reports td:nth-child(3) {
+  width: 6rem;
+}
+
+.reports th:nth-child(4),
+.reports td:nth-child(4) {
+  width: 6rem;
+}
+
+/* A failing stage and a refused call. The colour is the page's own
+   bad, and the word in the cell says the same thing, so colour is
+   never the only carrier. */
+.bad {
+  color: var(--bad);
+}
+
+.good {
+  color: var(--good);
+}
+
+/* The step a person chose. A row is a control, so choosing one must
+   not change any row's height. The background alone changes. */
+tbody tr.pick {
+  background: var(--pick);
+}
+
+tbody tr.step {
+  cursor: pointer;
+}
+
+/* The recording's heading. Each pair keeps its own line and the whole
+   block keeps its height, so the steps table never moves. */
+.heading {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 0.15rem 0.75rem;
+  margin: 0 0 0.5rem;
+  min-height: 7.5rem;
+}
+
+.heading div {
+  display: contents;
+}
+
+.heading dt {
+  color: var(--dim);
+  font-size: 0.85rem;
+}
+
+.heading dd {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The person's words, as typed. They are plain text here: the page
+   draws no Markdown, and report.md is the rendered reading. */
+.said {
+  margin: 0 0 0.5rem;
+  padding: 0.4rem 0.6rem;
+  min-height: 2.4rem;
+  max-height: 7rem;
+  overflow: auto;
+  background: var(--code);
+  border-radius: 3px;
+  white-space: pre-wrap;
+}
+
+/* The gap lines, where the recording has any. The list keeps its
+   margin whether it is empty or not. */
+.gaps {
+  margin: 0 0 0.5rem;
+  padding: 0 0 0 1.2rem;
+  color: var(--bad);
+  font-size: 0.9rem;
+}
+
+.links {
+  margin: 0 0 0.5rem;
+}
+
+a.go {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+a.go:hover {
+  text-decoration: underline;
+}
+
+a.open {
+  color: var(--ink);
+}
+
+/* The value pane is always on the page, at one height: a step that
+   made it appear pushed every control below it down. */
+.value {
+  margin: 0.75rem 0 0;
+  padding: 0.6rem 0.8rem;
+  height: 16rem;
+  overflow: auto;
+  background: var(--code);
+  border-radius: 3px;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+footer {
+  color: var(--dim);
+  font-size: 0.85rem;
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@uireg/adl-ui",
+  "private": true,
+  "version": "0.0.0",
+  "description": "A form derived from an ADL type at run time: the VEditor walk over sys.adlast, with a Solid view layer",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./model": "./src/model/index.ts",
+    "./solid": "./src/solid/index.ts",
+    "./theme.css": "./src/solid/theme.css"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@uireg/adl-runtime": "workspace:*",
+    "solid-js": "catalog:"
+  },
+  "devDependencies": {
+    "@solidjs/testing-library": "^0.8.10",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@types/node": "catalog:",
+    "jsdom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plugin-solid": "catalog:",
+    "vitest": "catalog:"
+  }
+}

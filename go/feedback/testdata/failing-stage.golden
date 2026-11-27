@@ -1,0 +1,76 @@
+# The map will not draw
+
+| field    | value                  |
+|----------|------------------------|
+| kind     | bug                    |
+| recorded | 2026-11-27T10:12:00Z   |
+| page     | registry               |
+| url      | http://127.0.0.1:8099/ |
+| base     | http://127.0.0.1:8099  |
+| browser  | a browser              |
+| viewport | 1600 x 900             |
+
+## What was said
+
+The box is empty and the console says the hash is wrong.
+
+## What happened
+
+| time     | kind  | what                                                    | outcome                                                                |
+|----------|-------|---------------------------------------------------------|------------------------------------------------------------------------|
+| 0:00.012 | stage | resolve, ui_cust_comp.Geoloc, geoloc 1.0.0              | ok                                                                     |
+| 0:00.048 | stage | fetch, ui_cust_comp.Geoloc, geoloc 1.0.0, component.js  | ok                                                                     |
+| 0:00.061 | stage | digest, ui_cust_comp.Geoloc, geoloc 1.0.0, component.js | mismatch: the manifest said aaaaaaaaaaaa…, the bytes are cccccccccccc… |
+
+## The loader
+
+### ui_cust_comp.Geoloc — geoloc 1.0.0
+
+| stage   | time     | outcome                                                                |
+|---------|----------|------------------------------------------------------------------------|
+| resolve | 0:00.012 | ok                                                                     |
+| fetch   | 0:00.048 | ok                                                                     |
+| digest  | 0:00.061 | mismatch: the manifest said aaaaaaaaaaaa…, the bytes are cccccccccccc… |
+| blob    | —        | not marked                                                             |
+| import  | —        | not marked                                                             |
+| render  | —        | not marked                                                             |
+
+The chain failed at **digest**: mismatch: the manifest said aaaaaaaaaaaa…, the bytes are cccccccccccc…
+
+## The calls
+
+No call failed.
+
+## The registry
+
+### At the start
+
+| component | versions |
+|-----------|----------|
+| geoloc    | 1.0.0    |
+
+| key                 | component | range  |
+|---------------------|-----------|--------|
+| ui_cust_comp.Geoloc | geoloc    | ^1.0.0 |
+
+### What changed
+
+Nothing in the registry changed.
+
+## The faults
+
+The browser raised no fault.
+
+## Gaps
+
+none
+
+## Reading
+
+| file                    | what it decides                        |
+|-------------------------|----------------------------------------|
+| `go/store/resolve.go`   | the order a key is matched in          |
+| `go/server/server.go`   | the routes, and the member route       |
+| `go/fetch/`             | a member's bytes, and the hash check   |
+| `go/feedback/report.go` | this report                            |
+| `docs/tutorial.md`      | how a component is published and bound |

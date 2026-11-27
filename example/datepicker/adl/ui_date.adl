@@ -1,0 +1,33 @@
+// The types this component draws. The registry stores this file and
+// serves it, and never compiles it: the page compiles it beside the
+// person's own text, which is where a type error belongs.
+//
+// The annotation is the second way to reach this component. A person
+// who puts the same annotation on a declaration of their own gets this
+// editor for it, whatever that declaration is named.
+//
+// **The module is ui_date and not ui_cust_comp.** Two components whose
+// ADL declares one module carry two different texts at one member
+// path, and the page's catalogue dedupes the preludes by path, first
+// wins, and says nothing. prd section 21 holds the rule: a module per
+// component keeps the paths apart.
+//
+// The component renders demo.Date as well, which the spike page
+// declares in its own sample. That type is not declared here: a second
+// text at one path is the conflict above, and prd section 3.4 says the
+// registry never reads the ADL, so nothing checks that a component
+// renders a type it did not declare.
+module ui_date {
+
+import common.ui.CustomRenderer;
+
+/// Three numbers. The generic form is three boxes, and nobody reads a
+/// month as 11; src/index.tsx draws a month instead.
+@CustomRenderer "datepicker"
+struct Date {
+  Int32 year;
+  Int32 month;
+  Int32 day;
+};
+
+};

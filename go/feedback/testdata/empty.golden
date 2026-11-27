@@ -1,0 +1,57 @@
+# Where does a binding's range come from?
+
+| field    | value                         |
+|----------|-------------------------------|
+| kind     | question                      |
+| recorded | 2026-11-27T11:04:00Z          |
+| page     | ground                        |
+| url      | http://127.0.0.1:8099/ground/ |
+| base     | http://127.0.0.1:8099         |
+| browser  | a browser                     |
+| viewport | 1280 x 720                    |
+
+## What was said
+
+The person typed no words.
+
+## What happened
+
+The recording holds no step.
+
+## The loader
+
+The page marked no loader stage.
+
+## The calls
+
+No call failed.
+
+## The registry
+
+### At the start
+
+The registry holds no component.
+
+The registry holds no binding.
+
+### What changed
+
+The registry was not read at the finish. The gaps below say why.
+
+## The faults
+
+The browser raised no fault.
+
+## Gaps
+
+none
+
+## Reading
+
+| file                    | what it decides                        |
+|-------------------------|----------------------------------------|
+| `go/store/resolve.go`   | the order a key is matched in          |
+| `go/server/server.go`   | the routes, and the member route       |
+| `go/fetch/`             | a member's bytes, and the hash check   |
+| `go/feedback/report.go` | this report                            |
+| `docs/tutorial.md`      | how a component is published and bound |

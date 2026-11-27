@@ -1,0 +1,256 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+#
+# uireg: a registry of custom UI components the page fetches at run
+# time. README.md beside this file is the page, and the prd sections
+# the comments cite are held in the host repository, where this
+# project began.
+#
+# **A task name here has no prefix.** A host repository includes this
+# file under one, so `task serve` there is `task <prefix>:serve`. The
+# comments write the name as this file reads it.
+#
+# Almost every task runs in go/, so the paths in vars are relative to
+# uireg/go. The site task is the one that does not: it runs at the
+# repository root, because pages.txt names each page from the root.
+
+version: '3'
+
+vars:
+  # The registry's store and the built binary. .gitignore holds both.
+  ROOT: ../registry
+  BIN: ../bin/uireg
+  # 8099 is free: a host repository's own services take the ports below
+  # it (prd section 7).
+  # `default` makes it overridable, as HOST_PACKAGE below is: a var of
+  # an included Taskfile wins over the same var of the including one,
+  # and over one given on the command line.
+  REGISTRY: '{{.REGISTRY | default "http://127.0.0.1:8099"}}'
+  EXAMPLE: ../example/geoloc
+  EXAMPLE_BETA: ../example/geoloc-leaflet
+  EXAMPLE_DATE: ../example/datepicker
+  # The bundled components, prd section 20: one unpacked package per
+  # sub-directory, which `uireg serve --components` registers at
+  # start-up. It is built, not committed; .gitignore holds it, as it
+  # holds every dist/.
+  COMPONENTS: ../components
+  # The bundled site, prd section 25: the tutorial, embedded in the
+  # binary by `//go:embed site`. It is built by the site task and not
+  # committed; .gitignore holds the sub-directory, and
+  # placeholder.html beside it is committed.
+  #
+  # **This path is from the repository root, not from go/.** The site
+  # task is the one task that does not run in go/, because the pages
+  # file names its pages from the root.
+  SITE: go/server/site
+  # The pages the site task renders, one path per line. 072 prd
+  # section 8 is the design.
+  PAGES: pages.txt
+  # The host page's import map key a generated component imports its
+  # types from, 072 prd section 7. The placeholder is the default,
+  # because the specifier belongs to the host page and not to this
+  # project. A host repository that includes this Taskfile overrides
+  # the variable with its own, and `task new -- <name>` then writes a
+  # component against that page.
+  #
+  # **The `default` function is what makes the override work.** A var
+  # of an included Taskfile wins over the same var of the including
+  # one, so a plain value here would ignore what a host passes.
+  HOST_PACKAGE: '{{.HOST_PACKAGE | default "@host/adl-ui"}}'
+  # The flag key of prd section 12.3, and the range it is bound to. The
+  # key names ui_cust_comp.Geoloc, the type both versions draw, and not
+  # the second component's own name.
+  BETA_KEY: flag:beta-map/ui_cust_comp.Geoloc
+  BETA_BINDING: ui_cust_comp.Geoloc.leaflet@^2.0.0
+
+tasks:
+
+  generate:
+    desc: Regenerate go/adl/uireg from adl/uireg.adl
+    # goadlc is a go tool of this module, but it runs the adlc binary
+    # to read the .adl files. adlc is the upstream binary release,
+    # built for aarch64-darwin and x86_64-linux alone, so the dev shell
+    # drops it on the other two platforms. The output is committed, so
+    # this task steps over itself there and a checkout without adlc
+    # still builds.
+    #
+    # **It writes the Go side alone.** A host page that reads this
+    # protocol generates its own TypeScript from adl/uireg.adl, in its
+    # own repository: a host may read this directory, and this
+    # directory may not read a host. 072 prd section 3.2 is the cut.
+    dir: go
+    cmds:
+      - |
+        if ! command -v adlc >/dev/null; then
+          echo "generate: no adlc on this platform, which has no upstream build."
+          echo "  go/adl/uireg is read as it is committed."
+          exit 0
+        fi
+        go tool github.com/adl-lang/adl-go/goadlc -cfg adl.cfg.json
+
+  test:
+    desc: "The Go side: go test and go vet"
+    dir: go
+    cmds:
+      - go test ./...
+      - go vet ./...
+
+  web:install:
+    desc: Install the page workspace, uireg/web
+    # One pnpm workspace, and two packages: the ADL runtime, and the
+    # library that draws a form. `example/` is not a member: a
+    # component is built the way a person outside this project builds
+    # one.
+    dir: web
+    cmds:
+      - pnpm install
+
+  web:typecheck:
+    desc: Typecheck every member of the page workspace
+    dir: web
+    cmds:
+      - pnpm -r typecheck
+
+  web:test:
+    desc: The page workspace's Vitest run
+    dir: web
+    cmds:
+      - pnpm -r test
+
+  web:build:
+    desc: Build every member of the page workspace that has a build
+    # No member has one today: the two packages are libraries, which
+    # a consumer builds. The playground of feature 008 is the first
+    # package here that will.
+    dir: web
+    cmds:
+      - pnpm -r build
+
+  site:
+    desc: Render the pages of pages.txt into the binary's embedded site
+    # prd section 25.2, as 072 prd section 8.2 cut it. **Nothing here
+    # renders markdown.** `repo-tools artifacts` does, and it carries
+    # its own head, tail and index as embedded assets, so every
+    # repository that builds artifacts builds them the same way and no
+    # copy can drift.
+    #
+    # This task runs at the repository root, not in go/: the pages file
+    # names each page from the root.
+    cmds:
+      - repo-tools artifacts --pages {{.PAGES}} --out {{.SITE}}/tutorial --title 'uireg'
+      - |
+        echo "site: the site is in {{.SITE}}; the build task puts it in the binary"
+
+  build:
+    desc: Build the uireg binary into uireg/bin
+    # **The site is the site task's, not this task's.** A binary built
+    # with no site answers 503 and the placeholder at /tutorial/,
+    # which names the task to run (prd section 25.1). The dependency
+    # is not declared, so a Go-only checkout builds with no renderer
+    # on its PATH.
+    dir: go
+    cmds:
+      - go build -o {{.BIN}} ./cmd/uireg
+
+  components:
+    desc: Build the bundled components into uireg/components, which serve registers at start-up
+    # prd section 20.1. One unpacked package per sub-directory:
+    # manifest.json, component.js, the stylesheet where there is one,
+    # and the .adl members. `uireg pack --unpacked` writes it, so the
+    # directory and a published package are the same four member kinds.
+    #
+    # The directory is built and not committed. No built JavaScript is
+    # committed anywhere in this repository, and a committed bundle
+    # would go stale against its own source in example/.
+    #
+    # geoloc-leaflet is **not** bundled: it is the upgrade this
+    # project demonstrates by hand, prd section 12.3, and a bundle that
+    # published it would answer the question before it is asked.
+    dir: go
+    cmds:
+      - for: [geoloc, datepicker]
+        cmd: pnpm --dir ../example/{{.ITEM}} install --silent
+      - for: [geoloc, datepicker]
+        cmd: pnpm --dir ../example/{{.ITEM}} build
+      - for: [geoloc, datepicker]
+        cmd: >-
+          go run ./cmd/uireg pack --unpacked
+          --dir ../example/{{.ITEM}}
+          --out {{.COMPONENTS}}/{{.ITEM}}
+
+  serve:
+    desc: Run the registry on 127.0.0.1:8099 over uireg/registry, with the bundled components registered
+    # The store is made where it is absent, so a fresh checkout serves
+    # an empty registry. .gitignore keeps the directory out of the
+    # tree. There is no auth: serve refuses any address but loopback
+    # unless --insecure-anyone-may-publish is given (prd section 13.1).
+    #
+    # It depends on components, so the task's registry always holds the
+    # bundle: a person who runs `task serve` on a fresh checkout
+    # gets a registry with both components in it, which is what prd
+    # section 20 asks for.
+    #
+    # It does **not** depend on site. `go run` embeds whatever
+    # go/server/site holds at that moment, so the landing page and the
+    # registry answer either way, and /tutorial/ answers the
+    # placeholder until `task site` has run once.
+    deps: [components]
+    dir: go
+    cmds:
+      - go run ./cmd/uireg serve --addr 127.0.0.1:8099 --root {{.ROOT}} --components {{.COMPONENTS}} --host-package {{.HOST_PACKAGE}} {{.CLI_ARGS}}
+
+  new:
+    desc: "Write a component's directory: task new -- ui_cust_comp.Geoloc --dir ../mine"
+    # It passes HOST_PACKAGE, so the component is written against the
+    # page of the repository this Taskfile is read from (072 prd
+    # section 7). Give --host-package in CLI_ARGS to write another
+    # specifier; the last flag wins.
+    dir: go
+    cmds:
+      - go run ./cmd/uireg new --host-package {{.HOST_PACKAGE}} {{.CLI_ARGS}}
+
+  example:
+    desc: Build, pack and publish example/geoloc to a running registry
+    # One command, from an unbuilt checkout to a bound key. `publish`
+    # packs for itself, so there is no pack step: it reads uireg.json
+    # and dist/, hashes each member, posts the tarball, and then binds
+    # the bare key for every type in `renders` (prd section 9).
+    #
+    # It needs `task serve` running in another shell. A version is
+    # published once, so a second run of this task is refused with the
+    # hash the registry holds; delete uireg/registry to start
+    # again.
+    dir: go
+    cmds:
+      - pnpm --dir {{.EXAMPLE}} install
+      - pnpm --dir {{.EXAMPLE}} build
+      - pnpm --dir {{.EXAMPLE}} test
+      - go run ./cmd/uireg publish --dir {{.EXAMPLE}} --registry {{.REGISTRY}}
+      - go run ./cmd/uireg list --registry {{.REGISTRY}}
+      - go run ./cmd/uireg list --bindings --registry {{.REGISTRY}}
+
+  example:beta:
+    desc: Publish example/geoloc-leaflet as 2.0.0 and bind it to flag:beta-map
+    # The upgrade of prd section 9, by a flag: prd section 12.3.
+    #
+    # **--no-bind is the point.** A publish binds the bare key for every
+    # type in `renders` by default, and this component renders
+    # ui_cust_comp.Geoloc, which version 1.0.0 is bound to. Without the
+    # flag the second version would reach every reader at once, and the
+    # fallback of prd section 4 would have nothing to fall back to.
+    #
+    # The bind then points one flag key at it. Tick `beta-map` in the
+    # demo's bar and the tiled map replaces the SVG one; untick it and
+    # the bare key answers again. That one gesture is the whole of prd
+    # section 4 on screen.
+    #
+    # It needs `task serve` running, and `task example`
+    # before it: the bare key is what the untick falls back to.
+    dir: go
+    cmds:
+      - pnpm --dir {{.EXAMPLE_BETA}} install
+      - pnpm --dir {{.EXAMPLE_BETA}} build
+      - pnpm --dir {{.EXAMPLE_BETA}} test
+      - go run ./cmd/uireg publish --dir {{.EXAMPLE_BETA}} --registry {{.REGISTRY}} --no-bind
+      - go run ./cmd/uireg bind {{.BETA_KEY}} {{.BETA_BINDING}} --registry {{.REGISTRY}}
+      - go run ./cmd/uireg list --registry {{.REGISTRY}}
+      - go run ./cmd/uireg list --bindings --registry {{.REGISTRY}}

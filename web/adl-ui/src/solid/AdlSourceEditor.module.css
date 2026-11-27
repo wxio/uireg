@@ -1,0 +1,91 @@
+/* The ADL source editor: the source, the status line under it, the
+   declaration picker, and the preview form.
+
+   The status line keeps its height whatever it says, so a compile
+   that fails does not push the picker and the preview down and move
+   a control out from under the pointer ("Controls stay put"). */
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--adlui-gap);
+  font-family: var(--adlui-font);
+  font-size: var(--adlui-size);
+  color: var(--adlui-fg);
+}
+
+.source {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--adlui-border);
+  border-radius: var(--adlui-radius);
+  background: var(--adlui-field-bg);
+  color: var(--adlui-fg);
+  font-family: var(--adlui-mono);
+  font-size: var(--adlui-size);
+  line-height: 1.5;
+  tab-size: 2;
+  resize: vertical;
+}
+
+.source:focus {
+  outline: 2px solid var(--adlui-focus);
+  outline-offset: -1px;
+}
+
+/* One line, always: four states of one height. */
+.status {
+  margin: 0;
+  min-height: 1.4em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre-wrap;
+  color: var(--adlui-muted-fg);
+  font-family: var(--adlui-mono);
+}
+
+.status[data-state='failed'] {
+  color: var(--adlui-error-fg);
+  white-space: pre-wrap;
+}
+
+.pickerRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--adlui-gap);
+}
+
+.pickerLabel {
+  flex: 0 0 var(--adlui-label-width);
+  text-align: right;
+  color: var(--adlui-muted-fg);
+}
+
+.picker {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  color: var(--adlui-fg);
+  background: var(--adlui-field-bg);
+  border: 1px solid var(--adlui-border);
+  border-radius: var(--adlui-radius);
+  padding: 3px 6px;
+}
+
+.preview {
+  border: 1px solid var(--adlui-border);
+  border-radius: var(--adlui-radius);
+  background: var(--adlui-nest-bg);
+  padding: var(--adlui-gap);
+}
+
+.previewHead {
+  margin: 0 0 var(--adlui-gap);
+  color: var(--adlui-muted-fg);
+}
+
+.hint {
+  margin: 0;
+  color: var(--adlui-muted-fg);
+}

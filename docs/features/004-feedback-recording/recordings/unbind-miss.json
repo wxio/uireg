@@ -1,0 +1,379 @@
+{
+  "format": 1,
+  "title": "A key is unbound and a resolve then misses",
+  "kind": "bug",
+  "recorded": "2026-11-26T18:08:12.128Z",
+  "said": "I bound demo.Place to demo_place@^1.0.0, pressed unbind on the row, and resolved demo.Place again. The resolve misses, which is right, and this recording is the fixture the replay runs against. The first bind was refused, because a component name takes no hyphen.",
+  "where": {
+    "page": "registry",
+    "url": "http://127.0.0.1:8123/registry/",
+    "base": "http://127.0.0.1:8123",
+    "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "width": 780,
+    "height": 380
+  },
+  "opening": {
+    "components": [],
+    "bindings": []
+  },
+  "steps": [
+    {
+      "at": 9,
+      "what": {
+        "status": "recording; press Finish recording, or Alt+Shift+F, when you are done"
+      },
+      "note": ""
+    },
+    {
+      "at": 17765,
+      "what": {
+        "gesture": {
+          "name": "bind",
+          "fields": [
+            {
+              "key": "key",
+              "value": "demo.Place"
+            },
+            {
+              "key": "class",
+              "value": "everyone"
+            },
+            {
+              "key": "selector",
+              "value": ""
+            },
+            {
+              "key": "type",
+              "value": "demo.Place"
+            },
+            {
+              "key": "component",
+              "value": "demo-place"
+            },
+            {
+              "key": "range",
+              "value": "^1.0.0"
+            }
+          ]
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 17765,
+      "what": {
+        "status": "binding demo.Place…"
+      },
+      "note": ""
+    },
+    {
+      "at": 17766,
+      "what": {
+        "call": {
+          "method": "PUT",
+          "path": "/v1/bind",
+          "status": 400,
+          "took": 7,
+          "sent": {
+            "bind": {
+              "selector": {
+                "everyone": null
+              },
+              "typeName": {
+                "moduleName": "demo",
+                "name": "Place"
+              },
+              "component": "demo-place",
+              "versionRange": "^1.0.0"
+            }
+          },
+          "got": {
+            "refused": "the component name \"demo-place\" is not ^[a-z_][a-z0-9_]*(\\.[A-Za-z0-9_]+)*$"
+          }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 17775,
+      "what": {
+        "status": "binding demo.Place: 400: the component name \"demo-place\" is not ^[a-z_][a-z0-9_]*(\\.[A-Za-z0-9_]+)*$"
+      },
+      "note": ""
+    },
+    {
+      "at": 26698,
+      "what": {
+        "gesture": {
+          "name": "bind",
+          "fields": [
+            {
+              "key": "key",
+              "value": "demo.Place"
+            },
+            {
+              "key": "class",
+              "value": "everyone"
+            },
+            {
+              "key": "selector",
+              "value": ""
+            },
+            {
+              "key": "type",
+              "value": "demo.Place"
+            },
+            {
+              "key": "component",
+              "value": "demo_place"
+            },
+            {
+              "key": "range",
+              "value": "^1.0.0"
+            }
+          ]
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 26698,
+      "what": {
+        "status": "binding demo.Place…"
+      },
+      "note": ""
+    },
+    {
+      "at": 26698,
+      "what": {
+        "call": {
+          "method": "PUT",
+          "path": "/v1/bind",
+          "status": 204,
+          "took": 8,
+          "sent": {
+            "bind": {
+              "selector": {
+                "everyone": null
+              },
+              "typeName": {
+                "moduleName": "demo",
+                "name": "Place"
+              },
+              "component": "demo_place",
+              "versionRange": "^1.0.0"
+            }
+          },
+          "got": {
+            "nothing": null
+          }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 26706,
+      "what": {
+        "status": "demo.Place -> demo_place@^1.0.0"
+      },
+      "note": ""
+    },
+    {
+      "at": 26706,
+      "what": {
+        "call": {
+          "method": "GET",
+          "path": "/v1/bindings.json",
+          "status": 200,
+          "took": 3,
+          "sent": {
+            "nothing": null
+          },
+          "got": {
+            "bindings": [
+              {
+                "selector": {
+                  "everyone": null
+                },
+                "typeName": {
+                  "moduleName": "demo",
+                  "name": "Place"
+                },
+                "component": "demo_place",
+                "versionRange": "^1.0.0"
+              }
+            ]
+          }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 38780,
+      "what": {
+        "gesture": {
+          "name": "unbind",
+          "fields": [
+            {
+              "key": "key",
+              "value": "demo.Place"
+            }
+          ]
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 38780,
+      "what": {
+        "status": "unbinding demo.Place…"
+      },
+      "note": ""
+    },
+    {
+      "at": 38780,
+      "what": {
+        "call": {
+          "method": "DELETE",
+          "path": "/v1/bind?key=demo.Place",
+          "status": 204,
+          "took": 8,
+          "sent": {
+            "nothing": null
+          },
+          "got": {
+            "nothing": null
+          }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 38788,
+      "what": {
+        "status": "unbound demo.Place"
+      },
+      "note": ""
+    },
+    {
+      "at": 38788,
+      "what": {
+        "call": {
+          "method": "GET",
+          "path": "/v1/bindings.json",
+          "status": 200,
+          "took": 2,
+          "sent": {
+            "nothing": null
+          },
+          "got": {
+            "bindings": []
+          }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 47665,
+      "what": {
+        "gesture": {
+          "name": "resolve",
+          "fields": [
+            {
+              "key": "types",
+              "value": "demo.Place"
+            },
+            {
+              "key": "user",
+              "value": ""
+            },
+            {
+              "key": "roles",
+              "value": ""
+            },
+            {
+              "key": "flags",
+              "value": ""
+            }
+          ]
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 47665,
+      "what": {
+        "status": "resolving…"
+      },
+      "note": ""
+    },
+    {
+      "at": 47665,
+      "what": {
+        "call": {
+          "method": "GET",
+          "path": "/v1/resolve?type=demo.Place",
+          "status": 200,
+          "took": 6,
+          "sent": {
+            "ask": {
+              "types": [
+                {
+                  "moduleName": "demo",
+                  "name": "Place"
+                }
+              ],
+              "user": {
+                "nothing": null
+              },
+              "roles": [],
+              "flags": []
+            }
+          },
+          "got": {
+            "answer": {
+              "base": "http://127.0.0.1:8123/v1/c/",
+              "hits": []
+            }
+          }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 47672,
+      "what": {
+        "stage": {
+          "which": "resolve",
+          "typeName": {
+            "just": {
+              "moduleName": "demo",
+              "name": "Place"
+            }
+          },
+          "component": "",
+          "version": "",
+          "target": "",
+          "outcome": {
+            "failed": "no binding for demo.Place"
+          }
+        }
+      },
+      "note": ""
+    },
+    {
+      "at": 47672,
+      "what": {
+        "status": "0 of 1 types have a binding"
+      },
+      "note": ""
+    }
+  ],
+  "ending": {
+    "just": {
+      "components": [],
+      "bindings": []
+    }
+  },
+  "gaps": []
+}

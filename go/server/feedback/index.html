@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uireg — the feedback reports</title>
+<link rel="stylesheet" href="/feedback/feedback.css">
+</head>
+<body>
+
+<header>
+  <!-- The way back to the landing page. It is a link and not a
+       control, so it moves nothing. -->
+  <p class="up"><a href="/">← uireg</a></p>
+  <h1>The feedback <span class="sub">what the person actually did</span></h1>
+  <p class="lead">
+    One report per recording. A report holds every call the page made,
+    every stage the loader marked, every gesture and every line the
+    page showed. Choose a report, then choose a step to read its value.
+  </p>
+  <!-- 004 prd section 4.5. The one line that says what this page is
+       not, at the place a person would look for a Run button. -->
+  <p class="warn">
+    <strong>This is not a replay.</strong> The page's half of a
+    recording cannot be run again: the blobs are never carried, so the
+    components it loaded are not here. This page re-reads a recording;
+    it does not re-run one. The server's half is replayed by
+    <code>go test ./feedback/...</code>.
+  </p>
+</header>
+
+<main>
+
+  <!-- Each panel keeps its place and its height. A click never moves a
+       control: every table's layout is fixed, each list scrolls inside
+       its own box, and the value pane below holds its height whether
+       it has a step in it or not. -->
+
+  <section id="panel-reports">
+    <h2>The reports</h2>
+    <p class="lead">
+      Newest first, as <code>GET /v1/feedback</code> answers them.
+      <strong>Open</strong> reads that report's
+      <code>feedback.json</code>.
+    </p>
+    <div class="scroll reports">
+      <table>
+        <thead>
+          <tr>
+            <th>when</th>
+            <th>the title</th>
+            <th>kind</th>
+            <th>read it</th>
+          </tr>
+        </thead>
+        <tbody id="reports"><tr><td colspan="4">reading…</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="panel-report">
+    <h2>The recording</h2>
+    <!-- The heading holds its height while nothing is open, so the
+         steps table below it never moves when a report is chosen. -->
+    <dl id="heading" class="heading">
+      <div><dt>the title</dt><dd id="h-title">—</dd></div>
+      <div><dt>kind</dt><dd id="h-kind">—</dd></div>
+      <div><dt>when</dt><dd id="h-when">—</dd></div>
+      <div><dt>the page</dt><dd id="h-page">—</dd></div>
+      <div><dt>the browser</dt><dd id="h-browser">—</dd></div>
+    </dl>
+    <p class="said" id="h-said"></p>
+    <ul class="gaps" id="h-gaps"></ul>
+    <p class="links">
+      <a id="report-md" class="go" href="/v1/feedback">the report, as Markdown</a>
+    </p>
+
+    <h3>The steps</h3>
+    <p class="lead">
+      A failing stage and a refused call are in the bad colour. Choose
+      a row to read that step's whole value below.
+    </p>
+    <div class="scroll steps">
+      <table>
+        <thead>
+          <tr>
+            <th>time</th>
+            <th>kind</th>
+            <th>what</th>
+            <th>outcome</th>
+          </tr>
+        </thead>
+        <tbody id="steps"><tr><td colspan="4">no report is open</td></tr></tbody>
+      </table>
+    </div>
+    <pre id="value" class="value">Choose a step to read its value here.</pre>
+  </section>
+
+</main>
+
+<footer>
+  <p>
+    <code>GET /v1/feedback</code> ·
+    <code>GET /v1/feedback/{name}/{file}</code> — this page drives
+    those two routes and adds none. They answer only where
+    <code>uireg serve --feedback-dir &lt;dir&gt;</code> was given, and
+    this page is served only there too.
+  </p>
+</footer>
+
+<script type="module" src="/feedback/feedback.js"></script>
+</body>
+</html>

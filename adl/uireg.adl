@@ -1,0 +1,76 @@
+// The protocol between the page and the registry. Every section
+// number below is in docs/features/071-spike-uireg/prd.md, and
+// section 5.1 there is this module.
+module uireg {
+
+import sys.types.Maybe;
+
+/// A scoped name in ADL: the module and the declaration.
+struct TypeName {
+  String moduleName;
+  String name;
+};
+
+/// One file in a published version.
+struct FileRef {
+  String path;     /// as "component.js", under the version
+  String sha256;   /// lower-case hex of the bytes
+  Word64 size;
+};
+
+/// One published version of a component. It never changes.
+struct Manifest {
+  String name;
+  String version;
+  String summary = "";
+  String api;                      /// the host contract's major
+  Vector<TypeName> renders = [];
+  Vector<String> keys = [];
+  Vector<String> peers = [];       /// the bare specifiers it imports
+  FileRef jsModule;   /// "module" is a reserved word in ADL
+  Maybe<FileRef> styles;
+  Vector<FileRef> adl = [];
+};
+
+/// A selector, in the order of section 4.
+union Selector {
+  String user;
+  String role;
+  String flag;
+  Void everyone;
+};
+
+/// A key points at a component, by a semver range.
+struct Binding {
+  Selector selector;
+  TypeName typeName;   /// "type" is a reserved word in ADL
+  String component;
+  /// The semver range, as "*", "1.2.3", "^1.2.3" or "~1.2.0". It is
+  /// not named "range": goadlc writes Default_range_ for a Go
+  /// keyword and calls Default_range, so the output does not build.
+  String versionRange = "*";
+};
+
+/// What the page asks for.
+struct Ask {
+  Vector<TypeName> types;
+  Maybe<String> user;
+  Vector<String> roles = [];   /// in the page's own priority order
+  Vector<String> flags = [];
+};
+
+/// What the registry answers, one per type it has a binding for.
+struct Hit {
+  TypeName typeName;   /// "type" is a reserved word in ADL
+  String key;          /// the key that matched, as written in section 4
+  String component;
+  String version;
+  Manifest manifest;
+};
+
+struct Answer {
+  String base;         /// every FileRef path is under this URL
+  Vector<Hit> hits = [];
+};
+
+};

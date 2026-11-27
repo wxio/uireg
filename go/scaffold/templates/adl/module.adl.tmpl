@@ -1,0 +1,20 @@
+// The types this component draws. The registry stores this file and
+// serves it, and never compiles it: the page compiles it beside the
+// person's own text, which is where a type error belongs.
+//
+// The annotation is the second way to reach this component. A person
+// who puts the same annotation on a declaration of their own gets this
+// editor for it, whatever that declaration is named.
+module {{ .AdlModule }} {
+
+import common.ui.CustomRenderer;
+
+/// Two numbers. The generic form is two boxes, which is what
+/// src/index.tsx draws, and the thing a real component beats.
+@CustomRenderer "{{ index .Keys 0 }}"
+struct {{ .Type }} {
+  Double lat;
+  Double long;
+};
+
+};

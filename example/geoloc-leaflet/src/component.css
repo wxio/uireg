@@ -1,0 +1,28 @@
+/*
+ * Leaflet's own stylesheet, carried as this package's `component.css`
+ * (prd section 3.1).
+ *
+ * **It is not a CSS module, and it cannot be one.** Leaflet writes its
+ * class names into the DOM itself — `leaflet-container`, `leaflet-pane`,
+ * `leaflet-marker-icon` and the rest — so a hashed name reaches no
+ * element and the map draws as a pile of unpositioned images. A module
+ * hashes every class it declares, so this half of the component's CSS
+ * is a plain stylesheet and `component.module.css` beside it keeps the
+ * component's own rules.
+ *
+ * The two meet in one file: `vite.config.ts` sets `cssCodeSplit: false`,
+ * so the build writes one `dist/component.css` whatever a module's
+ * rules and a plain file's rules were imported from.
+ *
+ * **Every `url()` in here becomes a data URL.** Leaflet's CSS names its
+ * marker images relatively, as `images/marker-icon.png`, and the host
+ * adds this file as a `<style>` in **its own** document, so a relative
+ * URL is asked of the page's origin and not of the registry's. The
+ * build's `assetsInlineLimit: Infinity` is what keeps that request from
+ * being made; `AGENTS.md` rule 3 holds it.
+ *
+ * An `@import` of a package is Vite's to resolve, and it must be the
+ * first rule of the file.
+ */
+
+@import 'leaflet/dist/leaflet.css';

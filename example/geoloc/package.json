@@ -1,0 +1,31 @@
+{
+  "name": "ui_cust_comp-geoloc",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A custom editor for ui_cust_comp.Geoloc",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "test": "vitest run",
+    "watch": "vite build --watch"
+  },
+  "//": [
+    "solid-js is a peer dependency and a dev dependency, and it is never",
+    "a dependency. The page holds the one copy of Solid, and the import",
+    "map sends this component's bare specifiers to it. A copy in",
+    "dependencies would be installed beside it, bundled into",
+    "dist/component.js, and would break every signal that crosses the",
+    "boundary. The production build does not warn. See AGENTS.md."
+  ],
+  "peerDependencies": {
+    "solid-js": "^1.9.17"
+  },
+  "devDependencies": {
+    "solid-js": "^1.9.17",
+    "typescript": "^5.9.3",
+    "vite": "^7.0.0",
+    "vite-plugin-solid": "^2.11.14",
+    "vitest": "4.1.11",
+    "jsdom": "^26.1.0"
+  }
+}

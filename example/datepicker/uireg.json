@@ -1,0 +1,31 @@
+{
+  "//": [
+    "What `uireg pack` reads. It is the Manifest of prd section 5.1,",
+    "without the file references: pack hashes dist/component.js,",
+    "dist/component.css and every .adl member, and writes those lines",
+    "itself.",
+    "",
+    "A version is published once. Raise `version` before the next",
+    "publish; a second publish of a version that is held is refused.",
+    "",
+    "`renders` names demo.Date beside this component's own type: the",
+    "spike page declares the same three fields in its own sample, prd",
+    "section 22. It is also what `src/index.tsx` names, and the two",
+    "must agree — the page matches byType on the module's array, and",
+    "the registry binds a key per entry of this one.",
+    "",
+    "This component is bundled with the service: task uireg:components",
+    "builds it into uireg/components, and uireg serve registers",
+    "it at start-up (prd section 20)."
+  ],
+  "name": "ui_date.Date",
+  "version": "1.0.0",
+  "summary": "A month to press, in place of three number boxes",
+  "api": "1",
+  "renders": [
+    {"moduleName":"ui_date","name":"Date"},
+    {"moduleName":"demo","name":"Date"}
+  ],
+  "keys": ["datepicker"],
+  "peers": ["solid-js", "solid-js/web", "solid-js/store"]
+}
