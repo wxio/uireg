@@ -33,6 +33,7 @@ import (
 type PublishCmd struct {
 	Dir      string `opts:"short=d" help:"The component's directory: the one that holds uireg.json, dist/ and adl/. It defaults to the working directory."`
 	Registry string `opts:"short=r,env=UIREG_URL" help:"The registry's URL. It defaults to UIREG_URL, then to http://127.0.0.1:8099."`
+	CA       string `opts:"name=ca,env=UIREG_CA" help:"A PEM file of certificates to trust, as the tls/cert.pem a registry generates under its root. It defaults to UIREG_CA. An HTTPS registry with a self-signed pair refuses the call without it."`
 	NoBind   bool   `opts:"name=no-bind" help:"Post the package and write no binding. A published version with no binding reaches nobody, so the key is bound by hand afterwards with uireg bind."`
 	DryRun   bool   `opts:"name=dry-run" help:"Pack, print what would be posted and bound, and speak to no registry."`
 	JSON     bool   `opts:"name=json" help:"Print the manifest and the bindings as ADL JSON, and nothing else."`
@@ -63,12 +64,15 @@ func (c *PublishCmd) Run() error {
 func (c *PublishCmd) run(out io.Writer) error {
 	var (
 		p   pack.Package
-		cl  = client.New(c.Registry)
+		cl  *client.Client
 		m   uireg.Manifest
 		bs  []uireg.Binding
 		tgz []byte
 		err error
 	)
+	if cl, err = client.New(c.Registry, c.CA); err != nil {
+		return err
+	}
 	if p, err = pack.Build(c.Dir); err != nil {
 		return err
 	}

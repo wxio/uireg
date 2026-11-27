@@ -32,6 +32,7 @@ type ResolveCmd struct {
 	Role     []string `opts:"name=role" help:"A role the reader holds. Give it once per role; the order is the priority order, and the first role with a binding wins."`
 	Flag     []string `opts:"name=flag" help:"A feature flag that is on for the reader. Give it once per flag; the order is the priority order."`
 	Registry string   `opts:"short=r,env=UIREG_URL" help:"The registry's URL. It defaults to UIREG_URL, then to http://127.0.0.1:8099."`
+	CA       string   `opts:"name=ca,env=UIREG_CA" help:"A PEM file of certificates to trust, as the tls/cert.pem a registry generates under its root. It defaults to UIREG_CA. An HTTPS registry with a self-signed pair refuses the call without it."`
 	JSON     bool     `opts:"name=json" help:"Print the Answer as ADL JSON, and nothing else. It is the same bytes POST /v1/resolve gives the page."`
 
 	// Stdout is where the command prints. A test sets it; a run from the
@@ -57,7 +58,7 @@ func (c *ResolveCmd) Run() error {
 // run is Run with its output, so a test reads what a person sees.
 func (c *ResolveCmd) run(out io.Writer) error {
 	var (
-		cl   = client.New(c.Registry)
+		cl   *client.Client
 		want = make([]uireg.TypeName, 0, len(c.Types))
 		user = types.Make_Maybe_nothing[string]()
 		hits = map[string]uireg.Hit{}
@@ -65,6 +66,9 @@ func (c *ResolveCmd) run(out io.Writer) error {
 		t    uireg.TypeName
 		err  error
 	)
+	if cl, err = client.New(c.Registry, c.CA); err != nil {
+		return err
+	}
 	for _, text := range c.Types {
 		if t, err = keys.ParseTypeName(text); err != nil {
 			return err

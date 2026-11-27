@@ -44,7 +44,7 @@ type Store struct {
 // Store is a [registry.Store] and nothing more.
 var _ registry.Store = (*Store)(nil)
 
-// New is the store over one client. client.New(url) makes one.
+// New is the store over one client. client.New(url, ca) makes one.
 func New(c *client.Client) *Store {
 	return &Store{
 		c: c,

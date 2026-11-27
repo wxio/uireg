@@ -37,6 +37,20 @@ func askFor(ts ...uireg.TypeName) uireg.Ask {
 	)
 }
 
+// newClient makes one client over plain HTTP, with no CA file. A bad
+// URL fails the test.
+func newClient(t *testing.T, url string) *client.Client {
+	t.Helper()
+	var (
+		cl  *client.Client
+		err error
+	)
+	if cl, err = client.New(url, ""); err != nil {
+		t.Fatalf("client.New(%q): %v", url, err)
+	}
+	return cl
+}
+
 // secondRegistry is a whole second registry over httptest: the HTTP
 // adapter over the fixture tree, read-only. It is what `uireg serve`
 // is, less the listener and the disk.
@@ -62,7 +76,7 @@ func secondRegistry(t *testing.T) *httptest.Server {
 func TestUpstreamStoreReads(t *testing.T) {
 	var (
 		ts   = secondRegistry(t)
-		up   = upstream.New(client.New(ts.URL))
+		up   = upstream.New(newClient(t, ts.URL))
 		ans  uireg.Answer
 		m    uireg.Manifest
 		data []byte
@@ -133,7 +147,7 @@ func TestUpstreamMemberRefusesAFlippedByte(t *testing.T) {
 		})
 	ts = httptest.NewServer(mux)
 	defer ts.Close()
-	up = upstream.New(client.New(ts.URL))
+	up = upstream.New(newClient(t, ts.URL))
 	if data, err = up.Member("fixture.widget", "1.2.0", "component.js"); err == nil {
 		t.Fatal("the flipped member was answered, want a refusal")
 	}
@@ -158,7 +172,7 @@ func TestUpstreamHitNamesTheStore(t *testing.T) {
 			},
 			registry.Entry{
 				Name:  "upstream",
-				Store: upstream.New(client.New(ts.URL)),
+				Store: upstream.New(newClient(t, ts.URL)),
 			},
 		)
 		ans   uireg.Answer
@@ -204,7 +218,7 @@ func TestADownUpstreamHidesNoLocalHit(t *testing.T) {
 		},
 		registry.Entry{
 			Name:  "upstream",
-			Store: upstream.New(client.New(ts.URL)),
+			Store: upstream.New(newClient(t, ts.URL)),
 		},
 	)
 	ans, errs = r.ResolveApart(askFor(theWidget))
@@ -223,7 +237,7 @@ func TestADownUpstreamHidesNoLocalHit(t *testing.T) {
 		},
 		registry.Entry{
 			Name:  "upstream",
-			Store: upstream.New(client.New(ts.URL)),
+			Store: upstream.New(newClient(t, ts.URL)),
 		},
 	)
 	ans, errs = r.ResolveApart(askFor(theWidget))

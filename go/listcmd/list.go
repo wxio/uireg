@@ -32,6 +32,7 @@ import (
 type ListCmd struct {
 	Bindings bool   `opts:"short=b,name=bindings" help:"List the keys instead of the components: every binding, the component it points at, and the semver range. prd section 7."`
 	Registry string `opts:"short=r,env=UIREG_URL" help:"The registry's URL. It defaults to UIREG_URL, then to http://127.0.0.1:8099."`
+	CA       string `opts:"name=ca,env=UIREG_CA" help:"A PEM file of certificates to trust, as the tls/cert.pem a registry generates under its root. It defaults to UIREG_CA. An HTTPS registry with a self-signed pair refuses the call without it."`
 	JSON     bool   `opts:"name=json" help:"Print the index, or the binding table, as JSON and nothing else. With --bindings the output is the ADL JSON of Vector<Binding>, the bytes bindings.json holds."`
 
 	// Stdout is where the command prints. A test sets it; a run from the
@@ -57,11 +58,14 @@ func (c *ListCmd) Run() error {
 // run is Run with its output, so a test reads what a person sees.
 func (c *ListCmd) run(out io.Writer) error {
 	var (
-		cl    = client.New(c.Registry)
+		cl    *client.Client
 		comps []registry.Component
 		bs    []uireg.Binding
 		err   error
 	)
+	if cl, err = client.New(c.Registry, c.CA); err != nil {
+		return err
+	}
 	if c.Bindings {
 		if bs, err = cl.Bindings(); err != nil {
 			return err

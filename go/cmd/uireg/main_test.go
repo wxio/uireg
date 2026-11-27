@@ -323,6 +323,10 @@ func TestArgsOfEverySubcommand(t *testing.T) {
 			args: []string{"publish", "--dir", ".", "--no-bind", "--dry-run", "--json"},
 		},
 		{
+			name: "publish, to an HTTPS registry with a self-signed pair",
+			args: []string{"publish", "--registry", "https://host:8099", "--ca", "./cert.pem"},
+		},
+		{
 			name: "bind, with the key written out",
 			args: []string{"bind", "flag:beta-map/" + theType, theComponent + "@^2.0.0", "--json"},
 		},
@@ -385,6 +389,20 @@ func TestArgsOfEverySubcommand(t *testing.T) {
 				t.Errorf("uireg %s: %v", strings.Join(c.args, " "), err)
 			}
 		})
+	}
+}
+
+// TestServeHasNoTLSFlags: the three TLS flags of 007 prd section 2 are
+// `uireg-registry`'s alone. `serve` is the dev loop's local process and
+// stays plain HTTP.
+func TestServeHasNoTLSFlags(t *testing.T) {
+	for _, args := range [][]string{
+		{"uireg", "serve", "--http"},
+		{"uireg", "serve", "--cert", "./cert.pem", "--key", "./key.pem"},
+	} {
+		if _, err := newBuilder().ParseArgsError(args); err == nil {
+			t.Errorf("the parse took %v, which is uireg-registry's alone", args[2:])
+		}
 	}
 }
 

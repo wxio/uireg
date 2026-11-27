@@ -6,11 +6,14 @@
 //	$ uireg-registry
 //	$ uireg-registry --addr 127.0.0.1:8099 --root ./registry
 //
-// The flags are `uireg serve`'s, minus `--host-package`: a deployed
-// registry scaffolds nothing. The tutorial is not served either; the
-// landing page and the admin page ride. Everything else answers as
-// `serve` does, so the CLI and the page speak to either one the same
-// way.
+// The flags are `uireg serve`'s, minus `--host-package`, plus `--cert`,
+// `--key` and `--http`: a deployed registry scaffolds nothing, and it
+// crosses machines, so it serves HTTPS by default — at first start it
+// writes a self-signed pair under the root, `tls/cert.pem` and
+// `tls/key.pem`, and reuses it after that. The CLI trusts the pair with
+// `--ca`, or `UIREG_CA`. The tutorial is not served either; the landing
+// page and the admin page ride. Everything else answers as `serve`
+// does, so the CLI and the page speak to either one the same way.
 //
 // **Read README.md, "This is not a sandbox", before you run it.** The
 // service has no auth, and a component runs with the page's full

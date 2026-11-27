@@ -31,6 +31,7 @@ type FetchCmd struct {
 	Dir       string   `opts:"short=d" help:"Where to unpack. It defaults to <name>-<version> in the working directory. A file that is there already is refused: a fetch writes over nothing."`
 	File      string   `opts:"short=f,name=file" help:"Unpack this local package instead of asking a registry, as the .tgz uireg pack wrote. It is the way to read a package before it is published."`
 	Registry  string   `opts:"short=r,env=UIREG_URL" help:"The registry's URL. It defaults to UIREG_URL, then to http://127.0.0.1:8099."`
+	CA        string   `opts:"name=ca,env=UIREG_CA" help:"A PEM file of certificates to trust, as the tls/cert.pem a registry generates under its root. It defaults to UIREG_CA. An HTTPS registry with a self-signed pair refuses the call without it."`
 	MaxUpload int64    `opts:"name=max-upload" help:"The caps a local package is read with, as the registry's --max-upload: the whole package is eight times it, one member four times. It is not read for a fetch from a registry, whose members come one at a time."`
 	JSON      bool     `opts:"name=json" help:"Print the manifest of what was written as ADL JSON, and nothing else. It names every member and its hash."`
 
@@ -126,7 +127,7 @@ func (c *FetchCmd) readFile() (map[string][]byte, uireg.Manifest, error) {
 // what one manifest names and no more.
 func (c *FetchCmd) readRegistry() (map[string][]byte, uireg.Manifest, error) {
 	var (
-		cl      = client.New(c.Registry)
+		cl      *client.Client
 		files   = map[string][]byte{}
 		m       uireg.Manifest
 		text    string
@@ -135,6 +136,9 @@ func (c *FetchCmd) readRegistry() (map[string][]byte, uireg.Manifest, error) {
 		data    []byte
 		err     error
 	)
+	if cl, err = client.New(c.Registry, c.CA); err != nil {
+		return nil, m, err
+	}
 	if len(c.Component) == 1 {
 		text = c.Component[0]
 	}

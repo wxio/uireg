@@ -20,7 +20,9 @@
 // The ten subcommands of prd section 7 are `serve`, `new`, `pack`,
 // `publish`, `bind`, `unbind`, `list`, `show`, `fetch` and `resolve`.
 // Each one that speaks to a registry takes `--registry`, and reads
-// `UIREG_URL` where the flag is absent. **Every one but `serve` takes
+// `UIREG_URL` where the flag is absent; each takes `--ca`, a PEM file
+// that trusts an HTTPS registry's self-signed pair, and reads `UIREG_CA`
+// where the flag is absent. **Every one but `serve` takes
 // `--json`**, which prints what it did and nothing else: the ADL JSON of
 // a `Manifest`, a `Binding` or an `Answer`, so the programmatic reader
 // scrapes nothing. `serve` has none: it does not end, and it has no one

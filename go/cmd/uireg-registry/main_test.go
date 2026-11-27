@@ -35,6 +35,14 @@ func TestArgs(t *testing.T) {
 				"--upstream", "http://host:8099",
 			},
 		},
+		{
+			name: "a real TLS pair",
+			args: []string{"--cert", "./cert.pem", "--key", "./key.pem"},
+		},
+		{
+			name: "plain HTTP, behind a terminating proxy",
+			args: []string{"--http"},
+		},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			var (

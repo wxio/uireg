@@ -8,6 +8,14 @@
 // section 7. [URL] is that order, in one place, so every subcommand
 // reads the same registry.
 //
+// # One CA file
+//
+// A registry of docs/features/007-registry-service serves HTTPS from a
+// self-signed pair, which no system store trusts. [CAFile] is the pair's
+// trust for the CLI: `--ca` on every subcommand that speaks to a
+// registry, then `UIREG_CA`, then nothing, which is the system store
+// alone.
+//
 // # One encoding
 //
 // A request's body and an answer's body are the ADL JSON of their
@@ -19,6 +27,8 @@ package client
 
 import (
 	"bytes"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -44,6 +54,11 @@ const (
 	// EnvURL is the variable that names the registry when --registry is
 	// absent. The scaffold's flake.nix sets it to DefaultURL.
 	EnvURL = "UIREG_URL"
+
+	// EnvCA is the variable that names the CA file when --ca is absent.
+	// The file is the registry's own tls/cert.pem where the pair is the
+	// generated one, 007 prd section 2.
+	EnvCA = "UIREG_CA"
 
 	// timeout caps one call. A publish of a few hundred kilobytes over
 	// loopback is milliseconds; a minute is a generous cap for a registry
@@ -75,21 +90,56 @@ func URL(flag string) string {
 	return strings.TrimRight(out, "/")
 }
 
+// CAFile is the CA file's path: the flag, then UIREG_CA, then empty,
+// which trusts the system store alone.
+func CAFile(flag string) string {
+	var out = flag
+	if out == "" {
+		out = os.Getenv(EnvCA)
+	}
+	return out
+}
+
 // Client speaks to one registry.
 type Client struct {
 	base string
 	http *http.Client
 }
 
-// New makes the client of one `--registry` value: an empty value takes
-// the next source of [URL].
-func New(flag string) *Client {
-	return &Client{
-		base: URL(flag),
-		http: &http.Client{
-			Timeout: timeout,
+// New makes the client of one `--registry` value and one `--ca` value:
+// an empty registry takes the next source of [URL], and an empty ca the
+// next source of [CAFile]. The CA file is read here, once, so a path
+// that reads as no certificate fails before the first call.
+func New(registry, ca string) (*Client, error) {
+	var (
+		out = &Client{
+			base: URL(registry),
+			http: &http.Client{
+				Timeout: timeout,
+			},
+		}
+		file = CAFile(ca)
+		pool *x509.CertPool
+		data []byte
+		err  error
+	)
+	if file == "" {
+		return out, nil
+	}
+	if data, err = os.ReadFile(file); err != nil {
+		return nil, fmt.Errorf("reading the CA file: %w", err)
+	}
+	pool = x509.NewCertPool()
+	if !pool.AppendCertsFromPEM(data) {
+		return nil, fmt.Errorf("the CA file %s holds no PEM certificate", file)
+	}
+	out.http.Transport = &http.Transport{
+		TLSClientConfig: &tls.Config{
+			RootCAs:    pool,
+			MinVersion: tls.VersionTLS12,
 		},
 	}
+	return out, nil
 }
 
 // URL is the registry this client speaks to. A command prints it, so a

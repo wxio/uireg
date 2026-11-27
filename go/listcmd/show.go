@@ -16,6 +16,7 @@ import (
 type ShowCmd struct {
 	Component string `opts:"mode=arg" help:"The component, as <name>[@<version>]. A version that is left out is the highest the registry holds. A semver range is not read here: uireg resolve answers a range."`
 	Registry  string `opts:"short=r,env=UIREG_URL" help:"The registry's URL. It defaults to UIREG_URL, then to http://127.0.0.1:8099."`
+	CA        string `opts:"name=ca,env=UIREG_CA" help:"A PEM file of certificates to trust, as the tls/cert.pem a registry generates under its root. It defaults to UIREG_CA. An HTTPS registry with a self-signed pair refuses the call without it."`
 	JSON      bool   `opts:"name=json" help:"Print the manifest as ADL JSON, and nothing else. It is the same bytes the registry serves at manifest.json."`
 
 	// Stdout is where the command prints. A test sets it; a run from the
@@ -41,12 +42,15 @@ func (c *ShowCmd) Run() error {
 // run is Run with its output, so a test reads what a person sees.
 func (c *ShowCmd) run(out io.Writer) error {
 	var (
-		cl      = client.New(c.Registry)
+		cl      *client.Client
 		name    string
 		version string
 		m       uireg.Manifest
 		err     error
 	)
+	if cl, err = client.New(c.Registry, c.CA); err != nil {
+		return err
+	}
 	if name, version, err = parseTarget(cl, c.Component); err != nil {
 		return err
 	}

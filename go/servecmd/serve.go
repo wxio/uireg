@@ -18,6 +18,7 @@ package servecmd
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"log"
@@ -118,6 +119,10 @@ type assembly struct {
 	// hostPackage is the scaffold's import map key. Empty logs no
 	// line: a registry with no scaffold has no page to name.
 	hostPackage string
+	// tls answers the listener's TLS setup once the root is open, from
+	// the root and the listen host. nil serves plain HTTP, which is
+	// `uireg serve` always, and `uireg-registry` under --http.
+	tls func(root, host string, logger *log.Logger) (*tls.Config, error)
 }
 
 // run is the one assembly both commands share: open the store, seed,
@@ -128,8 +133,12 @@ func (c *Flags) run(ctx context.Context, logger *log.Logger, ready chan<- string
 		ctx2, stop = signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 		st         *store.Store
 		rd         registry.Store
+		up         *client.Client
 		ln         net.Listener
 		hs         *http.Server
+		tconf      *tls.Config
+		scheme     = "http"
+		host       string
 		serveErr   = make(chan error, 1)
 		shutCtx    context.Context
 		shutCancel context.CancelFunc
@@ -155,6 +164,11 @@ func (c *Flags) run(ctx context.Context, logger *log.Logger, ready chan<- string
 	// upstream (prd section 5).
 	rd = st
 	if c.Upstream != "" {
+		// The upstream client takes no --ca of its own; UIREG_CA names
+		// the file where the upstream's pair is self-signed.
+		if up, err = client.New(c.Upstream, ""); err != nil {
+			return fmt.Errorf("the upstream registry: %w", err)
+		}
 		rd = registry.NewResolver(
 			registry.Entry{
 				Name:  "database",
@@ -162,9 +176,18 @@ func (c *Flags) run(ctx context.Context, logger *log.Logger, ready chan<- string
 			},
 			registry.Entry{
 				Name:  "upstream",
-				Store: upstream.New(client.New(c.Upstream)),
+				Store: upstream.New(up),
 			},
 		)
+	}
+	// The TLS setup, before the listener: a bad pair takes no port. The
+	// host of --addr is what the generated certificate answers for.
+	if asm.tls != nil {
+		host, _, _ = net.SplitHostPort(c.Addr)
+		if tconf, err = asm.tls(c.Root, host, logger); err != nil {
+			return err
+		}
+		scheme = "https"
 	}
 	if ln, err = net.Listen("tcp", c.Addr); err != nil {
 		return fmt.Errorf("listening on %s: %w", c.Addr, err)
@@ -182,9 +205,10 @@ func (c *Flags) run(ctx context.Context, logger *log.Logger, ready chan<- string
 			PublicURL:   c.PublicURL,
 			FeedbackDir: c.FeedbackDir,
 		}),
+		TLSConfig:         tconf,
 		ReadHeaderTimeout: 10 * time.Second,
 	}
-	logger.Printf("%s serving %s on http://%s/v1/index.json", asm.bin, st.Root(), ln.Addr())
+	logger.Printf("%s serving %s on %s://%s/v1/index.json", asm.bin, st.Root(), scheme, ln.Addr())
 	if c.Upstream != "" {
 		logger.Printf("the upstream registry: %s (reads only; the database store answers first)", client.URL(c.Upstream))
 	}
@@ -196,16 +220,16 @@ func (c *Flags) run(ctx context.Context, logger *log.Logger, ready chan<- string
 	} else {
 		// The landing page first, because it is the way in: it links
 		// the other pages. prd section 24.
-		logger.Printf("the landing page:   http://%s/", ln.Addr())
-		logger.Printf("the registry:       http://%s/registry/", ln.Addr())
+		logger.Printf("the landing page:   %s://%s/", scheme, ln.Addr())
+		logger.Printf("the registry:       %s://%s/registry/", scheme, ln.Addr())
 		if asm.tutorial {
-			logger.Printf("the tutorial:       http://%s/tutorial/", ln.Addr())
+			logger.Printf("the tutorial:       %s://%s/tutorial/", scheme, ln.Addr())
 		}
 		// The reader page, 004 prd section 9.4. It is served where
 		// `--feedback-dir` was given, and nowhere else, so it is named
 		// only there.
 		if c.FeedbackDir != "" {
-			logger.Printf("the feedback:       http://%s/feedback/", ln.Addr())
+			logger.Printf("the feedback:       %s://%s/feedback/", scheme, ln.Addr())
 		}
 	}
 	// The feedback routes, and what they let anyone do. A write
@@ -224,7 +248,14 @@ func (c *Flags) run(ctx context.Context, logger *log.Logger, ready chan<- string
 	logger.Printf("there is no auth: anyone who reaches the port may publish and bind (prd section 13.1)")
 	go func() {
 		var err error
-		if err = hs.Serve(ln); err != nil && !errors.Is(err, http.ErrServerClosed) {
+		if tconf != nil {
+			// The pair is in TLSConfig already, so the two paths are
+			// empty here.
+			err = hs.ServeTLS(ln, "", "")
+		} else {
+			err = hs.Serve(ln)
+		}
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
 			serveErr <- err
 		}
 	}()

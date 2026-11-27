@@ -112,6 +112,7 @@ type BindCmd struct {
 	Selector `opts:"mode=embedded"`
 	Args     []string `opts:"mode=arg,name=key-then-component,min=1,max=2" help:"The key, in the written form of prd section 4, then the component as <name>[@<range>]. With --flag, --role, --user or --type, the key is left out and the component is the one argument. A range that is left out is *, every version; uireg publish writes ^<major>.0.0."`
 	Registry string   `opts:"short=r,env=UIREG_URL" help:"The registry's URL. It defaults to UIREG_URL, then to http://127.0.0.1:8099."`
+	CA       string   `opts:"name=ca,env=UIREG_CA" help:"A PEM file of certificates to trust, as the tls/cert.pem a registry generates under its root. It defaults to UIREG_CA. An HTTPS registry with a self-signed pair refuses the call without it."`
 	JSON     bool     `opts:"name=json" help:"Print the binding as ADL JSON, and nothing else."`
 
 	// Stdout is where the command prints. A test sets it; a run from the
@@ -138,7 +139,7 @@ func (c *BindCmd) Run() error {
 // run is Run with its output, so a test reads what a person sees.
 func (c *BindCmd) run(out io.Writer) error {
 	var (
-		cl     = client.New(c.Registry)
+		cl     *client.Client
 		k      keys.Key
 		b      uireg.Binding
 		name   string
@@ -146,6 +147,9 @@ func (c *BindCmd) run(out io.Writer) error {
 		target string
 		err    error
 	)
+	if cl, err = client.New(c.Registry, c.CA); err != nil {
+		return err
+	}
 	switch len(c.Args) {
 	case 1:
 		target = c.Args[0]
@@ -190,6 +194,7 @@ type UnbindCmd struct {
 	Selector `opts:"mode=embedded"`
 	Args     []string `opts:"mode=arg,name=key,min=0,max=1" help:"The key, in the written form of prd section 4. With --flag, --role, --user and --type, there is no argument and the flags build the key."`
 	Registry string   `opts:"short=r,env=UIREG_URL" help:"The registry's URL. It defaults to UIREG_URL, then to http://127.0.0.1:8099."`
+	CA       string   `opts:"name=ca,env=UIREG_CA" help:"A PEM file of certificates to trust, as the tls/cert.pem a registry generates under its root. It defaults to UIREG_CA. An HTTPS registry with a self-signed pair refuses the call without it."`
 	JSON     bool     `opts:"name=json" help:"Print the binding that was removed as ADL JSON, or null where the key was not bound."`
 
 	// Stdout is where the command prints. A test sets it; a run from the
@@ -219,12 +224,15 @@ func (c *UnbindCmd) Run() error {
 // 5.2, so the DELETE itself says nothing.
 func (c *UnbindCmd) run(out io.Writer) error {
 	var (
-		cl   = client.New(c.Registry)
+		cl   *client.Client
 		k    keys.Key
 		bs   []uireg.Binding
 		held *uireg.Binding
 		err  error
 	)
+	if cl, err = client.New(c.Registry, c.CA); err != nil {
+		return err
+	}
 	if len(c.Args) == 1 {
 		if c.Selector.given() {
 			return fmt.Errorf(

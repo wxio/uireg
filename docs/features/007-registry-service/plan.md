@@ -34,19 +34,23 @@ that lands it.
 
 ## Phase 2 — TLS [2]
 
-- [ ] First start writes `tls/cert.pem` and `tls/key.pem` under the
+- [x] First start writes `tls/cert.pem` and `tls/key.pem` under the
       root, logs the fingerprint, serves HTTPS. Restart reuses the
-      pair.
-- [ ] `--cert`/`--key` take a real pair, together or not at all.
-- [ ] `--http` serves plain, for a terminating proxy.
-- [ ] `go/client`: a CA file — `--ca` on every registry subcommand,
-      `UIREG_CA` where the flag is absent.
+      pair. `servecmd.TLSFlags` in `go/servecmd/tls.go` is the whole
+      of it; the flags are `uireg-registry`'s alone.
+- [x] `--cert`/`--key` take a real pair, together or not at all.
+- [x] `--http` serves plain, for a terminating proxy.
+- [x] `go/client`: a CA file — `--ca` on every registry subcommand,
+      `UIREG_CA` where the flag is absent. `client.New` takes the
+      pair of sources and reads the file once.
 
 **Done when**
 
-- [ ] The walkthrough runs over HTTPS with the generated pair, the
+- [x] The walkthrough runs over HTTPS with the generated pair, the
       CLI trusting it by `--ca`. Tests cover the pair's generation
-      and reuse, and the flag refusals.
+      and reuse, and the flag refusals. `TestRegistryWalkthrough` in
+      `go/servecmd` is the scripted form, now over HTTPS;
+      `go/servecmd/tls_test.go` holds the rest.
 
 ## Phase 3 — the pages [3]
 
