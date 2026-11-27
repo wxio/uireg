@@ -48,19 +48,19 @@ answers the same requests the same way.
 
 ## Phase 2 — the built-in store [2]
 
-- [ ] `go/registry`: a store over an `fs.FS`, read-only. The layout
+- [x] `go/registry`: a store over an `fs.FS`, read-only. The layout
       is the `--components` convention: one unpacked package per
       directory. Bindings are the manifests' bare keys, as the seed
       binds them; a `bindings.json` beside the packages overrides.
-- [ ] Every member's digest is checked when the store opens; a broken
+- [x] Every member's digest is checked when the store opens; a broken
       embed fails there, with the member named.
-- [ ] A test host embeds a fixture package from
+- [x] A test host embeds a fixture package from
       `go/registry/testdata` with `go:embed` and resolves it. The
       fixture's digests follow `go/pack`'s rule.
 
 **Done when**
 
-- [ ] `task test` passes; the test host resolves the fixture and
+- [x] `task test` passes; the test host resolves the fixture and
       reads its members byte-for-byte.
 
 ## Phase 3 — the dynamic store [2]

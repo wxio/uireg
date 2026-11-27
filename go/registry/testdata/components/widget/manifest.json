@@ -1,0 +1,33 @@
+{
+  "name": "fixture.widget",
+  "version": "1.2.0",
+  "summary": "the embedded fixture of the built-in store's test",
+  "api": "1",
+  "renders": [
+    {
+      "moduleName": "demo",
+      "name": "Widget"
+    }
+  ],
+  "keys": [],
+  "peers": [],
+  "jsModule": {
+    "path": "component.js",
+    "sha256": "6c280d28d5952fd66760e4d29abd19ca6049a5deac6f894ab0fcf326b25dab59",
+    "size": 81
+  },
+  "styles": {
+    "just": {
+      "path": "component.css",
+      "sha256": "66287b300787142125d8cab6c344577a2bc3e361133b467b771fbedd0a5b5d5a",
+      "size": 28
+    }
+  },
+  "adl": [
+    {
+      "path": "adl/demo.adl",
+      "sha256": "6f6639619cb6ebcc2d500ff96c24fff0003727603815b8d19824314c2a8dc091",
+      "size": 50
+    }
+  ]
+}
