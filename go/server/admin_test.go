@@ -132,6 +132,29 @@ func TestAdminRecordsFeedback(t *testing.T) {
 	}
 }
 
+// TestAdminStoreColumn: the components table carries the store column
+// of 005 prd section 3, and the module fills it from the index's
+// stores field — blank against a registry that predates the field.
+func TestAdminStoreColumn(t *testing.T) {
+	var (
+		page []byte
+		code []byte
+		err  error
+	)
+	if page, err = adminFS.ReadFile("admin/index.html"); err != nil {
+		t.Fatalf("reading the admin page: %v", err)
+	}
+	if !strings.Contains(string(page), "<th>store</th>") {
+		t.Errorf("the components table has no store column")
+	}
+	if code, err = adminFS.ReadFile("admin/admin.js"); err != nil {
+		t.Fatalf("reading the admin module: %v", err)
+	}
+	if !strings.Contains(string(code), "c.stores") {
+		t.Errorf("the admin module does not read the index's stores field")
+	}
+}
+
 // TestAdminShortFormRedirects: a person types /registry, so it answers a
 // 301 to /registry/. net/http writes that redirect for a subtree
 // pattern and these are exact ones, so the route is written by hand.

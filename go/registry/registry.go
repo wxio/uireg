@@ -25,9 +25,17 @@ var ErrNotFound = errors.New("the registry does not hold it")
 
 // Component is one entry of the index: a name, and its versions,
 // lowest first.
+//
+// Stores names the store that holds each version: Stores[i] holds
+// Versions[i]. A [Resolver] fills it in with its entries' names; a
+// single store leaves it empty, and an index that predates the field
+// reads the same way — a reader shows a blank store then. The name
+// travels on the index alone, never on the wire of the protocol (prd
+// section 3).
 type Component struct {
 	Name     string   `json:"name"`
 	Versions []string `json:"versions"`
+	Stores   []string `json:"stores,omitempty"`
 }
 
 // Store is the read side every store answers. The reads return

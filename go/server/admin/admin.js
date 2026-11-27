@@ -119,12 +119,12 @@ async function loadComponents() {
   try {
     index = await ask('/v1/index.json');
   } catch (err) {
-    empty(body, `the index: ${err.message}`, 6);
+    empty(body, `the index: ${err.message}`, 7);
     return;
   }
   const components = index.components || [];
   if (components.length === 0) {
-    empty(body, 'no component is published', 6);
+    empty(body, 'no component is published', 7);
     names.replaceChildren();
     return;
   }
@@ -137,10 +137,15 @@ async function loadComponents() {
   );
   const rows = document.createDocumentFragment();
   for (const c of components) {
-    for (const version of c.versions) {
+    // stores[i] names the store that holds versions[i], 005 prd
+    // section 3. A registry that predates the field answers none, and
+    // the column is blank, not wrong.
+    const stores = c.stores || [];
+    for (const [i, version] of c.versions.entries()) {
       const row = rows.appendChild(document.createElement('tr'));
       cell(row, c.name);
       cell(row, version, 'num');
+      cell(row, stores[i] || '');
       const draws = cell(row, '…');
       const keys = cell(row, '…');
       const api = cell(row, '…', 'num');

@@ -146,6 +146,15 @@ type indexBody struct {
 	Components []registry.Component `json:"components"`
 }
 
+// apartStore is the composed store of [registry.Resolver]: the hits
+// and the errors as two lists, 005 prd section 3. The adapter logs
+// the errors and answers the hits, so a down store hides nothing and
+// is not hidden; the wire has no error field, and does not grow one.
+type apartStore interface {
+	ResolveApart(ask uireg.Ask) (uireg.Answer, []error)
+	IndexApart() ([]registry.Component, []error)
+}
+
 // New builds the routes over one store. Every pattern names its method,
 // so a GET of a publish route is a 405 from the mux itself and no
 // handler reads it.
@@ -198,14 +207,21 @@ func New(cfg Config) http.Handler {
 	return mux
 }
 
-// index answers every component and its versions. The answer is
-// no-store: a publish changes it.
+// index answers every component and its versions — each tagged with
+// the store that holds it, where the store is a composed one. The
+// answer is no-store: a publish changes it.
 func (s *server) index(w http.ResponseWriter, r *http.Request) {
 	var (
 		comps []registry.Component
+		errs  []error
+		apart apartStore
+		ok    bool
 		err   error
 	)
-	if comps, err = s.cfg.Store.Index(); err != nil {
+	if apart, ok = s.cfg.Store.(apartStore); ok {
+		comps, errs = apart.IndexApart()
+		s.logApart(r, errs)
+	} else if comps, err = s.cfg.Store.Index(); err != nil {
 		s.fail(w, r, http.StatusInternalServerError, err)
 		return
 	}
@@ -296,11 +312,17 @@ func (s *server) resolveGet(w http.ResponseWriter, r *http.Request) {
 // the URL it is served at.
 func (s *server) answer(w http.ResponseWriter, r *http.Request, ask uireg.Ask) {
 	var (
-		out  uireg.Answer
-		data []byte
-		err  error
+		out   uireg.Answer
+		errs  []error
+		apart apartStore
+		data  []byte
+		ok    bool
+		err   error
 	)
-	if out, err = s.cfg.Store.Resolve(ask); err != nil {
+	if apart, ok = s.cfg.Store.(apartStore); ok {
+		out, errs = apart.ResolveApart(ask)
+		s.logApart(r, errs)
+	} else if out, err = s.cfg.Store.Resolve(ask); err != nil {
 		s.fail(w, r, http.StatusInternalServerError, err)
 		return
 	}
@@ -610,6 +632,18 @@ func (s *server) writeJSON(w http.ResponseWriter, r *http.Request, status int, v
 		return
 	}
 	s.write(w, status, "application/json", data)
+}
+
+// logApart logs the errors a composed store answered apart, 005 prd
+// section 3. The hits are served as usual; the wire has no error
+// field, so the log is the one place the errors land.
+func (s *server) logApart(r *http.Request, errs []error) {
+	if s.cfg.Logger == nil {
+		return
+	}
+	for _, err := range errs {
+		s.cfg.Logger.Printf("%s %s: answered, with an error apart: %s", r.Method, r.URL.Path, err)
+	}
 }
 
 // fail answers one refusal: the status, and the reason as plain text.

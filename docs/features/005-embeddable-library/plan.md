@@ -89,19 +89,26 @@ answers the same requests the same way.
 
 ## Phase 4 — the resolution order [3]
 
-- [ ] `go/registry`: a resolver over an ordered list of stores. Per
+- [x] `go/registry`: a resolver over an ordered list of stores. Per
       type, the first store with a hit wins. Store order outranks key
-      order; the key order holds within one store.
-- [ ] Hits and errors answered apart; the adapter logs the errors and
-      answers the hits. The wire does not change.
-- [ ] `GET /v1/index.json`: each version entry gains the store that
-      holds it. The member route walks the resolver's order.
-- [ ] The admin page's index table shows the store column; blank
+      order; the key order holds within one store. `Resolver` and
+      `Entry`, in `go/registry/resolver.go`.
+- [x] Hits and errors answered apart; the adapter logs the errors and
+      answers the hits. The wire does not change. `ResolveApart` and
+      `IndexApart` are the two-list reads; the `Store` methods answer
+      the same hits with the errors joined.
+- [x] `GET /v1/index.json`: each version entry gains the store that
+      holds it — `stores[i]` names `versions[i]`'s store, and the
+      field is absent from a single store, so old readers and old
+      registries read unchanged. The member route walks the
+      resolver's order. The index is plain Go JSON, not the ADL wire,
+      so `adl/uireg.adl` did not change.
+- [x] The admin page's index table shows the store column; blank
       against a registry that predates the field.
 
 **Done when**
 
-- [ ] Tests: a two-store resolver answers the first store's hit; the
+- [x] Tests: a two-store resolver answers the first store's hit; the
       index names each store; an erroring store hides nothing.
 
 ## Phase 5 — the browser-side store, the analysis [4]
