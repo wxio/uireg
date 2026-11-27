@@ -93,10 +93,11 @@ task serve        # the registry on 127.0.0.1:8099
 ```
 
 **The shell carries five aliases**, `st`, `lg`, `d`, `ds` and `cc`,
-and the git aliases of `.gitshared`.
-[docs/dev-shell.md](docs/dev-shell.md) is the page: what each one is,
-why `flake.nix` holds them as scripts, and where a new one goes. `cc`
-is `claude -p "/commit"`, the `commit` skill, with git as its only
+the tab completion of `task` and `repo-tools`, and the git aliases of
+`.gitshared`. [docs/dev-shell.md](docs/dev-shell.md) is the page:
+what each one is, why `flake.nix` holds the aliases as scripts, and
+the one `~/.zshrc` block the completions need. `cc` is
+`claude -p "/commit"`, the `commit` skill, with git as its only
 tool.
 
 ## Go style

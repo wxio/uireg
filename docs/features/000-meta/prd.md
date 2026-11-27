@@ -13,7 +13,9 @@ docs tree and the working rules. A later workflow task adds a
 `AGENTS.md`, `kb/` with two pages, `features/` with its rules, its
 index ([../README.md](../README.md)) and three product-feature stubs.
 The checks and the dev-loop sections below describe what exists today;
-neither adds anything yet. Nothing is committed.
+neither adds anything yet. The second part,
+[prd-dev-shell.md](prd-dev-shell.md), is written, 2026-11-27, and its
+completion work is in the tree. Nothing is committed.
 
 ## Decisions at a glance
 
@@ -53,7 +55,19 @@ neither adds anything yet. Nothing is committed.
 
 `000-meta` never closes. Each workflow task is one `prd-<part>.md`
 with its own status paragraph, and this `prd.md` holds the decisions
-they share. Candidate later parts, none written:
+they share. A part with a checklist has a `plan-<part>.md` beside it;
+there is no single `plan.md` under this number. The parts written so
+far:
+
+- [`prd-dev-shell.md`](prd-dev-shell.md) — the shell beyond the
+  toolchain: the five command aliases, the tab completion of `task`
+  and `repo-tools`, and the git aliases of `.gitshared`. Its
+  checklist is [`plan-dev-shell.md`](plan-dev-shell.md), and the page
+  a person reads is [`../../dev-shell.md`](../../dev-shell.md).
+- [`prd-origin.md`](prd-origin.md) — where this code came from. It
+  records, and decides nothing.
+
+Candidate later parts, none written:
 
 - `prd-test-loop.md` — what to run while iterating on the Go half,
   the components and the pages, and what each costs; the host's

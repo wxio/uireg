@@ -1,8 +1,9 @@
-# The dev shell: the aliases and the git config
+# The dev shell: the aliases, the completions and the git config
 
 `flake.nix` pins the toolchain, and `.envrc` enters it. This page is
-the rest of what the shell gives you: five command aliases, and the
-git aliases of `.gitshared`.
+the rest of what the shell gives you: five command aliases, the tab
+completion of `task` and `repo-tools`, and the git aliases of
+`.gitshared`.
 
 ## The command aliases
 
@@ -32,6 +33,60 @@ the index as you left it. It stages nothing, and it reports every
 file it left out.
 
 A new alias is a line in `mkAliases`, then `direnv reload`.
+
+## Tab completion
+
+`task <tab>` lists the targets of `Taskfile.yml`. `repo-tools <tab>`
+lists its commands, and `repo-tools tmux <tab>` lists the sessions.
+Both work in the shell of this directory, and nowhere else.
+
+**One block in your `~/.zshrc` turns them on.** Add it once per
+machine, not once per clone:
+
+```zsh
+autoload -Uz add-zsh-hook
+_envrc_completions() {
+  [[ -n $ENVRC_COMPLETIONS ]] || return
+  [[ $ENVRC_COMPLETIONS != $_ENVRC_COMPLETIONS_LOADED ]] || return
+  _ENVRC_COMPLETIONS_LOADED=$ENVRC_COMPLETIONS
+  [[ -r $ENVRC_COMPLETIONS ]] && source $ENVRC_COMPLETIONS
+}
+add-zsh-hook precmd _envrc_completions
+```
+
+**Why the block is needed.** direnv gives the shell environment
+variables, and a completion is shell state, so `.envrc` cannot
+install one. `.envrc` writes the completion script of each tool the
+shell holds to `.direnv/completions.zsh`, and names that file in
+`ENVRC_COMPLETIONS`. The block sources the named file, once per
+directory you enter. The same block serves every directory that
+exports the variable.
+
+**The completions leave when you do.** The generated file ends with
+a `precmd` hook of its own. The hook watches `ENVRC_COMPLETIONS`:
+when the variable stops naming this file, you have left the
+directory, so the hook removes each completion the file loaded,
+forgets the load, and removes itself. The hook goes at the **front**
+of `precmd_functions`, before the `~/.zshrc` one, so a `cd` straight
+from here into another such directory clears these completions first
+and reads that directory's next.
+
+Three results follow:
+
+- `task <tab>` outside the shell falls back to the shell's default,
+  and completes a file name. It does not offer this project's
+  targets.
+- A `cd` out and back in rereads the file, so the completion follows
+  the `task` of the shell after a `nix flake update`.
+- `repo-tools` is named in the file without a path, so zsh resolves
+  it through `PATH` when you press `<tab>`.
+
+**Do not run `repo-tools --install`.** It writes an absolute store
+path into `~/.zshrc`, which freezes one build of `repo-tools` for
+every directory. The block above is the replacement.
+
+zsh only. A bash or fish shell gets the aliases and the toolchain,
+and no completion.
 
 ## The git aliases
 
