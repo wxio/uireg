@@ -22,6 +22,8 @@ vars:
   # The registry service of feature 007: serve's assembly, minus the
   # tutorial and --host-package.
   BIN_REGISTRY: ../bin/uireg-registry
+  # The playground service of feature 008: one page, embedded; no /v1/.
+  BIN_PLAYGROUND: ../bin/uireg-playground
   # 8099 is free: a host repository's own services take the ports below
   # it (prd section 7).
   # `default` makes it overridable, as HOST_PACKAGE below is: a var of
@@ -45,6 +47,11 @@ vars:
   # task is the one task that does not run in go/, because the pages
   # file names its pages from the root.
   SITE: go/server/site
+  # The playground binary's embedded site, 008 prd section 3: the same
+  # pattern as SITE. placeholder.html in it is committed; the page/
+  # sub-directory is built by the playground:site task, and .gitignore
+  # holds it. This path is from the repository root too.
+  PLAYGROUND_SITE: go/playgroundcmd/site
   # The pages the site task renders, one path per line. 072 prd
   # section 8 is the design.
   PAGES: pages.txt
@@ -144,8 +151,27 @@ tasks:
       - |
         echo "site: the site is in {{.SITE}}; the build task puts it in the binary"
 
+  playground:site:
+    desc: Build web/playground into the playground binary's embedded site
+    # 008 prd section 3, as the site task is for the tutorial. The page
+    # is built by Vite with base './', so the copied files do not care
+    # which path serves them. The copy lands beside the committed
+    # placeholder.html; .gitignore holds the page/ sub-directory, as it
+    # holds the tutorial's.
+    #
+    # This task runs at the repository root: PLAYGROUND_SITE is named
+    # from the root, as SITE is.
+    cmds:
+      - pnpm --dir web install --silent
+      - pnpm --dir web/playground build
+      - rm -rf {{.PLAYGROUND_SITE}}/page
+      - mkdir -p {{.PLAYGROUND_SITE}}/page
+      - cp -R web/playground/dist/. {{.PLAYGROUND_SITE}}/page/
+      - |
+        echo "playground:site: the page is in {{.PLAYGROUND_SITE}}/page; the build task puts it in the binary"
+
   build:
-    desc: Build the uireg and uireg-registry binaries into uireg/bin
+    desc: Build the uireg, uireg-registry and uireg-playground binaries into uireg/bin
     # **The site is the site task's, not this task's.** A binary built
     # with no site answers 503 and the placeholder at /tutorial/,
     # which names the task to run (prd section 25.1). The dependency
@@ -154,10 +180,16 @@ tasks:
     #
     # uireg-registry is the registry service of feature 007: serve's
     # routes, minus the tutorial and --host-package.
+    #
+    # uireg-playground is the playground of feature 008: one embedded
+    # page, no /v1/. The same rule holds: its page is the
+    # playground:site task's, and a binary built without it answers 503
+    # and the placeholder, which names the task to run.
     dir: go
     cmds:
       - go build -o {{.BIN}} ./cmd/uireg
       - go build -o {{.BIN_REGISTRY}} ./cmd/uireg-registry
+      - go build -o {{.BIN_PLAYGROUND}} ./cmd/uireg-playground
 
   components:
     desc: Build the bundled components into uireg/components, which serve registers at start-up

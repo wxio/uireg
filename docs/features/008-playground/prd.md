@@ -22,7 +22,11 @@ proof-of-concept host; the two form rules and their tables moved in
 from the host repository's feature docs the same day, and the PRD and
 [plan.md](plan.md) were written later that day. Phase 1 landed
 2026-11-27: `web/playground` draws the three panes from three
-committed sample ASTs, tested and typechecked; phases 2–4 are open.
+committed sample ASTs, tested and typechecked. Phase 2 landed
+2026-11-27: `go/cmd/uireg-playground` serves the built page by
+`go:embed`, `--addr` and `--registry` as section 3 asks, the base at
+`/config.json` with `?registry=` over it, and the warning on the
+page's face; phases 3–4 are open.
 The implementation order is 005, then 009, then the host
 repository's embedding work; this service follows on demand. It runs
 against [007](../007-registry-service/prd.md) or any `/v1/` registry,

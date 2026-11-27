@@ -23,6 +23,22 @@
   color: #555;
 }
 
+.registryLine {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.warning {
+  margin: 0.6rem 0 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #e2c06c;
+  border-radius: 4px;
+  background: #fdf6e3;
+  color: #6b4e00;
+  font-size: 0.85rem;
+}
+
 .panes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));

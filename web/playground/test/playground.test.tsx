@@ -76,6 +76,24 @@ describe('the value pane follows the form', () => {
   });
 });
 
+describe('the face of the page, PRD section 3', () => {
+  it('states the not-a-sandbox warning', () => {
+    const { container } = render(() => <App />);
+    const warning = container.querySelector('[data-part="warning"]');
+    expect(warning?.textContent).toContain('This is not a sandbox');
+    expect(warning?.textContent).toContain("the page's full authority");
+  });
+
+  it('names the registry base it asks', () => {
+    const { container } = render(() => <App />);
+    const line = container.querySelector('[data-part="registry-base"]');
+    // jsdom serves no /config.json and the URL carries no ?registry=,
+    // so the fallback stands.
+    expect(line?.textContent).toContain('http://127.0.0.1:8099');
+    expect(line?.textContent).toContain('?registry=');
+  });
+});
+
 describe('the picker', () => {
   it('changes the source pane and the form with it', () => {
     const { container } = render(() => <App />);

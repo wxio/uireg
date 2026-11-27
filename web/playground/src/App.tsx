@@ -7,11 +7,23 @@
 //   - the form: what adl-ui's walk builds from the compiled AST.
 //   - the value: the form's value, as ADL JSON, live.
 //
-// The registry bar is phase 3's, and is not here yet.
+// The registry bar is phase 3's, and is not here yet. Phase 2's
+// header carries what the bar will grow from: the registry base the
+// page asks (src/registry.ts), and the not-a-sandbox warning of PRD
+// section 3, on the page's face.
 
-import { For, createEffect, createMemo, createSignal, on, type JSX } from 'solid-js';
+import {
+  For,
+  createEffect,
+  createMemo,
+  createResource,
+  createSignal,
+  on,
+  type JSX,
+} from 'solid-js';
 import type { Validated } from '@uireg/adl-ui';
 import { formStateOf, type FormState } from './form';
+import { configuredRegistry, registryBase } from './registry';
 import { samples } from './samples';
 import { FormPane } from './FormPane';
 import { ValuePane } from './ValuePane';
@@ -23,6 +35,14 @@ export function App(): JSX.Element {
   const state = createMemo<FormState>(() => formStateOf(sample()));
   const [value, setValue] = createSignal<Validated<unknown> | null>(null);
 
+  // The registry base, PRD section 3: `?registry=` in the page's URL
+  // first, then the service's /config.json, then the fallback. The
+  // bar of phase 3 reads the same base; today the header names it.
+  const [configured] = createResource(configuredRegistry);
+  const registry = createMemo(() =>
+    registryBase(window.location.search, configured() ?? null),
+  );
+
   // A new sample is a new form, and nothing of the old value belongs
   // to it. The form's own onChange refills it after the swap.
   createEffect(on(state, () => setValue(null), { defer: true }));
@@ -33,6 +53,15 @@ export function App(): JSX.Element {
         <h1 class={styles.title}>the playground</h1>
         <p class={styles.sub}>
           a sample's ADL, the form drawn from its compiled AST, and the value it holds
+        </p>
+        <p class={styles.registryLine} data-part="registry-base">
+          the registry: <code>{registry()}</code> — <code>?registry=&lt;url&gt;</code> in
+          this page's URL points it elsewhere
+        </p>
+        <p class={styles.warning} data-part="warning">
+          <strong>This is not a sandbox.</strong> A component the registry binds runs on
+          this origin with the page's full authority, and it may call the registry this
+          page points at.
         </p>
       </header>
       <div class={styles.panes}>

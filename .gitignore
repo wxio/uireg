@@ -19,6 +19,13 @@
 # no file is a build error.
 /go/server/site/tutorial/
 
+# The playground binary's embedded page, written by task
+# playground:site from web/playground's build (008 prd section 3). The
+# same pattern: it is built, so it is not committed, and
+# placeholder.html beside it **is** committed, which keeps the embed
+# compiling on a fresh checkout.
+/go/playgroundcmd/site/page/
+
 # The page workspace's installs and builds. A clone of this
 # repository runs `task web:install`, which writes them, and a host
 # repository's own .gitignore does not reach here.

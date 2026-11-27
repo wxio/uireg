@@ -36,16 +36,21 @@ that lands it.
 
 ## Phase 2 — the service [3]
 
-- [ ] `go/cmd/uireg-playground`: serves the built page by `go:embed`;
-      `--addr` and `--registry`; `?registry=` override.
-- [ ] The page states the warning of PRD section 3 on its face.
-- [ ] `task build` builds it; a task target builds the page into the
-      embed directory, as `task site` does for the tutorial.
+- [x] `go/cmd/uireg-playground`: serves the built page by `go:embed`;
+      `--addr` and `--registry`; `?registry=` override. The binary
+      serves the base at `/config.json`, and the page reads it; the
+      URL's `?registry=` wins over it, then the fallback stands.
+- [x] The page states the warning of PRD section 3 on its face.
+- [x] `task build` builds it; `task playground:site` builds the page
+      into the embed directory, as `task site` does for the tutorial.
+      An unbuilt page answers 503 and a committed placeholder.
 
 **Done when**
 
-- [ ] `task test` passes; a hand pass: the service up, a sample
-      picked, the form drawn, the value live.
+- [x] `task test` passes; the hand pass, scripted: the service up,
+      the page and its bundle answered with the warning and the
+      sample ASTs in them, `/config.json` carried `--registry`. A
+      browser pass of the full loop rides with phase 3's.
 
 ## Phase 3 — the loader and the bar [5]
 
