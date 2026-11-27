@@ -9,13 +9,13 @@ split's registry half, serving `/v1/` and the pages a registry needs.
 The playground is [008](../008-playground/prd.md)'s service, and the
 IDE is [010](../010-ide-mcp/prd.md)'s: **one service, one job**.
 
-**Status.** Reserved 2026-11-27, as a stub, in the breakup of the
-proof-of-concept host; the PRD and [plan.md](plan.md) written later
-the same day. Phases 1 to 4 — the binary, TLS (section 2), the
-pages (section 3) and the deploy (section 5) — landed 2026-11-27;
-phase 5, the close, is the remainder. It builds on 005's phase 1 — the
-adapter over the library — and its store column (section 3) on 005's
-phase 4. The decisions below are defaults to review, not settled.
+**Status.** Built: all five phases of [plan.md](plan.md) — the
+binary, TLS (section 2), the pages (section 3), the deploy
+(section 5) and the close — landed 2026-11-27. Reserved the same day,
+as a stub, in the breakup of the proof-of-concept host; the PRD and
+the plan written later that day. It builds on 005's phase 1 — the
+adapter over the library — and the admin page's store column
+(section 3) is 005 phase 4's.
 
 ## Decisions at a glance
 

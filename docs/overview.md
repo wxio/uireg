@@ -48,6 +48,14 @@ as it always did; `--upstream <url>` composes a second, read-only
 store behind it. The browser-side store is the wasm module of feature
 009, which compiles the same library to the page.
 
+**The registry is a service of its own now, beside `serve`.** Feature
+007 built the first assembly after it: `uireg-registry`, a second
+small binary — the database store, the adapter, the landing and admin
+pages, and no tutorial. It serves HTTPS by default, from a pair it
+generates under its root, and the CLI trusts that pair by `--ca`.
+`serve` stays the dev loop's one process; `uireg-registry` is the
+deployed one, and `deploy/` runs both.
+
 ## 2. The gap
 
 Every step from cradle to build needs **a developer machine**: node,
@@ -129,6 +137,7 @@ Four parts, and they stack: each is useful without the ones after it.
 | [003-agent-harness](features/003-agent-harness/prd.md)               | the tool surface an agent develops a component on   |
 | [004-feedback-recording](features/004-feedback-recording/prd.md)     | what a person sends when a step above goes wrong    |
 | [005-embeddable-library](features/005-embeddable-library/prd.md)     | the registry as a library: the stores, the resolver |
+| [007-registry-service](features/007-registry-service/prd.md)         | the registry service: one assembly of 005, HTTPS    |
 
 The order is the dependency order: 002 stands on 001's choices, and
 003 on 002's surface. 001 can start as soon as its kb page's open
@@ -137,4 +146,5 @@ other three: 003 reads the reports it writes, and 002's builds are a
 branch it leaves room for. **005 is built too**, and the assemblies
 over it — the registry service, the playground, the wasm module and
 the rest, features 007 to 012 — are indexed in
-[features/README.md](features/README.md).
+[features/README.md](features/README.md). **007, the registry
+service, is the first of them built.**

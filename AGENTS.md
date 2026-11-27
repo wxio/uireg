@@ -42,6 +42,11 @@ in a host's order. `go/registry/upstream` is a read-only store over
 another instance's `/v1/` routes; `uireg serve --upstream <url>`
 composes it behind the database store.
 `docs/features/005-embeddable-library/prd.md` is the argument.
+**`go/cmd` holds the two mains**: `uireg`, the CLI, and
+`uireg-registry`, the registry as its own service — `serve`'s routes
+with HTTPS by default, and no tutorial. `go/servecmd` holds both
+assemblies over one set of flags.
+`docs/features/007-registry-service/prd.md` is the argument.
 **`go/feedback` is the feedback recording**: the typed
 value, the Markdown report, and the replay that applies a recording to
 a fresh root. `go/feedbackcmd` is `uireg feedback render`, and

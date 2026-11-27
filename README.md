@@ -28,7 +28,7 @@ The spike has three parts, and one of them is outside this directory:
 
 | part            | what it is                                       |
 |-----------------|--------------------------------------------------|
-| `go/`           | the registry, the CLI and the scaffold           |
+| `go/`           | the registry, its service, the CLI, the scaffold |
 | `adl/uireg.adl` | the protocol, generated to Go and to TypeScript  |
 | `web/`          | the page half: the bar, the loader, the registry |
 
@@ -516,6 +516,22 @@ only, every member digest-checked before it is served. The other
 assemblies are features 007 to 011 of
 [`docs/features/README.md`](docs/features/README.md), and the
 browser-side store is the wasm module of feature 009.
+
+**The first of those assemblies is built: `uireg-registry`, the
+registry as its own service.**
+[`docs/features/007-registry-service/prd.md`](docs/features/007-registry-service/prd.md)
+is the argument. `go/cmd` holds the two mains, and `go/servecmd`
+holds both assemblies over one set of flags: the service's are
+`serve`'s minus `--host-package`, and the tutorial is not on board.
+It serves HTTPS by default, from a pair it generates under
+`<root>/tls/` at first start and reuses on restart; `--cert`/`--key`
+take a real pair, and `--http` serves plain, for a terminating proxy.
+The CLI trusts the generated pair by `--ca` on every registry
+subcommand, with `UIREG_CA` where the flag is absent. TLS is privacy
+on the wire, not auth: the loopback refusal and
+`--insecure-anyone-may-publish` carry over unchanged. The image of
+`deploy/` carries both binaries, and its compose file runs both
+services; [`deploy/README.md`](deploy/README.md) is the page.
 
 ## The store
 

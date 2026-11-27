@@ -85,9 +85,13 @@ that lands it.
 
 ## Phase 5 — the close
 
-- [ ] `docs/overview.md`: the service beside `serve`.
-- [ ] `README.md` and `AGENTS.md`: the layout row for `go/cmd`.
-- [ ] The feature's line in `docs/features/README.md` is still right.
+- [x] `docs/overview.md`: the service beside `serve` in section 1,
+      and the feature's row in the section 5 table.
+- [x] `README.md` and `AGENTS.md`: `go/cmd` holds the two mains, and
+      `go/servecmd` both assemblies; the service's paragraph closes
+      "The registry as a library".
+- [x] The feature's line in `docs/features/README.md` is still right.
+      The line stands; the paragraph above it now counts 007 built.
 
 ## Not in any phase
 
