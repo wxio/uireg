@@ -11,9 +11,9 @@ IDE is [010](../010-ide-mcp/prd.md)'s: **one service, one job**.
 
 **Status.** Reserved 2026-11-27, as a stub, in the breakup of the
 proof-of-concept host; the PRD and [plan.md](plan.md) written later
-the same day. Phases 1 and 2 — the binary, then TLS (section 2) —
-landed 2026-11-27; the rest is not scheduled: the implementation order is 005, then 009, then the host
-repository's embedding work; this service follows on demand. It builds on 005's phase 1 — the
+the same day. Phases 1 to 4 — the binary, TLS (section 2), the
+pages (section 3) and the deploy (section 5) — landed 2026-11-27;
+phase 5, the close, is the remainder. It builds on 005's phase 1 — the
 adapter over the library — and its store column (section 3) on 005's
 phase 4. The decisions below are defaults to review, not settled.
 

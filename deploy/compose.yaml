@@ -1,8 +1,12 @@
 # The registry, on its own, for a clone of this repository.
 #
-# One service and one named volume. Dockerfile beside this file builds
-# the image, and README.md beside it says how to run it and what it
-# does not guard.
+# Two services over one image, each with its own named volume and its
+# own port. `uireg` is the local assembly, `uireg serve`: plain HTTP,
+# the tutorial on board. `uireg-registry` is the registry service of
+# 007 prd section 5: HTTPS by default, from a pair it generates under
+# its root, and no tutorial. Dockerfile beside this file builds the
+# image, and README.md beside it says how to run them and what they do
+# not guard.
 #
 # **This file is not a host repository's stack.** A host repository
 # that holds this directory runs the registry in its own compose
@@ -11,9 +15,9 @@
 #
 #   docker compose -f deploy/compose.yaml up --build -d
 #
-# The port is published on the host's loopback alone, 127.0.0.1:8099.
-# Change that to a routable address and anyone who reaches it may
-# publish a component and bind a key; README.md holds the warning.
+# Each port is published on the host's loopback alone. Change that to
+# a routable address and anyone who reaches it may publish a component
+# and bind a key; README.md holds the warning.
 
 services:
   uireg:
@@ -23,6 +27,12 @@ services:
       context: ..
       dockerfile: deploy/Dockerfile
       target: uireg
+    # One image, two services. The tag lets uireg-registry below run
+    # the same build rather than describing a second one.
+    image: uireg:deploy
+    # The image's CMD is this line's first two words; compose replaces
+    # the whole line, so the binary is named here.
+    #
     # **0.0.0.0, and the flag that says what that costs.** A container
     # that listens on its own loopback answers no published port, so
     # the service has to listen on every interface of its namespace.
@@ -30,6 +40,8 @@ services:
     # is no auth. The guard here is the publish below, which is the
     # host's loopback: nothing off this machine reaches the port.
     command:
+      - /app/uireg
+      - serve
       - --addr
       - 0.0.0.0:8099
       - --insecure-anyone-may-publish
@@ -50,7 +62,7 @@ services:
     ports:
       - 127.0.0.1:8099:8099
     volumes:
-      - uireg-registry:/registry
+      - uireg-serve:/registry
     # It holds no large state: a published component is a few hundred
     # kilobytes, and the store reads one member at a time.
     mem_limit: 512m
@@ -65,5 +77,48 @@ services:
       UIREG_HOST_PACKAGE: ${UIREG_HOST_PACKAGE:-@host/adl-ui}
     restart: unless-stopped
 
+  # The registry service, 007 prd section 5. HTTPS by default: the
+  # first start writes a self-signed pair under its root, tls/cert.pem
+  # and tls/key.pem, and the root is the named volume, so a restart
+  # keeps the certificate. README.md says how a caller trusts it.
+  uireg-registry:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: uireg
+    image: uireg:deploy
+    # The same stance as above: 0.0.0.0 inside the namespace, the flag
+    # that names the cost, and the host's loopback as the guard. TLS
+    # is privacy on the wire, not auth, so the flag is still needed.
+    command:
+      - /app/uireg-registry
+      - --addr
+      - 0.0.0.0:8448
+      - --insecure-anyone-may-publish
+      - --root
+      - /registry
+      - --components
+      - /components
+      # The published address again, with the scheme the service
+      # answers: a member URL of the wrong origin is one the page
+      # cannot fetch.
+      - --public-url
+      - https://127.0.0.1:8448
+    ports:
+      - 127.0.0.1:8448:8448
+    volumes:
+      - uireg-registry:/registry
+    mem_limit: 512m
+    mem_reservation: 128m
+    memswap_limit: 512m
+    environment:
+      GOMEMLIMIT: 400MiB
+      # No UIREG_HOST_PACKAGE: this binary carries no scaffold, so
+      # there is no flag for the variable to fill.
+    restart: unless-stopped
+
 volumes:
+  # One store each. A shared root would be one database under two
+  # writers, which the store does not arbitrate.
+  uireg-serve:
   uireg-registry:

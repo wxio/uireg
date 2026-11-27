@@ -17,6 +17,10 @@
 # bundled components and the rendered site. The build makes each
 # again.
 **/registry
+# go/registry is the store **package**, not a store a task wrote. The
+# pattern above would drop it from the context and the build would not
+# compile, so it is taken back in by name.
+!**/go/registry
 **/bin
 **/components
 **/site/tutorial

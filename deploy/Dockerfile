@@ -1,8 +1,10 @@
 # syntax=docker/dockerfile:1.7
 #
-# The registry's image: one static binary, the bundled components and
-# the rendered tutorial. compose.yaml beside this file runs it, and
-# README.md beside it is the page.
+# The registry's image: two static binaries, the bundled components
+# and the rendered tutorial. `uireg serve` is the local assembly, with
+# the tutorial on board; `uireg-registry` is the deployed one, HTTPS by
+# default and no tutorial (007 prd section 5). compose.yaml beside this
+# file runs them, and README.md beside it is the page.
 #
 # **One Dockerfile, two repositories.** This project is published as a
 # repository of its own, and a host repository holds the same
@@ -52,7 +54,7 @@ COPY ${SRC}/example /src/example
 #    repo-tools without the artifacts command leaves the route at its
 #    committed placeholder, which answers 503 and names the task; the
 #    registry serves everything else. The build does not fail on it.
-# 2. The binary, static, so the last stage can be FROM scratch.
+# 2. The two binaries, static, so the last stage can be FROM scratch.
 # 3. The bundled components, one unpacked package per sub-directory,
 #    which `uireg serve --components` publishes at start-up. Each is a
 #    pnpm project with its own lock file, so pnpm runs in the
@@ -73,6 +75,7 @@ RUN --mount=type=cache,target=/root/go/pkg/mod \
       fi; \
       cd go; \
       go build -ldflags="-s -w" -o /out/uireg ./cmd/uireg; \
+      go build -ldflags="-s -w" -o /out/uireg-registry ./cmd/uireg-registry; \
       for c in geoloc datepicker; do \
         pnpm --dir ../example/$c install --silent; \
         pnpm --dir ../example/$c build; \
@@ -87,11 +90,18 @@ RUN --mount=type=cache,target=/root/go/pkg/mod \
 # directory of their own at /components, which the service reads at
 # start-up and publishes. The store is a directory too, which a
 # compose file gives it as a named volume: a publish then survives a
-# stop and a start.
+# stop and a start. Under `uireg-registry`, the generated TLS pair
+# lives in the store too, at /registry/tls, so a restart keeps the
+# certificate.
 #
-# The entry point gives no flag. Every flag is the caller's, so one
-# image serves a clone's own stack and a host repository's.
+# The image carries both binaries, and which one runs is the compose
+# service's command (007 prd section 5). So it is CMD and not
+# ENTRYPOINT: a compose `command:` then replaces the whole line, the
+# binary included. The default, with no command, is `uireg serve`, and
+# every flag is the caller's, so one image serves a clone's own stack
+# and a host repository's.
 FROM scratch AS uireg
 COPY --from=build /out/uireg /app/uireg
+COPY --from=build /out/uireg-registry /app/uireg-registry
 COPY --from=build /out/components/ /components/
-ENTRYPOINT ["/app/uireg", "serve"]
+CMD ["/app/uireg", "serve"]

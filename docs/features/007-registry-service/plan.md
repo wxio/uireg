@@ -54,25 +54,34 @@ that lands it.
 
 ## Phase 3 — the pages [3]
 
-- [ ] The landing page trimmed: admin, and feedback where on; no
-      tutorial link.
-- [ ] The admin page rides unchanged.
+- [x] The landing page trimmed: admin, and feedback where on; no
+      tutorial link. `landingData.Tutorial` draws the tutorial's card
+      for `serve` alone; `NoTutorial` takes the card and the route in
+      one move.
+- [x] The admin page rides unchanged.
 
 **Done when**
 
-- [ ] `task test` passes; a hand pass over the two pages against the
-      running service.
+- [x] `task test` passes; a hand pass over the two pages against the
+      running service. The pass was a scripted curl: the registry's
+      landing and admin over HTTPS with the generated pair, no
+      tutorial link; `serve`'s landing keeps it.
 
 ## Phase 4 — the deploy [5]
 
-- [ ] The image carries both binaries; the compose file names
-      `uireg-registry`, one volume for the root, one port.
-- [ ] `deploy/README.md` documents both services.
+- [x] The image carries both binaries; the compose file names
+      `uireg-registry`, one volume for the root, one port. The image's
+      entry is now CMD, so the service's command names its binary. The
+      fix beside it: `Dockerfile.dockerignore` takes `go/registry`
+      back in, which `**/registry` had dropped from the context.
+- [x] `deploy/README.md` documents both services.
 
 **Done when**
 
-- [ ] A hand pass: `docker compose up`, the page answers over HTTPS,
-      one publish lands and survives a restart.
+- [x] A hand pass: `docker compose up`, the page answers over HTTPS,
+      one publish lands and survives a restart. Scripted 2026-11-27:
+      the generated certificate survives the restart too, and the CLI
+      published over HTTPS with `--ca`.
 
 ## Phase 5 — the close
 
