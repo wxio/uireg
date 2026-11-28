@@ -1,0 +1,16 @@
+// The type the geoloc example renders. example/geoloc/adl declares
+// the same module, so a registry seeded with the bundled components
+// has a component that answers this sample's type.
+module ui_cust_comp {
+
+import common.ui.CustomRenderer;
+
+/// Two numbers. The generic form is two boxes, which is what a real
+/// component beats.
+@CustomRenderer "geoloc"
+struct Geoloc {
+  Double lat;
+  Double long;
+};
+
+};

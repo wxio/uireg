@@ -260,6 +260,42 @@ func Write(dir string, p Params) ([]string, error) {
 	return written, nil
 }
 
+// sampleMembers maps each template of the editable four to the member
+// it renders. The IDE's blank door serves exactly these (010 plan
+// phase 3): the set a person edits in the builder, with the
+// load-bearing files — package.json, vite.config.ts and the rest —
+// left to the build. The adl template's output path is Params.AdlPath,
+// which outputPath answers.
+var sampleMembers = []string{
+	"templates/src/index.tsx.tmpl",
+	"templates/src/component.module.css.tmpl",
+	"templates/adl/module.adl.tmpl",
+	"templates/uireg.json.tmpl",
+}
+
+// Sample renders the editable four into memory: the source, its
+// styles, the sample ADL and the manifest, keyed by the path each
+// would be written to. It is the blank door's one source of truth —
+// the same templates `uireg new` writes, rendered by the same code.
+func Sample(p Params) (map[string]string, error) {
+	var (
+		out  = map[string]string{}
+		name string
+		text []byte
+		err  error
+	)
+	for _, tmpl := range sampleMembers {
+		if name, err = outputPath(tmpl, p); err != nil {
+			return nil, err
+		}
+		if text, err = renderBytes(tmpl, p); err != nil {
+			return nil, err
+		}
+		out[name] = string(text)
+	}
+	return out, nil
+}
+
 // outputPath maps a template to the file it writes. Every name is the
 // file's own, with `.tmpl` taken off; the one exception is the sample
 // ADL, whose path holds the module's name and is in Params.
@@ -274,34 +310,46 @@ func outputPath(name string, p Params) (string, error) {
 	return out, nil
 }
 
-// render writes one file. The text is read with text/template, so a
-// template that names a field Params does not hold is an error here and
-// not an empty string in the generated file.
+// render writes one file, through renderBytes.
 func render(dir, name, out string, p Params) error {
 	var (
-		tmpl *template.Template
-		src  []byte
-		buf  bytes.Buffer
+		text []byte
 		full = filepath.Join(dir, filepath.FromSlash(out))
 		err  error
 	)
-	if src, err = templates.ReadFile(name); err != nil {
-		return fmt.Errorf("reading the template %s: %w", name, err)
-	}
-	tmpl = template.New(path.Base(name)).Funcs(funcs).Option("missingkey=error")
-	if tmpl, err = tmpl.Parse(string(src)); err != nil {
-		return fmt.Errorf("parsing the template %s: %w", name, err)
-	}
-	if err = tmpl.Execute(&buf, p); err != nil {
-		return fmt.Errorf("rendering the template %s: %w", name, err)
+	if text, err = renderBytes(name, p); err != nil {
+		return err
 	}
 	if err = os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
 		return fmt.Errorf("making the directory of %s: %w", out, err)
 	}
-	if err = os.WriteFile(full, buf.Bytes(), 0o644); err != nil {
+	if err = os.WriteFile(full, text, 0o644); err != nil {
 		return fmt.Errorf("writing %s: %w", out, err)
 	}
 	return nil
+}
+
+// renderBytes renders one template. The text is read with
+// text/template, so a template that names a field Params does not hold
+// is an error here and not an empty string in the generated file.
+func renderBytes(name string, p Params) ([]byte, error) {
+	var (
+		tmpl *template.Template
+		src  []byte
+		buf  bytes.Buffer
+		err  error
+	)
+	if src, err = templates.ReadFile(name); err != nil {
+		return nil, fmt.Errorf("reading the template %s: %w", name, err)
+	}
+	tmpl = template.New(path.Base(name)).Funcs(funcs).Option("missingkey=error")
+	if tmpl, err = tmpl.Parse(string(src)); err != nil {
+		return nil, fmt.Errorf("parsing the template %s: %w", name, err)
+	}
+	if err = tmpl.Execute(&buf, p); err != nil {
+		return nil, fmt.Errorf("rendering the template %s: %w", name, err)
+	}
+	return buf.Bytes(), nil
 }
 
 // funcs is what a template may call. `json` writes a value as JSON, so

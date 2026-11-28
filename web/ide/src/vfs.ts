@@ -8,8 +8,8 @@
 export type FileSet = Record<string, string>;
 
 /**
- * The editable four, in tab order. The phase that forks a published
- * component (010 plan phase 3) replaces the seed; the paths stay.
+ * The seed's editable four, in tab order. A door replaces the set and
+ * the tabs follow it, through pathsOf; this list is the seed's own.
  */
 export const EDITABLE_PATHS = [
   'src/index.tsx',
@@ -17,6 +17,23 @@ export const EDITABLE_PATHS = [
   'adl/ui_hello.adl',
   'uireg.json',
 ] as const;
+
+/**
+ * The tab order of any file set: the source first, then its styles,
+ * then the ADL, the manifest last — the seed's order, kept whatever a
+ * door opened. Within a rank the names sort.
+ */
+export function pathsOf(files: FileSet): string[] {
+  const rank = (p: string): number => {
+    if (p === 'uireg.json') return 5;
+    if (p === 'src/index.tsx') return 0;
+    if (p.startsWith('src/') && /\.(tsx|jsx|ts)$/.test(p)) return 1;
+    if (p.startsWith('src/')) return 2;
+    if (p.startsWith('adl/')) return 3;
+    return 4;
+  };
+  return Object.keys(files).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}
 
 /** What the build consumes: the source and the styles. The ADL and the
  * manifest are the registry's at publish time, not the bundle's. */

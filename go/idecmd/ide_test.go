@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"uireg/client"
+	"uireg/scaffold"
 )
 
 // bindingsFixture is a registry's binding table on the wire: one bare
@@ -82,7 +83,7 @@ func get(s *site, path string) *httptest.ResponseRecorder {
 // answers its bytes, and a member that is not there is a 404.
 func TestServesTheBuiltPage(t *testing.T) {
 	var (
-		s   = siteOver(builtSite(), clientTo(t, "http://127.0.0.1:8099"), nil)
+		s   = siteOver(builtSite(), clientTo(t, "http://127.0.0.1:8099"), scaffold.DefaultHostPackage, nil)
 		rec *httptest.ResponseRecorder
 	)
 	if rec = get(s, "/"); rec.Code != http.StatusOK {
@@ -110,7 +111,7 @@ func TestAnswersThePlaceholderWhereThePageWasNotBuilt(t *testing.T) {
 		fsys = fstest.MapFS{
 			"placeholder.html": builtSite()["placeholder.html"],
 		}
-		s   = siteOver(fsys, clientTo(t, "http://127.0.0.1:8099"), log.New(io.Discard, "", 0))
+		s   = siteOver(fsys, clientTo(t, "http://127.0.0.1:8099"), scaffold.DefaultHostPackage, log.New(io.Discard, "", 0))
 		rec *httptest.ResponseRecorder
 	)
 	for _, path := range []string{"/", "/assets/index-abc.js"} {
@@ -127,7 +128,7 @@ func TestAnswersThePlaceholderWhereThePageWasNotBuilt(t *testing.T) {
 // built or not — the body is the flag's, not the build's.
 func TestConfigCarriesTheRegistry(t *testing.T) {
 	var (
-		s   = siteOver(fstest.MapFS{}, clientTo(t, "https://reg.example:8448"), nil)
+		s   = siteOver(fstest.MapFS{}, clientTo(t, "https://reg.example:8448"), scaffold.DefaultHostPackage, nil)
 		rec = get(s, "/config.json")
 		got struct {
 			Registry string `json:"registry"`
@@ -160,7 +161,7 @@ func TestBindingsProxy(t *testing.T) {
 		err error
 	)
 	defer reg.Close()
-	s = siteOver(fstest.MapFS{}, clientTo(t, reg.URL), nil)
+	s = siteOver(fstest.MapFS{}, clientTo(t, reg.URL), scaffold.DefaultHostPackage, nil)
 	if rec = get(s, "/v1/bindings.json"); rec.Code != http.StatusOK {
 		t.Fatalf("GET /v1/bindings.json answered %d: %s", rec.Code, rec.Body)
 	}
@@ -187,7 +188,7 @@ func TestBindingsProxyNamesAnUnreachableRegistry(t *testing.T) {
 		rec *httptest.ResponseRecorder
 	)
 	reg.Close() // the registry is down before the first ask
-	s = siteOver(fstest.MapFS{}, clientTo(t, reg.URL), log.New(io.Discard, "", 0))
+	s = siteOver(fstest.MapFS{}, clientTo(t, reg.URL), scaffold.DefaultHostPackage, log.New(io.Discard, "", 0))
 	if rec = get(s, "/v1/bindings.json"); rec.Code != http.StatusBadGateway {
 		t.Fatalf("GET /v1/bindings.json answered %d, want 502: %s", rec.Code, rec.Body)
 	}

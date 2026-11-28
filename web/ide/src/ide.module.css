@@ -1,6 +1,5 @@
-/* The shell's layout: a head, two panes side by side, and the bar.
-   Minimal on purpose — the panes fill in phases 2 and 3, and the
-   style grows with them. */
+/* The builder's layout: a head, the four panes of 002 section 1 in a
+   two-by-two grid, and the bar. Minimal on purpose. */
 
 :root {
   color-scheme: light dark;
@@ -138,6 +137,67 @@
   padding-left: 1.25rem;
   font: 0.85em ui-monospace, SFMono-Regular, Menlo, monospace;
   color: #b3261e;
+}
+
+.buildHashes {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+  font: 0.85em ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.doors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.door {
+  font: inherit;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.door:hover {
+  background: rgba(127, 127, 127, 0.18);
+}
+
+.previewBox {
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.manifestForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.manifestRow {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.manifestLabel {
+  width: 5rem;
+  opacity: 0.8;
+}
+
+.manifestInput {
+  font: inherit;
+  flex: 1;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
 }
 
 .bar {

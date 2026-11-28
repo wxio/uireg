@@ -26,7 +26,11 @@ names its registry, and answers the binding table through its own
 client. Phase 2 (the harness) landed 2026-11-28: the CodeMirror
 editor over the virtual file set, `POST /v1/build` over esbuild in
 the binary, the one error shape, and 001's questions 1 and 2
-answered in its PRD. The decisions below are defaults to
+answered in its PRD. Phase 3 (the builder page) landed 2026-11-28:
+002's four panes and three doors — the fork door forks the bundled
+example sources, because a published package carries built members
+and no `src/` — and the preview over the standard loader on the
+IDE's origin, the last good build kept through a failed one. The decisions below are defaults to
 review, not settled. Two open decisions it inherits stay where they
 are argued: the Solid JSX transform (001 section 3.2, settled in the
 010 run — its first rung held) and tests in

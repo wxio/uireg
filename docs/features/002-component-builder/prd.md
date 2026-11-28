@@ -12,9 +12,13 @@ is [003-agent-harness](../003-agent-harness/prd.md).
 [`../../overview.md`](../../overview.md) sections 2 to 4 are the
 argument.
 
-**Status.** Not started. Written 2026-11-26, as a stub. The decisions
-below are defaults to review, not settled; the preview and draft
-concerns each carry an open end.
+**Status.** Written 2026-11-26, as a stub. Sections 1 to 3 — the
+panes, the doors, the preview — were built in the 010 run (its phase
+3), 2026-11-28, on the IDE service's own page rather than a
+`/builder/` route of the registry binary; the annotated ticks below
+say what moved. The draft store (section 4) and the publish flow
+(section 5) are 010's phase 4. The preview and draft concerns each
+still carry an open end.
 
 ## Decisions at a glance
 
@@ -29,7 +33,9 @@ concerns each carry an open end.
 
 - [x] **three doors: blank (the scaffold's sample), fork a published
       version (`fetch` into the editor), and paste a directory**
-      (section 2)
+      (section 2) — built in the 010 run, with one cut: a published
+      package carries built members and no `src/`, so the fork door
+      forks the bundled example sources the page ships, not a fetch
 - [ ] blank only
 - [ ] fork only
 
@@ -37,7 +43,9 @@ concerns each carry an open end.
 
 - [x] **the testing ground's loader pointed at the latest successful
       build**, drawing against a type the person picks — the same
-      path published components take (section 3). **Open**: swap the
+      path published components take (section 3). Built in the 010
+      run: the pane reloads per build, and a failed build keeps the
+      last good form, marked stale. **Open**: swap the
       module in place and keep the value state, or reload the pane;
       the first needs a dispose contract the host does not have yet.
 - [ ] an iframe preview with its own document — closer to isolation,

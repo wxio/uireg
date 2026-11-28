@@ -1,0 +1,196 @@
+{
+    "common.ui": {
+        "annotations": [],
+        "decls": {
+            "CustomRenderer": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "The key a custom renderer is registered under.\n"
+                    }
+                ],
+                "name": "CustomRenderer",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "FormLabel": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "The label a form shows for a field, in place of its name.\n"
+                    }
+                ],
+                "name": "FormLabel",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [
+            {
+                "moduleName": "sys.annotations"
+            }
+        ],
+        "name": "common.ui"
+    },
+    "sys.annotations": {
+        "annotations": [],
+        "decls": {
+            "CustomSerialization": {
+                "annotations": [],
+                "name": "CustomSerialization",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "Bool"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "Doc": {
+                "annotations": [],
+                "name": "Doc",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "SerializedName": {
+                "annotations": [],
+                "name": "SerializedName",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "SerializedWithInternalTag": {
+                "annotations": [],
+                "name": "SerializedWithInternalTag",
+                "type_": {
+                    "struct_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "tag",
+                                "serializedName": "tag",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "String"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [],
+        "name": "sys.annotations"
+    },
+    "ui_hello": {
+        "annotations": [],
+        "decls": {
+            "Hello": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "common.ui",
+                            "name": "CustomRenderer"
+                        },
+                        "v": "hello"
+                    },
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "One greeting. The generic form is one text box; the seed adds a\nbutton that repeats it.\n"
+                    }
+                ],
+                "name": "Hello",
+                "type_": {
+                    "struct_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "greeting",
+                                "serializedName": "greeting",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "String"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [
+            {
+                "moduleName": "sys.annotations"
+            },
+            {
+                "scopedName": {
+                    "moduleName": "common.ui",
+                    "name": "CustomRenderer"
+                }
+            }
+        ],
+        "name": "ui_hello"
+    }
+}

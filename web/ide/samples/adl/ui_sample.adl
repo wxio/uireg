@@ -1,0 +1,17 @@
+// The blank door's type. It restates what the scaffold's ADL template
+// (go/scaffold/templates/adl/module.adl.tmpl) renders for the default
+// name ui_sample.Sample, so the preview has a compiled AST for a
+// fresh blank; an edit to the template is an edit to this file too.
+module ui_sample {
+
+import common.ui.CustomRenderer;
+
+/// Two numbers. The generic form is two boxes, which is what
+/// src/index.tsx draws, and the thing a real component beats.
+@CustomRenderer "sample"
+struct Sample {
+  Double lat;
+  Double long;
+};
+
+};

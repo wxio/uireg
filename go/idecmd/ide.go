@@ -47,6 +47,7 @@ import (
 
 	"uireg/adl/uireg"
 	"uireg/client"
+	"uireg/scaffold"
 )
 
 // shutdownGrace is how long an in-flight request has after the signal.
@@ -95,13 +96,12 @@ const bindingsPath = "/v1/bindings.json"
 // to If-None-Match, and the bytes stay where they are.
 const pageCacheControl = "no-cache"
 
-// Cmd is `uireg-ide`: the flags of 010 prd section 1 that phase 1
-// needs. `--host-package` waits for the phase that scaffolds the
-// blank door.
+// Cmd is `uireg-ide`: the flags of 010 prd section 1.
 type Cmd struct {
 	Addr                     string `opts:"short=a,env=UIREG_IDE_ADDR" help:"Host:port to listen on. It must be loopback — 127.0.0.1, ::1 or localhost — unless --insecure-anyone-may-publish is given: the service will build and run what a caller sends, and it holds a client that can publish to its registry."`
 	Registry                 string `opts:"short=r,env=UIREG_URL" help:"The /v1/ base the service's client speaks to. The page reads it at /config.json, and the service answers the registry's binding table at /v1/bindings.json through its own client."`
-	Root                     string `opts:"short=-,env=UIREG_IDE_ROOT" help:"The drafts directory: one sub-directory per draft (010 prd section 2). Phase 1 takes the flag and does not read it; the draft store is a later phase."`
+	Root                     string `opts:"short=-,env=UIREG_IDE_ROOT" help:"The drafts directory: one sub-directory per draft (010 prd section 2). Phase 3 takes the flag and does not read it; the draft store is a later phase."`
+	HostPackage              string `opts:"name=host-package,short=-,env=UIREG_HOST_PACKAGE" help:"The host page's import map key a scaffolded component imports its types from, as @acme/adl-ui. The blank door's GET /v1/scaffold.json renders the scaffold's sample against it. The default is the placeholder @host/adl-ui, because the name belongs to the host page and not to this repository."`
 	InsecureAnyoneMayPublish bool   `opts:"name=insecure-anyone-may-publish,short=-" help:"Listen on an address that is not loopback. There is no auth: every person and every program that reaches the port may edit, build and run code here, and the service's client can publish to its registry. Do not give it on a shared network."`
 }
 
@@ -109,8 +109,9 @@ type Cmd struct {
 // playground's 8100, as 8100 is above the registry's 8099.
 func New() *Cmd {
 	return &Cmd{
-		Addr:     "127.0.0.1:8101",
-		Registry: client.DefaultURL,
+		Addr:        "127.0.0.1:8101",
+		Registry:    client.DefaultURL,
+		HostPackage: scaffold.DefaultHostPackage,
 	}
 }
 
@@ -140,7 +141,7 @@ func (c *Cmd) run(ctx context.Context, logger *log.Logger, ready chan<- string) 
 	if cl, err = client.New(c.Registry, ""); err != nil {
 		return err
 	}
-	s = openSite(cl, logger)
+	s = openSite(cl, c.HostPackage, logger)
 	if ln, err = net.Listen("tcp", c.Addr); err != nil {
 		return fmt.Errorf("listening on %s: %w", c.Addr, err)
 	}
@@ -150,6 +151,7 @@ func (c *Cmd) run(ctx context.Context, logger *log.Logger, ready chan<- string) 
 	}
 	logger.Printf("uireg-ide serving the page on http://%s/", ln.Addr())
 	logger.Printf("the registry it speaks to: %s (through the service's client; the page asks this service)", cl.URL())
+	logger.Printf("the host package: %s (the blank door scaffolds against it; uireg new reads %s)", c.HostPackage, scaffold.EnvHostPackage)
 	logger.Printf("the service builds and runs what a caller sends, with the page's full authority (README.md: this is not a sandbox)")
 	if c.Root != "" {
 		logger.Printf("the drafts root: %s (taken, not read; the draft store is a later phase)", c.Root)
@@ -234,6 +236,10 @@ type site struct {
 	// client speaks to the registry. The bindings route goes through
 	// it, and later phases publish through it.
 	client *client.Client
+	// hostPackage is the import map key the blank door's scaffold
+	// imports its types from — `--host-package`, as `uireg new` takes
+	// it.
+	hostPackage string
 	// logger takes one line per refusal and per placeholder answer.
 	// nil logs nothing.
 	logger *log.Logger
@@ -242,27 +248,28 @@ type site struct {
 // openSite reads the embedded site. A broken embed is not a reason to
 // refuse to serve: the routes then answer the placeholder or a 404,
 // which the first request names.
-func openSite(cl *client.Client, logger *log.Logger) *site {
+func openSite(cl *client.Client, hostPackage string, logger *log.Logger) *site {
 	var (
 		fsys fs.FS
 		err  error
 	)
 	if fsys, err = fs.Sub(siteFS, siteRoot); err != nil {
-		return siteOver(nil, cl, logger)
+		return siteOver(nil, cl, hostPackage, logger)
 	}
-	return siteOver(fsys, cl, logger)
+	return siteOver(fsys, cl, hostPackage, logger)
 }
 
 // siteOver reads one file system as the site. A test drives this one
 // over a file system of its own, so the handler's cases do not depend
 // on whether `task ide:site` has run in this tree.
-func siteOver(fsys fs.FS, cl *client.Client, logger *log.Logger) *site {
+func siteOver(fsys fs.FS, cl *client.Client, hostPackage string, logger *log.Logger) *site {
 	var (
 		s = &site{
-			fsys:   fsys,
-			etag:   map[string]string{},
-			client: cl,
-			logger: logger,
+			fsys:        fsys,
+			etag:        map[string]string{},
+			client:      cl,
+			hostPackage: hostPackage,
+			logger:      logger,
 		}
 		err error
 	)
@@ -317,12 +324,14 @@ func hashMember(fsys fs.FS, name string) (string, bool) {
 }
 
 // mux is the whole service today: the config route, the bindings read,
-// the build route, and the page under everything else.
+// the build route, the blank door's scaffold, and the page under
+// everything else.
 func (s *site) mux() *http.ServeMux {
 	var mux = http.NewServeMux()
 	mux.HandleFunc("GET "+configPath, s.serveConfig)
 	mux.HandleFunc("GET "+bindingsPath, s.serveBindings)
 	mux.HandleFunc("POST "+buildPath, s.serveBuild)
+	mux.HandleFunc("GET "+scaffoldPath, s.serveScaffold)
 	mux.HandleFunc("GET /", s.page)
 	return mux
 }

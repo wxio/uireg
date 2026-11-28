@@ -75,15 +75,30 @@ export function Editor(props: EditorProps): JSX.Element {
   });
   onCleanup(() => view?.destroy());
 
-  // The tab switch: the view takes the picked file's state. The text is
-  // read untracked — a keystroke already lives in the view, and a
-  // re-set per keystroke would drop the caret.
+  // The tab switch, and the outside edit. The effect tracks the
+  // active file's text as well as its path: a door that replaces the
+  // file set, and the manifest pane writing uireg.json, must land in
+  // the view. A keystroke does not loop — the update listener wrote
+  // the same text to the set, so the comparison below finds nothing
+  // to do and the caret stands.
   createEffect(() => {
     const path = props.active;
+    const text = props.files[path] ?? '';
     if (view === undefined || path === '') return;
-    const text = untrack(() => props.files[path] ?? '');
-    current = path;
-    view.setState(stateFor(path, text));
+    if (path !== current) {
+      current = path;
+      view.setState(stateFor(path, untrack(() => props.files[path] ?? '')));
+    }
+    const held = view.state.doc.toString();
+    if (held !== text) {
+      view.dispatch({
+        changes: {
+          from: 0,
+          to: held.length,
+          insert: text,
+        },
+      });
+    }
   });
 
   // The squiggles: the active file's errors, as lint diagnostics.

@@ -1,0 +1,15 @@
+// The seed component's type. It restates the SEED_ADL text of
+// src/vfs.ts, so the preview has a compiled AST for the type the page
+// opens with; an edit to one is an edit to both.
+module ui_hello {
+
+import common.ui.CustomRenderer;
+
+/// One greeting. The generic form is one text box; the seed adds a
+/// button that repeats it.
+@CustomRenderer "hello"
+struct Hello {
+  String greeting;
+};
+
+};

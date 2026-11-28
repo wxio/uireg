@@ -2,6 +2,17 @@
 // zeros are a fine answer for tests about structure. vitest.config.ts
 // loads this before every test file.
 
+// jsdom has no WebCrypto; the preview's digest check needs
+// crypto.subtle, and Node's own implementation is the real one.
+import { webcrypto } from 'node:crypto';
+
+if (globalThis.crypto?.subtle === undefined) {
+  Object.defineProperty(globalThis, 'crypto', {
+    value: webcrypto,
+    configurable: true,
+  });
+}
+
 const zeroRect = {
   x: 0,
   y: 0,

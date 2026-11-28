@@ -15,6 +15,8 @@ import (
 	"testing"
 	"testing/fstest"
 	"time"
+
+	"uireg/scaffold"
 )
 
 // tinySet is a virtual file set in the shape the page's Solid
@@ -89,7 +91,7 @@ func hasDefaultExport(js string) bool {
 // never asks.
 func buildSite(t *testing.T) *site {
 	t.Helper()
-	return siteOver(fstest.MapFS{}, clientTo(t, "http://127.0.0.1:8099"), nil)
+	return siteOver(fstest.MapFS{}, clientTo(t, "http://127.0.0.1:8099"), scaffold.DefaultHostPackage, nil)
 }
 
 // TestBuildIsByteStable: the same set answers the same bytes, twice —

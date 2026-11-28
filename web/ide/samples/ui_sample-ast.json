@@ -1,0 +1,208 @@
+{
+    "common.ui": {
+        "annotations": [],
+        "decls": {
+            "CustomRenderer": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "The key a custom renderer is registered under.\n"
+                    }
+                ],
+                "name": "CustomRenderer",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "FormLabel": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "The label a form shows for a field, in place of its name.\n"
+                    }
+                ],
+                "name": "FormLabel",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [
+            {
+                "moduleName": "sys.annotations"
+            }
+        ],
+        "name": "common.ui"
+    },
+    "sys.annotations": {
+        "annotations": [],
+        "decls": {
+            "CustomSerialization": {
+                "annotations": [],
+                "name": "CustomSerialization",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "Bool"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "Doc": {
+                "annotations": [],
+                "name": "Doc",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "SerializedName": {
+                "annotations": [],
+                "name": "SerializedName",
+                "type_": {
+                    "type_": {
+                        "typeExpr": {
+                            "parameters": [],
+                            "typeRef": {
+                                "primitive": "String"
+                            }
+                        },
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            },
+            "SerializedWithInternalTag": {
+                "annotations": [],
+                "name": "SerializedWithInternalTag",
+                "type_": {
+                    "struct_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "tag",
+                                "serializedName": "tag",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "String"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [],
+        "name": "sys.annotations"
+    },
+    "ui_sample": {
+        "annotations": [],
+        "decls": {
+            "Sample": {
+                "annotations": [
+                    {
+                        "k": {
+                            "moduleName": "common.ui",
+                            "name": "CustomRenderer"
+                        },
+                        "v": "sample"
+                    },
+                    {
+                        "k": {
+                            "moduleName": "sys.annotations",
+                            "name": "Doc"
+                        },
+                        "v": "Two numbers. The generic form is two boxes, which is what\nsrc/index.tsx draws, and the thing a real component beats.\n"
+                    }
+                ],
+                "name": "Sample",
+                "type_": {
+                    "struct_": {
+                        "fields": [
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "lat",
+                                "serializedName": "lat",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "Double"
+                                    }
+                                }
+                            },
+                            {
+                                "annotations": [],
+                                "default": "nothing",
+                                "name": "long",
+                                "serializedName": "long",
+                                "typeExpr": {
+                                    "parameters": [],
+                                    "typeRef": {
+                                        "primitive": "Double"
+                                    }
+                                }
+                            }
+                        ],
+                        "typeParams": []
+                    }
+                },
+                "version": "nothing"
+            }
+        },
+        "imports": [
+            {
+                "moduleName": "sys.annotations"
+            },
+            {
+                "scopedName": {
+                    "moduleName": "common.ui",
+                    "name": "CustomRenderer"
+                }
+            }
+        ],
+        "name": "ui_sample"
+    }
+}

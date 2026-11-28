@@ -60,15 +60,37 @@ that lands it. Each phase names the PRD that argues it: 001, 002 and
 
 ## Phase 3 — the builder page [002]
 
-- [ ] The four panes of 002 section 1; the three doors of its
-      section 2.
-- [ ] The preview: debounced build, the standard loader, the picked
-      type — 002 section 3, on the IDE's origin.
+- [x] The four panes of 002 section 1; the three doors of its
+      section 2. Panes: editor, preview, manifest-as-a-form, build
+      output. Doors: blank is `GET /v1/scaffold.json`, the scaffold's
+      templates rendered server-side (`--host-package` landed with
+      it); paste is a directory dropped on the editor pane. **The
+      fork door forks the bundled example sources shipped with the
+      page**: a published package carries built members —
+      component.js, the ADL, the manifest — and no `src/`, so there
+      is no source to fetch back from the registry. The day a
+      package carries source, the door reads the registry instead.
+- [x] The preview: debounced build, the standard loader, the picked
+      type — 002 section 3, on the IDE's origin. The hash check
+      kept, a blob import, one Solid through the import map
+      (`web/ide` carries the playground's shim entries). The picker
+      lists the draft's own renders first, then the bound types. A
+      failed build keeps the last good form, marked stale. The pane
+      reloads per build; 002's swap-in-place end stays open. The
+      preview draws a type whose compiled AST ships with the page
+      (`web/ide/samples/`) — the page has no ADL compiler — and says
+      so for any other type.
 
 **Done when**
 
-- [ ] A hand pass: fork the bundled example, edit, see the preview
-      follow.
+- [x] A hand pass: fork the bundled example, edit, see the preview
+      follow. Automated at the logic level in
+      `web/ide/test/app.test.tsx`: fork the bundled datepicker, the
+      real transform and debounce run, the stubbed build route
+      answers true hashes, the digest is checked, and an edit moves
+      the preview to the next build — with the blob import injected,
+      because jsdom cannot import a blob URL. (The browser hand pass
+      remains: the blob import and the import map themselves.)
 
 ## Phase 4 — the drafts and the publish flow [002, prd 2]
 
