@@ -133,8 +133,8 @@ git aliases of `.gitshared`. [docs/dev-shell.md](docs/dev-shell.md) is
 the page: what each one is, why `flake.nix` holds the aliases as
 scripts, and the one `~/.zshrc` block the completions need. `cc` is
 `claude -p "/commit"`, the `commit` skill, with git as its only tool;
-`acc` is `agy -p "/acc" --mode auto --effort low`, the Antigravity
-`acc` skill.
+`acc` is `agy -p "/acc" --mode auto --model gemini-4-hydrogen --effort low`,
+the Antigravity `acc` skill.
 
 ## Go style
 

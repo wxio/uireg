@@ -7,14 +7,14 @@ completion of `task`, `repo-tools` and `agy`, and the git aliases of
 
 ## The command aliases
 
-| alias | the command                              |
-|-------|------------------------------------------|
-| `st`  | `git status --short --branch`            |
-| `lg`  | `git log --oneline --graph -20`          |
-| `d`   | `git diff`                               |
-| `ds`  | `git diff --staged`                      |
-| `cc`  | `claude -p "/commit"`, with git alone    |
-| `acc` | `agy -p "/acc" --mode auto --effort low` |
+| alias | the command                                                        |
+|-------|--------------------------------------------------------------------|
+| `st`  | `git status --short --branch`                                      |
+| `lg`  | `git log --oneline --graph -20`                                    |
+| `d`   | `git diff`                                                         |
+| `ds`  | `git diff --staged`                                                |
+| `cc`  | `claude -p "/commit"`, with git alone                              |
+| `acc` | `agy -p "/acc" --mode auto --model gemini-4-hydrogen --effort low` |
 
 **They are scripts, not aliases, and `flake.nix` holds them.** A
 shell alias cannot come out of a flake: `nix develop` runs the
