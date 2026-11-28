@@ -2,19 +2,20 @@
 # repository.
 #
 # One service, `ts`, joins the tailnet and owns the stack's network
-# namespace. The two registry services share that namespace and
-# listen on its loopback. No port is published on any host
-# interface. Tailscale Serve routes the tailnet to each loopback
+# namespace. The two registry services and the playground share that
+# namespace and listen on its loopback. No port is published on any
+# host interface. Tailscale Serve routes the tailnet to each loopback
 # port and ends TLS with the tailnet's certificates; serve.json
 # beside this file is its config. The variables — TS_AUTHKEY,
 # TS_DOMAIN, UIREG_NODE — come from .envrc.local at the repository
 # root, and .envrc.local.example is the form to copy.
 #
-#   docker compose -f deploy/compose.yaml up --build -d
+#   task deploy:up
 #
-# The stack answers at https://<node>.<tailnet-domain>/ (uireg) and
-# at the same origin with :8448 (uireg-registry), from any device on
-# the tailnet, and at nothing else. A reader without a tailnet runs
+# The stack answers at https://<node>.<tailnet-domain>/ (uireg), and
+# at the same origin with :8448 (uireg-registry) and :8100 (the
+# playground). It answers from any device on the tailnet, and at
+# nothing else. A reader without a tailnet runs
 # `task serve` instead. README.md beside this file says what the
 # tailnet guards and what it does not; read "This is not a sandbox"
 # there before you run anything.
@@ -25,8 +26,8 @@
 # Dockerfile; it does not read this file.
 
 services:
-  # The tailnet node. It owns the stack's network namespace; the two
-  # registry services below join it with network_mode.
+  # The tailnet node. It owns the stack's network namespace; the three
+  # services below join it with network_mode.
   ts:
     image: tailscale/tailscale:v1.104.1
     environment:
@@ -148,6 +149,39 @@ services:
       GOMEMLIMIT: 400MiB
       # No UIREG_HOST_PACKAGE: this binary carries no scaffold, so
       # there is no flag for the variable to fill.
+    restart: unless-stopped
+
+  # The playground, 008 prd section 3: one page — the ADL source, the
+  # form adl-ui draws from it, the value pane and the registry bar.
+  # It serves no /v1/, holds no store and writes nothing, so it has no
+  # volume and no publish flag.
+  uireg-playground:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: uireg
+    image: uireg:deploy
+    network_mode: service:ts
+    depends_on:
+      - ts
+    command:
+      - /app/uireg-playground
+      # 8100 is the binary's own default, and the third Serve port.
+      - --addr
+      - 127.0.0.1:8100
+      # **The tailnet origin of the uireg service, not its loopback.**
+      # The page fetches this base from the browser of a member
+      # device, so 127.0.0.1:8099 would name that device's own
+      # machine. The page may point elsewhere with `?registry=<url>`.
+      - --registry
+      - https://${UIREG_NODE:-uireg}.${TS_DOMAIN:?set TS_DOMAIN in .envrc.local; .envrc.local.example is the form}
+    # One page and three sample ASTs. It holds no store and serves
+    # from an embed.FS, so it needs less than the registries.
+    mem_limit: 256m
+    mem_reservation: 64m
+    memswap_limit: 256m
+    environment:
+      GOMEMLIMIT: 200MiB
     restart: unless-stopped
 
 volumes:

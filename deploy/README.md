@@ -1,24 +1,31 @@
 # The registry in a container
 
-One image, two services, one volume each — behind **one tailnet
-node**. The image holds both binaries, the bundled components and the
-pages; which binary runs is the compose service's command. A `ts`
-service joins the tailnet and owns the stack's network namespace;
-both registry services listen on its loopback, and Tailscale Serve
-routes the tailnet to each port, ending TLS with the tailnet's own
-certificates. No port is published on any host interface.
-`Dockerfile` beside this file builds the image, `compose.yaml` runs
-the stack, and `serve.json` is the Serve config.
+One image, three services — behind **one tailnet node**. The image
+holds all three binaries, the bundled components and the pages; which
+binary runs is the compose service's command. A `ts` service joins
+the tailnet and owns the stack's network namespace; the other three
+listen on its loopback, and Tailscale Serve routes the tailnet to
+each port, ending TLS with the tailnet's own certificates. No port is
+published on any host interface. `Dockerfile` beside this file builds
+the image, `compose.yaml` runs the stack, and `serve.json` is the
+Serve config.
 
-| service          | binary           | tailnet origin                         | TLS                     |
-|------------------|------------------|----------------------------------------|-------------------------|
-| `uireg`          | `uireg serve`    | `https://<node>.<tailnet-domain>/`     | the tailnet's, by Serve |
-| `uireg-registry` | `uireg-registry` | `https://<node>.<tailnet-domain>:8448` | the tailnet's, by Serve |
+| service            | binary             | tailnet origin                         |
+|--------------------|--------------------|----------------------------------------|
+| `uireg`            | `uireg serve`      | `https://<node>.<tailnet-domain>/`     |
+| `uireg-registry`   | `uireg-registry`   | `https://<node>.<tailnet-domain>:8448` |
+| `uireg-playground` | `uireg-playground` | `https://<node>.<tailnet-domain>:8100` |
+
+Every origin carries the tailnet's own certificate, ended by Serve.
 
 `uireg` is the local assembly, with the tutorial on board.
 `uireg-registry` is the registry service: no tutorial, its own store,
 and otherwise the same registry — the CLI and the page speak to
-either one the same way.
+either one the same way. `uireg-playground` is the page of
+[008](../docs/features/008-playground/prd.md): the ADL source, the
+form `adl-ui` draws from it, the value pane, and the registry bar
+that names the component and the store that answered. It is the one
+service with no store and no volume.
 
 The variables come first. Copy `.envrc.local.example` at the
 repository root to `.envrc.local`, fill `TS_AUTHKEY` and `TS_DOMAIN`,
@@ -27,15 +34,25 @@ and run `direnv allow`. Then:
 ```sh
 task deploy:up
 docker compose -f deploy/compose.yaml logs -f
-docker compose -f deploy/compose.yaml down
+task deploy:down
 ```
 
 `task deploy:up` is `docker compose -f deploy/compose.yaml up --build
 -d`, with one check in front of it: on the first `up`, where the
 `ts-state` volume is absent, it refuses an unset `TS_AUTHKEY` and
 names this page's form. Compose cannot make that check itself,
-because a restart needs no key. Flags after `--` reach compose, so
-`task deploy:up -- --force-recreate` works.
+because a restart needs no key. It prints the three origins when the
+stack is up. `task deploy:down` is the `down`, and it names the
+volumes it keeps. Flags after `--` reach compose, so
+`task deploy:up -- --force-recreate` and
+`task deploy:down -- --volumes` both work.
+
+**A change to `serve.json` needs `task deploy:down`, and then
+`task deploy:up`.** Tailscale reads `TS_SERVE_CONFIG` when `ts`
+starts, so a new Serve port does not reach a running node. A restart
+of `ts` alone is not enough either: it owns the stack's network
+namespace, and the other three services hold it by `network_mode`, so
+they go down and up with it.
 
 `TS_AUTHKEY` is read at the first `up` only — the node's identity
 then lives in the `ts-state` volume, so a restart needs no key. A
@@ -55,6 +72,39 @@ bin/uireg publish --dir example/geoloc \
 
 No `--ca` is needed: the tailnet certificate is publicly trusted, so
 every member device trusts it already.
+
+## The playground
+
+The playground is at `https://<node>.<tailnet-domain>:8100/`, from
+any device on the tailnet. It is the one page that shows a registry
+answering a type: pick a sample, read the form `adl-ui` draws from
+the ADL, and watch a component the registry binds take a field over.
+The bar names the component **and the store that answered**.
+
+**It points at the `uireg` service, by its tailnet origin.** The
+compose command passes `--registry https://<node>.<tailnet-domain>`,
+which the page reads from `/config.json`. The origin, not the
+loopback: the page fetches from the browser of a member device, and
+`127.0.0.1:8099` there is that device's own machine. Point the page
+at the other registry with `?registry=` in its own URL:
+
+```
+https://<node>.<tailnet-domain>:8100/?registry=https://<node>.<tailnet-domain>:8448
+```
+
+The fetch is cross-origin, and it works because the registry's read
+routes answer `Access-Control-Allow-Origin: *`. The two mutating
+routes answer no CORS header, so no page publishes or binds — the
+playground does neither.
+
+**The source pane is read-only.** The samples are compiled by `adlc`
+at build time, and the in-tab compiler waits on the adl-go port of
+`adlc` ([005](../docs/features/005-embeddable-library/prd.md),
+blocker 0.1). You pick a type; you do not yet write one. The page
+says so on its own face.
+
+**A component the page loads runs on the playground's origin with the
+page's full authority.** The section below is this page's too.
 
 ## This is not a sandbox
 
@@ -82,7 +132,7 @@ record of this, where it happens.
 
 **A shared node is a shared fate.** `ts` owns the stack's network
 namespace, so it carries no memory limit and must not be killed: a
-dead `ts` leaves both services with a dead network.
+dead `ts` leaves all three services with a dead network.
 
 ## The registry service and its pair
 
@@ -112,8 +162,8 @@ section 2, owns that path.
 The host package defaults to the placeholder, `@host/adl-ui`, because
 the specifier belongs to the host page and not to this project. Set
 it in `.envrc.local` to the page this registry serves. It is the
-`uireg` service's alone: `uireg-registry` carries no scaffold, so it
-has no flag for the variable to fill.
+`uireg` service's alone: `uireg-registry` and `uireg-playground`
+carry no scaffold, so they have no flag for the variable to fill.
 
 ## One Dockerfile, two repositories
 
@@ -145,6 +195,13 @@ its committed placeholder, which answers 503 and names the task. The
 registry and the other pages answer either way, and `uireg-registry`
 serves no tutorial at all.
 
+**The playground's page is not optional in the same way.** The build
+runs `task playground:site`, which builds `web/playground` with pnpm
+and Vite, and a failure there fails the build. The toolchain is
+pinned by the flake, so a failure is a real one; the alternative is a
+playground service that answers its committed placeholder on every
+route.
+
 ## The volumes
 
 `ts-state` holds the node's identity and the Serve state. A `down`
@@ -156,11 +213,12 @@ fresh `TS_AUTHKEY`.
 one directory per version, and `bindings.json`. One store each: a
 shared root would be one database under two writers, which the store
 does not arbitrate. A `down` keeps both, so a published version and
-a bound key come back at the next `up`. Delete every volume to start
+a bound key come back at the next `up`. The playground has no volume:
+it holds no store and writes nothing. Delete every volume to start
 from an empty node and empty registries:
 
 ```sh
-docker compose -f deploy/compose.yaml down --volumes
+task deploy:down -- --volumes
 ```
 
 The bundled components are not in a volume. They are in the image,

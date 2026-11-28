@@ -447,19 +447,43 @@ tasks:
           fi
         fi
       - docker compose -f {{.COMPOSE}} up --build -d {{.CLI_ARGS}}
-      # The two origins the stack answers at, from any device on the
+      # The three origins the stack answers at, from any device on the
       # tailnet. They are built from the same variables and the same
       # defaults the compose file uses, so the lines cannot name an
       # address the services do not carry in --public-url.
       - |
         origin="https://${UIREG_NODE:-uireg}.${TS_DOMAIN}"
         echo "deploy:up: the stack is up, on the tailnet and nowhere else."
-        echo "  uireg          $origin/"
-        echo "  uireg-registry $origin:8448/"
+        echo "  uireg            $origin/"
+        echo "  uireg-registry   $origin:8448/"
+        echo "  uireg-playground $origin:8100/"
         echo "The landing page is $origin/, the admin page is $origin/registry/,"
         echo "the tutorial is $origin/tutorial/, and the JSON routes are under"
         echo "$origin/v1/. The node takes a moment to come up on the tailnet;"
         echo "follow it with"
         echo "  docker compose -f {{.COMPOSE}} logs -f"
         echo "and stop it with"
-        echo "  docker compose -f {{.COMPOSE}} down"
+        echo "  task deploy:down"
+
+  deploy:down:
+    desc: Stop the tailnet compose stack; the volumes survive
+    # The other half of deploy:up. **A `down` keeps every volume**, so
+    # the node keeps its identity and both registries keep their
+    # stores. `task deploy:down -- --volumes` forgets all three, and
+    # the next up needs a fresh TS_AUTHKEY.
+    #
+    # **A change to serve.json needs this task, and then
+    # deploy:up.** Tailscale reads TS_SERVE_CONFIG when `ts` starts,
+    # so a new Serve port does not reach a running node. A restart of
+    # `ts` alone is not enough either: it owns the stack's network
+    # namespace, and the other three services hold it by
+    # network_mode, so they go down and up with it.
+    cmds:
+      - docker compose -f {{.COMPOSE}} down {{.CLI_ARGS}}
+      - |
+        echo "deploy:down: the stack is down. The volumes are kept:"
+        echo "  {{.TS_STATE_VOLUME}}       the node's identity, so the next up needs no key"
+        echo "  deploy_uireg-serve    the uireg service's store"
+        echo "  deploy_uireg-registry the registry service's store"
+        echo "Forget all three with"
+        echo "  task deploy:down -- --volumes"
