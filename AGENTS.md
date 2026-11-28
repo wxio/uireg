@@ -16,25 +16,27 @@ sandbox", before you run anything or publish anything.
 
 ## The layout
 
-| path            | what it holds                                           |
-|-----------------|---------------------------------------------------------|
-| `go/`           | the registry, the CLI, the scaffold; its own `go.work`  |
-| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript         |
-| `web/`          | the page workspace: the runtime, adl-ui, the playground |
-| `example/`      | three component packages, each a pnpm workspace         |
-| `proof/`        | the loader proof: a page, with no registry behind it    |
-| `proof-wasm/`   | the wasm proof: the module in a page, no registry       |
-| `docs/`         | this repository's docs tree                             |
-| `deploy/`       | the image and a compose file; `README.md` is its page   |
+| path            | what it holds                                          |
+|-----------------|--------------------------------------------------------|
+| `go/`           | the registry, the CLI, the scaffold; its own `go.work` |
+| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript        |
+| `web/`          | the page workspace: the runtime, adl-ui, two pages     |
+| `example/`      | three component packages, each a pnpm workspace        |
+| `proof/`        | the loader proof: a page, with no registry behind it   |
+| `proof-wasm/`   | the wasm proof: the module in a page, no registry      |
+| `docs/`         | this repository's docs tree                            |
+| `deploy/`       | the image and a compose file; `README.md` is its page  |
 
-**`web/` holds three packages, and one of them is a page.**
+**`web/` holds four packages, and two of them are pages.**
 `adl-runtime` is the generated ADL runtime, `adl-ui` draws a form
-from a type, and `playground` is the page that shows the two.
-`go/cmd/uireg-playground` serves the playground's build by `go:embed`;
-`task playground:site` builds the page into the embed directory. The
-page that first showed the two was a host repository's testing
-ground, at `/adl-ui/`; it retired on 2026-11-27, and the playground,
-feature 008, takes its place.
+from a type, `playground` is the page that shows the two, and `ide`
+is the builder page of feature 010. `go/cmd/uireg-playground` serves
+the playground's build by `go:embed`, and `go/cmd/uireg-ide` serves
+the IDE's the same way; `task playground:site` and `task ide:site`
+build each page into its embed directory. The page that first showed
+the two was a host repository's testing ground, at `/adl-ui/`; it
+retired on 2026-11-27, and the playground, feature 008, takes its
+place.
 
 `go/` holds one package per part: `registry`, `store`, `server`,
 `client`, `keys`, `pack`, `fetch`, `scaffold`, `seed`, and one `*cmd`
@@ -45,19 +47,28 @@ in a host's order. `go/registry/upstream` is a read-only store over
 another instance's `/v1/` routes; `uireg serve --upstream <url>`
 composes it behind the database store.
 `docs/features/005-embeddable-library/prd.md` is the argument.
-**`go/cmd` holds the four mains**: `uireg`, the CLI;
+**`go/cmd` holds the five mains**: `uireg`, the CLI;
 `uireg-registry`, the registry as its own service — `serve`'s routes
 with HTTPS by default, and no tutorial; `uireg-playground`, which
-serves the playground page and nothing else; and `uireg-wasm`, the
-registry compiled to WebAssembly for a host page. `go/servecmd` holds
+serves the playground page and nothing else; `uireg-wasm`, the
+registry compiled to WebAssembly for a host page; and `uireg-ide`,
+the web IDE and the MCP server. `go/servecmd` holds
 the registry's two assemblies over one set of flags, and
 `go/playgroundcmd` holds the playground's. `task wasm` builds the
 wasm module and its glue into `go/cmd/uireg-wasm/dist/`, which
 `.gitignore` holds; `task wasm:test` runs its tests under Node, and
 `proof-wasm/` is its proof page.
+**`go/idecmd` is the IDE service**: the builder page from `web/ide`,
+the build route over esbuild in the binary, the drafts under
+`--root`, the publish flow through the service's registry client, the
+agent surface with release behind `--allow-release`, and `/mcp`,
+eleven MCP tools over streamable HTTP. It builds and runs what a
+caller sends, so it is loopback-only by default; README.md's "This is
+not a sandbox" carries its lines.
 `docs/features/007-registry-service/prd.md`,
-`docs/features/008-playground/prd.md` and
-`docs/features/009-wasm-registry/prd.md` are the arguments.
+`docs/features/008-playground/prd.md`,
+`docs/features/009-wasm-registry/prd.md` and
+`docs/features/010-ide-mcp/prd.md` are the arguments.
 **`go/feedback` is the feedback recording**: the typed
 value, the Markdown report, and the replay that applies a recording to
 a fresh root. `go/feedbackcmd` is `uireg feedback render`, and

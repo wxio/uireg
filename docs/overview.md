@@ -80,6 +80,23 @@ it serves. The module is 3.4 MB gzipped, starts in about 150 ms, and
 answers a resolve in under half the service's time; `proof-wasm/` is
 its proof page, with no registry behind it.
 
+**The builder exists now, as a service of its own, and section 2's
+gap is closed for it.** Feature 010 built the fourth assembly:
+`uireg-ide`, the web IDE and the MCP server, and features 001 to 003
+— the editor and the build, the builder page, the agent surface —
+landed as its phases. One binary serves the builder page from
+`web/ide`'s build: a person forks a bundled component, or scaffolds a
+blank, edits it in the page, sees the preview follow through the
+standard loader on the IDE's own origin, and publishes through the
+service's registry client. A draft is a plain directory under the
+service's root, in the pack's own layout, so an agent reads it where
+the person's page does; the same operations are the agent surface of
+003, and `/mcp` carries them as eleven MCP tools over streamable
+HTTP. Release is an operation apart, denied unless the service runs
+with `--allow-release`. The service builds and runs what a caller
+sends, so it is loopback-only by default, and it is still not a
+sandbox.
+
 ## 2. The gap
 
 Every step from cradle to build needs **a developer machine**: node,
@@ -164,14 +181,16 @@ Four parts, and they stack: each is useful without the ones after it.
 | [007-registry-service](features/007-registry-service/prd.md)         | the registry service: one assembly of 005, HTTPS    |
 | [008-playground](features/008-playground/prd.md)                     | the adl-ui editor and playground, its own service   |
 | [009-wasm-registry](features/009-wasm-registry/prd.md)               | the registry as a wasm module a host page embeds    |
+| [010-ide-mcp](features/010-ide-mcp/prd.md)                           | the web IDE over 001 to 003, and the MCP server     |
 
 The order is the dependency order: 002 stands on 001's choices, and
-003 on 002's surface. 001 can start as soon as its kb page's open
-questions are settled. **004 is built**, and it stands on none of the
+003 on 002's surface. **001, 002 and 003 are built**, as the phases
+of feature 010, and each PRD records what its phase settled.
+**004 is built**, and it stands on none of the
 other three: 003 reads the reports it writes, and 002's builds are a
 branch it leaves room for. **005 is built too**, and the assemblies
 over it — the registry service, the playground, the wasm module and
 the rest, features 007 to 012 — are indexed in
 [features/README.md](features/README.md). **007, the registry
-service, 008, the playground, and 009, the wasm module, are the first
-three of them built.**
+service, 008, the playground, 009, the wasm module, and 010, the IDE
+and the MCP server, are the first four of them built.**

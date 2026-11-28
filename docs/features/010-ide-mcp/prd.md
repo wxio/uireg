@@ -52,8 +52,15 @@ service's port, streamable HTTP through the official Go SDK, eleven
 tools that are the agent surface's own handlers called in-process,
 with release behind `--allow-release` exactly as the route holds it;
 003's question 3 — the transport's cost in bytes and dependencies —
-is measured and recorded there. The decisions below are defaults to
-review, not settled. Two open decisions it inherited settled where
+is measured and recorded there. Phase 7 (the close) landed
+2026-11-28: the four security lines of section 4 in README.md's "This
+is not a sandbox" list, and the service beside the other assemblies
+in README.md, docs/overview.md, AGENTS.md and the features index.
+**Built: all seven phases landed 2026-11-28.** Open at the close:
+002's draft tick moves with the user; 003's questions 2 and 4; and
+the browser hand pass of phase 3's preview — the blob import and the
+import map themselves, which jsdom cannot run. The decisions below
+are defaults to review, not settled. Two open decisions it inherited settled where
 they are argued, each in the phase that met it: the Solid JSX
 transform (001 section 3.2, settled in the 010 run — its first rung
 held) and tests in the loop (001, settled in the 010 run). One

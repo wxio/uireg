@@ -11,8 +11,13 @@ service, all five phases, and 008, the playground, all four, the same
 day. 009, the wasm registry, is built too: phases 1 to 4 landed
 2026-11-27 and phase 5, the measurements and the close, on
 2026-11-28; the browser hand pass of its proof page is the one open
-check. The work now moves to the host repository, whose page embeds
-the wasm module; 010 to 012 follow on demand, in no set order. The
+check. 010, the IDE and the MCP server, is built too: all seven
+phases landed 2026-11-28 — phases 1 to 6 the work, phase 7 the close
+— and it carried 001, 002 and 003 with it, so those three are built
+as its phases and each PRD records what settled; the browser hand
+pass of its preview is its one open check. The work now moves to the
+host repository, whose page embeds the wasm module; 011 and 012
+follow on demand, in no set order. The
 features are flat — no feature is an umbrella over others. 006 was the one
 proof-of-concept host — an HTTPS server, an adl-ui editor and
 playground, four store gestures in one binary — split on 2026-11-27

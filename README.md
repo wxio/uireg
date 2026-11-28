@@ -26,18 +26,19 @@ authority, the service has no auth, and this is not a sandbox.
 
 The spike has three parts:
 
-| part            | what it is                                         |
-|-----------------|----------------------------------------------------|
-| `go/`           | the registry, its services, the CLI, the scaffold  |
-| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript    |
-| `web/`          | the page half: the runtime, adl-ui, the playground |
+| part            | what it is                                        |
+|-----------------|---------------------------------------------------|
+| `go/`           | the registry, its services, the CLI, the scaffold |
+| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript   |
+| `web/`          | the page half: the runtime, adl-ui, two pages     |
 
 **The Go half has a `go.work` of its own, so it is outside any host
 repository's workspace.** `go test ./...` in `go/` is its whole
 check. The page half is `web/`, a pnpm workspace of its own:
 `adl-runtime`, the generated ADL runtime; `adl-ui`, the library that
-draws a form from a type; and `playground`, the page that shows the
-two. `task web:typecheck` and `task web:test` are its checks. The
+draws a form from a type; `playground`, the page that shows the two;
+and `ide`, the builder page of feature 010, which `uireg-ide`
+serves. `task web:typecheck` and `task web:test` are its checks. The
 page that first showed the two was a host repository's testing
 ground, which retired on 2026-11-27; the playground, feature 008,
 takes its place, and `uireg-playground` serves it.
@@ -77,6 +78,29 @@ Nothing from a request is ever a path, the body is capped at 8 MB
 before it is parsed, and the recorder reads no request header and no
 cookie, so a report carries no credential. "Feedback, recorded on the
 page" below is the feature.
+
+**`uireg-ide` builds and runs unreviewed code, and that is its
+purpose.** The IDE service of feature 010 restates the holes at its
+own altitude —
+[`docs/features/010-ide-mcp/prd.md`](docs/features/010-ide-mcp/prd.md)
+section 4 — and each line holds here:
+
+- **The service builds and runs what a caller sends.** The preview is
+  the point, and it is not a sandbox.
+- **The preview runs on the IDE's origin.** A previewed component
+  reaches the IDE's own surface — the drafts, the build route — and
+  not the registry's publish route directly; release crosses only
+  through the service's client, behind the separate operation.
+- **The agent's input is attacker content.** Forked sources, shared
+  drafts and registry descriptions all enter the agent's context. The
+  iterate/release split is the one mitigation the service owns:
+  `POST /v1/drafts/{id}/release` answers 403 unless the service runs
+  with `--allow-release`, and the page's publish door does not read
+  the flag.
+- **An MCP endpoint is a new caller for a no-auth service.** The
+  loopback refusal is the whole of the defence, as everywhere:
+  `uireg-ide` refuses a non-loopback address unless
+  `--insecure-anyone-may-publish` is given, same name, same warning.
 
 
 ## Run it
@@ -523,7 +547,7 @@ browser-side store is the wasm module of feature 009, built below.
 **The first of those assemblies is built: `uireg-registry`, the
 registry as its own service.**
 [`docs/features/007-registry-service/prd.md`](docs/features/007-registry-service/prd.md)
-is the argument. `go/cmd` holds the four mains, and `go/servecmd`
+is the argument. `go/cmd` holds the five mains, and `go/servecmd`
 holds the registry's two assemblies over one set of flags: the
 service's are `serve`'s minus `--host-package`, and the tutorial is
 not on board.
@@ -577,6 +601,34 @@ tests run under Node: `task wasm:test`, `task wasm:test:glue`, and
 `task wasm:test:upstream` against a live registry. `proof-wasm/` is
 its proof page, with no registry behind it; `task wasm:proof` stages
 what the page loads.
+
+**The fourth is built too: `uireg-ide`, the web IDE and the MCP
+server.**
+[`docs/features/010-ide-mcp/prd.md`](docs/features/010-ide-mcp/prd.md)
+is the argument, and features 001 to 003 carried theirs — the editor
+and the build, the builder page, the agent surface — which landed as
+its phases. It is the one service that is a client of a registry
+rather than a registry: `--registry` names the `/v1/` base its
+server-side client publishes to and resolves against, and the page
+never asks the registry itself. It serves the builder page from
+`web/ide`'s build, embedded as the playground's is, on
+127.0.0.1:8101: a CodeMirror editor over a draft's files, a preview
+through the standard loader on the IDE's own origin, the manifest as
+a form, and the build output. `POST /v1/build` is esbuild in the
+binary; a draft is a directory under `--root` (`./drafts`), plain
+files in `uireg pack`'s own layout, with a change counter that makes
+a racing write visible; the page's publish button walks save, build,
+publish through the service's client. The agent surface of 003 rides
+the same drafts — errors, render, checks, `/v1/context.json`, the
+served rules — and release stands apart:
+`POST /v1/drafts/{id}/release` answers 403 unless the service runs
+with `--allow-release`. `/mcp` is the same surface as eleven MCP
+tools over streamable HTTP, each tool one route's handler called
+in-process, so the routes and the tools cannot drift. The service
+builds and runs what a caller sends, so the loopback refusal applies,
+same flag, same warning; "This is not a sandbox" above carries its
+four lines. `task ide:site` builds the page into the embed directory;
+a binary built without it answers 503 and a committed placeholder.
 
 ## The store
 

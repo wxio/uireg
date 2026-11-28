@@ -177,14 +177,20 @@ that lands it. Each phase names the PRD that argues it: 001, 002 and
 
 ## Phase 7 — the close
 
-- [ ] The security lines of PRD section 4 land in README.md's list.
-- [ ] `docs/overview.md`, `README.md`, `AGENTS.md`: the service and
-      the `web/ide` rows.
-- [ ] The feature's line in `docs/features/README.md` is still right.
+- [x] The security lines of PRD section 4 land in README.md's list.
+      Landed 2026-11-28: four lines under "This is not a sandbox",
+      one per hole of section 4.
+- [x] `docs/overview.md`, `README.md`, `AGENTS.md`: the service and
+      the `web/ide` rows. Landed 2026-11-28: the fourth assembly
+      beside the other three in all three pages; `go/cmd` holds five
+      mains; `web/` holds four packages, two of them pages.
+- [x] The feature's line in `docs/features/README.md` is still right.
+      Checked 2026-11-28; the status paragraph now counts 010 among
+      the built, and 001 to 003 built as its phases.
 
 ## Not in any phase
 
 - Auth; a sandbox; an embedded agent loop.
 - stdio MCP: the door opens when a harness needs it.
-- Moving 002's draft tick: with the user, when phase 4's evidence is
-  in.
+- Moving 002's draft tick: phase 4's evidence is in, and the tick
+  still moves with the user, not with this plan.
