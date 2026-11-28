@@ -17,7 +17,8 @@ and not scheduled: the implementation order is 005, then 009, then
 the host repository's embedding work; this feature follows on
 demand — and most of it holds today, so the plan is mainly the audit
 that keeps it true. The decisions below are defaults to review, not
-settled.
+settled. Phase 1, the audit, landed 2026-11-28: the CLI packages are
+client-only, and an import test holds them to it.
 
 ## Decisions at a glance
 

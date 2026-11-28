@@ -12,22 +12,26 @@ small on purpose, and the audit is its spine.
 
 ## Before starting
 
-- [ ] 005 phase 1 moves the shared value rules into the library's
+- [x] 005 phase 1 moves the shared value rules into the library's
       home; phase 1 below reads them from there.
 
 ## Phase 1 — the audit [2]
 
-- [ ] No CLI subcommand reads a store root from disk; every registry
-      word crosses `/v1/` through `go/client`.
-- [ ] The CLI packages import the value rules from their 005 home,
+- [x] No CLI subcommand reads a store root from disk; every registry
+      word crosses `/v1/` through `go/client`. The audit found one
+      service import: `listcmd` read `server.DefaultMaxUpload`. The
+      constant moved to `go/registry`, and `server` forwards to it.
+- [x] The CLI packages import the value rules from their 005 home,
       not from the disk store.
-- [ ] The rule is written where it is checked: a line in
+- [x] The rule is written where it is checked: a line in
       `go/cmd`'s package comment, and a test that walks the CLI
-      packages' imports and refuses a new disk dependency.
+      packages' imports and refuses a new disk dependency
+      (`go/cmd/uireg/imports_test.go`; a new subcommand package adds
+      its directory to the test's list).
 
 **Done when**
 
-- [ ] `task test` passes with the import test in; the grep over the
+- [x] `task test` passes with the import test in; the grep over the
       CLI packages shows client-only.
 
 ## Phase 2 — the docs [1, 3]

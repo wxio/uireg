@@ -12,7 +12,6 @@ import (
 	"uireg/fetch"
 	"uireg/pack"
 	"uireg/registry"
-	"uireg/server"
 )
 
 // FetchCmd is the flags of `uireg fetch`: one version, unpacked into a
@@ -45,7 +44,7 @@ type FetchCmd struct {
 // version, so it has none here.
 func NewFetchCmd() *FetchCmd {
 	return &FetchCmd{
-		MaxUpload: server.DefaultMaxUpload,
+		MaxUpload: registry.DefaultMaxUpload,
 	}
 }
 

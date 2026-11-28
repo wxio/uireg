@@ -28,6 +28,12 @@
 // scrapes nothing. `serve` has none: it does not end, and it has no one
 // answer to print.
 //
+// **Every registry word crosses `/v1/` through package client.** No
+// subcommand but `serve` reads a store root from disk, and no CLI
+// package imports the disk store or the HTTP server;
+// docs/features/011-cli/prd.md section 2 is the argument, and
+// imports_test.go beside this file holds the rule.
+//
 //	$ uireg feedback render ./feedback.json
 //
 // `feedback` is the eleventh, from

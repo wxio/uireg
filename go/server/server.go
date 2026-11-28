@@ -64,8 +64,9 @@ import (
 
 // DefaultMaxUpload is the bytes POST /v1/publish reads from a body, prd
 // section 13.7. One ES module, a stylesheet and a few ADL files are far
-// under it.
-const DefaultMaxUpload = 8 << 20
+// under it. The number lives in package registry, so a client-only
+// command reads it without this package.
+const DefaultMaxUpload = registry.DefaultMaxUpload
 
 // askCap is the bytes a resolve or a bind reads from a body. An Ask
 // names a handful of types and a Binding is one line, so the cap is

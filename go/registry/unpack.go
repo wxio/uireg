@@ -30,6 +30,13 @@ type Limits struct {
 	MaxMembers int
 }
 
+// DefaultMaxUpload is the bytes POST /v1/publish reads from a body,
+// docs/features/071-spike-uireg prd section 13.7, and the cap `uireg
+// fetch --file` reads a local package with. It lives here, beside
+// [LimitsFor], so a client-only command does not import the HTTP
+// server for one number (docs/features/011-cli prd section 2).
+const DefaultMaxUpload = 8 << 20
+
 // LimitsFor is the caps that go with one upload cap. A package of real
 // text — one ES module, a stylesheet and a few ADL files — gzips to
 // about a quarter of its size, so eight times the upload cap is a
