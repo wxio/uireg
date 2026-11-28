@@ -39,11 +39,19 @@ artifacts; and `POST /v1/drafts/{id}/publish`, which packs the draft
 with go/pack and publishes and binds through the service's client,
 with the page's publish button over it. 002's question 2 is answered
 there: fork-edit-publish round-trips byte-stably on both bundled
-components. The decisions below are defaults to
-review, not settled. Two open decisions it inherits stay where they
-are argued: the Solid JSX transform (001 section 3.2, settled in the
-010 run — its first rung held) and tests in
-the loop (001, open), each settled in the phase that meets it. One
+components. Phase 5 (the agent surface) landed 2026-11-28: the routes
+of 003 section 2 over the drafts — errors, render, checks,
+`/v1/context.json`, the served rules at `/v1/rules.md` — and the
+release operation apart as `POST /v1/drafts/{id}/release`, denied by
+default and opened by `--allow-release`; the page's publish door is
+unchanged. 003's question 1 is attempted and recorded there
+(scripted, not model-driven), and 001's tests-in-the-loop open
+settled in 001: no test runner in the loop, the checks route is the
+stance. The decisions below are defaults to
+review, not settled. Two open decisions it inherited settled where
+they are argued, each in the phase that met it: the Solid JSX
+transform (001 section 3.2, settled in the 010 run — its first rung
+held) and tests in the loop (001, settled in the 010 run). One
 decision below proposes an answer to 002's open draft-store end;
 002's tick moves with the user, not with this page.
 

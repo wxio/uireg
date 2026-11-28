@@ -296,6 +296,24 @@ func Sample(p Params) (map[string]string, error) {
 	return out, nil
 }
 
+// rulesTemplate is the scaffold's AGENTS.md: the rules a component
+// must not break, in words an agent reads.
+const rulesTemplate = "templates/AGENTS.md.tmpl"
+
+// Rules renders the scaffold's AGENTS.md into memory. The agent
+// surface serves it (003 section 2), so every agent reads the same
+// rules the generated directory carries, rendered by the same code.
+func Rules(p Params) (string, error) {
+	var (
+		text []byte
+		err  error
+	)
+	if text, err = renderBytes(rulesTemplate, p); err != nil {
+		return "", err
+	}
+	return string(text), nil
+}
+
 // outputPath maps a template to the file it writes. Every name is the
 // file's own, with `.tmpl` taken off; the one exception is the sample
 // ADL, whose path holds the module's name and is in Params.

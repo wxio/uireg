@@ -1,8 +1,11 @@
-// POST /v1/drafts/{id}/publish: the one door from the draft store to
-// the immutable store — 002 sections 4 and 5, at the service altitude
-// of 010 prd section 2. Publishing is one explicit operation, apart
-// from the edit loop, and it goes out through the service's registry
-// client: the page never holds the release right (010 prd section 4).
+// POST /v1/drafts/{id}/publish: the page's door from the draft store
+// to the immutable store — 002 sections 4 and 5, at the service
+// altitude of 010 prd section 2. Publishing is one explicit operation,
+// apart from the edit loop, and it goes out through the service's
+// registry client: the page never holds the release right (010 prd
+// section 4). The agent surface's door, POST /v1/drafts/{id}/release,
+// shares releaseDraft below and adds the `--allow-release` gate;
+// agent.go holds it.
 //
 // The draft's directory is a component directory, so go/pack packs it
 // unchanged: uireg.json, dist/ (the last build this service wrote),
@@ -37,22 +40,15 @@ type draftPublishRequest struct {
 	NoBind bool `json:"noBind"`
 }
 
-// serveDraftPublish answers POST /v1/drafts/{id}/publish. A draft the
-// pack refuses — no built module, a manifest the registry would
-// refuse — is a 400 with pack's own sentence. A registry that refuses
-// the publish answers through: its status, its reason. A registry
-// that does not answer is a 502, as the bindings proxy answers one.
+// serveDraftPublish answers POST /v1/drafts/{id}/publish: the page's
+// own door, which a person triggers with the publish button. The
+// agent surface's door is POST /v1/drafts/{id}/release in agent.go —
+// same work, behind `--allow-release` (003's publish-rights decision).
 func (s *site) serveDraftPublish(w http.ResponseWriter, r *http.Request) {
 	var (
-		id   string
-		ok   bool
-		req  draftPublishRequest
-		p    pack.Package
-		m    uireg.Manifest
-		bs   []uireg.Binding
-		tgz  []byte
-		body []byte
-		err  error
+		id  string
+		ok  bool
+		err error
 	)
 	if id, ok = s.draftID(w, r); !ok {
 		return
@@ -61,6 +57,25 @@ func (s *site) serveDraftPublish(w http.ResponseWriter, r *http.Request) {
 		s.draftErr(w, r, id, err)
 		return
 	}
+	s.releaseDraft(w, r, id)
+}
+
+// releaseDraft packs one draft, publishes it, and binds the bare key
+// per rendered type — the work behind both doors. A draft the pack
+// refuses — no built module, a manifest the registry would refuse —
+// is a 400 with pack's own sentence. A registry that refuses the
+// publish answers through: its status, its reason. A registry that
+// does not answer is a 502, as the bindings proxy answers one.
+func (s *site) releaseDraft(w http.ResponseWriter, r *http.Request, id string) {
+	var (
+		req  draftPublishRequest
+		p    pack.Package
+		m    uireg.Manifest
+		bs   []uireg.Binding
+		tgz  []byte
+		body []byte
+		err  error
+	)
 	r.Body = http.MaxBytesReader(w, r.Body, draftMaxBytes)
 	if body, err = io.ReadAll(r.Body); err != nil {
 		s.fail(w, r, http.StatusBadRequest, fmt.Errorf("reading the body: %w", err))

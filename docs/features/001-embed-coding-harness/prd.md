@@ -23,7 +23,9 @@ decisions say what would move them. Built 2026-11-28, as phase 2 of
 and the build route is `go/idecmd/build.go`. The Solid-transform open
 of section 3.2 settled on its first rung (the evidence is there), and
 questions 1 and 2 are answered under section 1. Tests in the loop
-stays open.
+settled 2026-11-28, in 010's phase 5: no test runner in the edit loop;
+the checks route and the preview carry the contract, and the tick
+under "tests in the loop" holds the reasons.
 
 ## Decisions at a glance
 
@@ -73,10 +75,31 @@ stays open.
 
 ### tests in the loop
 
-- [ ] **open** — a test runner in the page, the build route running
-      Vitest, or no tests in the builder. The kb's section on test
-      harnesses informs it; the cost of "no tests" is named in
-      overview section 4. Decide before 002 ships a publish button.
+- [x] **no test runner in the edit loop; the contract checks stand in
+      for it** (settled in the 010 run; review). The agent surface's
+      checks route ([003](../003-agent-harness/prd.md) section 2, built
+      as 010 phase 5) runs the static side of the contract on each
+      read: the manifest's shape, the declared api against the page's
+      major, the last build's cleanliness, a text check that the built
+      module names `veditor` and a default export, and a pack
+      rehearsal — the same refusals the publish door would give,
+      readable before it. The page's preview executes the real
+      contract (digest, default export, `veditor`, api) on every
+      build. What does not run is the scaffold's
+      `test/component.test.tsx`: Vitest needs Node, and the binary
+      embeds no JS runtime — the same fact that put the Solid
+      transform in the page (section 3.2). The scaffold's own `task
+      test` remains where tests run, on a fetched or generated
+      directory. The cost of "no tests" named in overview section 4
+      stands, narrowed by the checks route; a test runner in the loop
+      returns the day the binary carries a JS runtime, and not before.
+- [ ] a test runner in the page — Vitest does not run as page bytes,
+      and a browser test harness would be a second dialect beside the
+      scaffold's
+- [ ] the build route running Vitest — a Node toolchain behind a Go
+      route breaks the one-binary story for one check
+- [ ] no tests and no checks — the publish door then refuses what a
+      cheaper read could have named earlier
 
 ## 1. What this feature must answer
 

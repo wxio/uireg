@@ -13,10 +13,14 @@ component where the registry is.
 [`../../kb/in-app-code-harness.md`](../../kb/in-app-code-harness.md)
 surveys how the world's tools wire this loop.
 
-**Status.** Not started. Written 2026-11-26, as a stub. The shape
-below leans on the kb's survey; the first decision — what kind of
-surface — is the one to settle first, and the kb's findings may move
-its tick.
+**Status.** Written 2026-11-26, as a stub; the shape below leans on
+the kb's survey. The HTTP half of the surface landed 2026-11-28, as
+phase 5 of [010-ide-mcp](../010-ide-mcp/plan.md): the routes of
+section 2 over the IDE service's drafts, with the release operation
+apart and denied by default (`--allow-release` opens it; the builder
+page's own publish door is separate and unaffected). Question 1 below
+is attempted and recorded (attempted in the 010 run; scripted).
+Questions 2 to 4 stay open; the MCP wrapper is 010's phase 6.
 
 ## Decisions at a glance
 
@@ -73,6 +77,30 @@ the rules a component must not break — is served as part of the
 surface, so every agent reads the same rules the generated directory
 carries.
 
+**As built (010 phase 5).** The files, the build and the artifacts
+are the draft routes the builder page already drives; the rest is
+`go/idecmd/agent.go`. Where this section left a shape open, the
+smallest stands, each noted to review:
+
+| route                           | the shape chosen                                      |
+|---------------------------------|-------------------------------------------------------|
+| `GET …/drafts/{id}/errors.json` | the last build's list, 001's one shape; `[]` if clean |
+| `GET …/drafts/{id}/render.json` | the declared renders and the build's state; `dom` is  |
+|                                 | null — the binary runs no JS (question 2 open)        |
+| `GET …/drafts/{id}/checks.json` | static contract checks: manifest, api, build,         |
+|                                 | a veditor text check, a pack rehearsal. No test       |
+|                                 | runner: 001's tests-in-the-loop tick holds the why    |
+| `GET /v1/context.json`          | registry, host package, api, Solid range, the bound   |
+|                                 | type names (best effort), the rules path              |
+| `GET /v1/rules.md`              | the scaffold's `AGENTS.md`, rendered server-side      |
+| `POST …/drafts/{id}/release`    | 403 unless the service runs with `--allow-release`    |
+
+The release denial answers before the draft is looked up, so a caller
+without the right learns nothing about the store. The page's publish
+route does not read the flag: a person's button is the person's
+trigger, which is the allowlist split this feature's last decision
+asked for.
+
 ## 3. The holes this opens
 
 Each goes to the host PRD's section 13 when built, named here first:
@@ -95,6 +123,39 @@ Each goes to the host PRD's section 13 when built, named here first:
 1. Can an off-the-shelf agent harness, given only the surface and the
    served rules, take the scaffold's blank to a publishable component
    — and what did it need that the surface lacked?
+
+   **Attempted 2026-11-28 (attempted in the 010 run; scripted).** The
+   harness was a scripted client, not a model:
+   `TestAgentScriptedHarness` in `go/idecmd/agent_test.go` plays the
+   loop over the real routes and a real registry — rules → context →
+   the blank → a draft → build → read the errors → fix → checks pass
+   → release denied → release with the flag, landed and bound. No LLM
+   ran, so this is the floor under the question, not its answer: a
+   model-driven attempt remains to run against the same surface.
+
+   What worked, end to end: the served rules and the context give the
+   constraints up front; the draft CRUD, the build and the one error
+   shape carry the iterate loop; the checks name the publish door's
+   refusals before the door; the release denial held both ways.
+
+   What the surface lacked, found by the script:
+
+   1. **A Solid transform.** The blank's `src/index.tsx` cannot build
+      through the surface alone: the build route refuses an
+      untransformed `.tsx` by design (001 section 3.2 — the transform
+      is `@babel/standalone` + `babel-preset-solid`, in the page). An
+      agent harness must run the transform itself, which means Node
+      at hand, or author pre-transformed JavaScript against the
+      refusal's sentence. The script stood the page's transform in
+      with the committed fixtures. This is the one step between the
+      blank and publishable that the surface does not carry.
+   2. **A render signal.** `render.json` answers the declared renders
+      and the build's state, and no DOM — the binary runs no
+      JavaScript. A harness that wants to see what it drew must drive
+      the page or a browser; question 2 is still the open question.
+   3. **Test execution.** The checks are static; the scaffold's own
+      `test/component.test.tsx` runs only where Node is (001's
+      tests-in-the-loop tick holds the reasoning).
 2. Is a serialized render enough signal for visual iteration, or does
    the loop stall without a screenshot?
 3. What does the MCP wrapper cost in the binary, in bytes and in

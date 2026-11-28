@@ -15,12 +15,13 @@ that lands it. Each phase names the PRD that argues it: 001, 002 and
 - [x] Read 001, 002 and 003 whole: their decisions are this plan's
       inputs, and two of 001's are open. Read whole 2026-11-28, before
       phase 1; their ticks stand as written.
-- [~] 001's Solid-transform open (its section 3.2) is settled inside
+- [x] 001's Solid-transform open (its section 3.2) is settled inside
       phase 2, in its order to try — done 2026-11-28, on the first
-      rung. Tests-in-the-loop is still open; it was to settle before
-      phase 4 shipped a publish door, and phase 4 shipped the door
-      2026-11-28 with it unsettled. The question stays open in 001,
-      named in the run's report for the user to place.
+      rung. Tests-in-the-loop settled 2026-11-28, in phase 5, one
+      phase after the door it was to precede: no test runner in the
+      edit loop; the checks route and the preview carry the contract.
+      001's tick holds the reasons, marked "(settled in the 010 run;
+      review)".
 
 ## Phase 1 — the skeleton [prd 1]
 
@@ -125,15 +126,32 @@ that lands it. Each phase names the PRD that argues it: 001, 002 and
 
 ## Phase 5 — the agent surface [003]
 
-- [ ] The routes of 003 section 2 over the drafts: files, build,
-      errors, render, checks, context, the served rules.
-- [ ] The release operation apart, denied by default.
+- [x] The routes of 003 section 2 over the drafts: files, build,
+      errors, render, checks, context, the served rules. Landed
+      2026-11-28 in `go/idecmd/agent.go`; files, build and artifacts
+      were phase 4's routes already. The open shapes chosen small,
+      noted in 003 section 2 "As built": errors is the last build's
+      list in 001's one shape; render answers the declared renders
+      and the build's state with `dom: null` — the binary runs no JS;
+      checks is the static contract — manifest, api, build, a veditor
+      text check, a pack rehearsal — and no test runner, per 001's
+      settled tick; context is `/v1/context.json`; the rules are the
+      scaffold's AGENTS.md at `/v1/rules.md`.
+- [x] The release operation apart, denied by default.
+      `POST /v1/drafts/{id}/release` answers 403 before it looks the
+      draft up, unless the service runs with `--allow-release`. The
+      page's publish door does not read the flag. The denial is
+      tested both ways in `go/idecmd/agent_test.go`.
 
 **Done when**
 
-- [ ] 003's question 1 is attempted and recorded there: an
+- [x] 003's question 1 is attempted and recorded there: an
       off-the-shelf harness takes the blank to publishable, and what
-      it lacked is listed.
+      it lacked is listed. Attempted 2026-11-28, scripted and not
+      model-driven — `TestAgentScriptedHarness` plays the harness
+      over the real routes — and recorded under 003's question 1,
+      with the lacks listed: a Solid transform, a render signal with
+      a DOM, test execution.
 
 ## Phase 6 — the MCP transport [prd 3]
 

@@ -124,7 +124,7 @@ func Build(dir string) (Package, error) {
 	if cfg, err = ReadConfig(dir); err != nil {
 		return out, err
 	}
-	if err = checkConfig(cfg); err != nil {
+	if err = CheckConfig(cfg); err != nil {
 		return out, err
 	}
 	out.Files = map[string][]byte{}
@@ -179,10 +179,12 @@ func Build(dir string) (Package, error) {
 	return out, nil
 }
 
-// checkConfig refuses a uireg.json the registry would refuse. The name
+// CheckConfig refuses a uireg.json the registry would refuse. The name
 // and the version go through the store's own checks, so `uireg pack`
-// and `uireg serve` agree about both.
-func checkConfig(cfg Config) error {
+// and `uireg serve` agree about both. The IDE service's checks route
+// runs it apart from a build, so an agent reads the refusal before the
+// release door does.
+func CheckConfig(cfg Config) error {
 	var err error
 	if err = registry.CheckName(cfg.Name); err != nil {
 		return fmt.Errorf("%s: %w", ConfigFile, err)

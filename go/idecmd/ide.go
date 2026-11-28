@@ -103,6 +103,7 @@ type Cmd struct {
 	Root                     string `opts:"short=-,env=UIREG_IDE_ROOT" help:"The drafts directory: one sub-directory per draft, the file set plus the last build (010 prd section 2). It is made by the first write. Each draft is inspectable, plain files in uireg pack's own layout."`
 	HostPackage              string `opts:"name=host-package,short=-,env=UIREG_HOST_PACKAGE" help:"The host page's import map key a scaffolded component imports its types from, as @acme/adl-ui. The blank door's GET /v1/scaffold.json renders the scaffold's sample against it. The default is the placeholder @host/adl-ui, because the name belongs to the host page and not to this repository."`
 	InsecureAnyoneMayPublish bool   `opts:"name=insecure-anyone-may-publish,short=-" help:"Listen on an address that is not loopback. There is no auth: every person and every program that reaches the port may edit, build and run code here, and the service's client can publish to its registry. Do not give it on a shared network."`
+	AllowRelease             bool   `opts:"name=allow-release,short=-" help:"Open the agent surface's release door: POST /v1/drafts/{id}/release may then publish and bind through the service's client. Without the flag the route answers 403 — release is a right the agent's edit loop does not hold (003's publish-rights decision). The page's own publish door does not read this flag."`
 }
 
 // New carries the defaults. 8101 is the first free port above the
@@ -144,6 +145,7 @@ func (c *Cmd) run(ctx context.Context, logger *log.Logger, ready chan<- string) 
 		return err
 	}
 	s = openSite(cl, c.HostPackage, c.Root, logger)
+	s.allowRelease = c.AllowRelease
 	if ln, err = net.Listen("tcp", c.Addr); err != nil {
 		return fmt.Errorf("listening on %s: %w", c.Addr, err)
 	}
@@ -159,6 +161,11 @@ func (c *Cmd) run(ctx context.Context, logger *log.Logger, ready chan<- string) 
 		logger.Printf("the drafts root: %s (one directory per draft, plain files; made by the first write)", c.Root)
 	} else {
 		logger.Printf("no --root given; the draft routes answer 503 until one is")
+	}
+	if c.AllowRelease {
+		logger.Printf("release is open: POST /v1/drafts/{id}/release may publish (--allow-release)")
+	} else {
+		logger.Printf("release is denied: POST /v1/drafts/{id}/release answers 403 without --allow-release; the page's publish door is apart")
 	}
 	if !s.built {
 		logger.Printf("the page was not built; every page route answers the placeholder. Run: task ide:site, then task build")
@@ -247,6 +254,10 @@ type site struct {
 	// drafts is the draft store under `--root`, or nil where the flag
 	// was emptied; the draft routes then answer 503 and name it.
 	drafts *draftStore
+	// allowRelease opens the agent surface's release door. It is false
+	// unless `--allow-release` was given: release is denied by default,
+	// 003's publish-rights decision.
+	allowRelease bool
 	// logger takes one line per refusal and per placeholder answer.
 	// nil logs nothing.
 	logger *log.Logger
@@ -333,7 +344,8 @@ func hashMember(fsys fs.FS, name string) (string, bool) {
 
 // mux is the whole service today: the config route, the bindings read,
 // the build route, the blank door's scaffold, the draft store and its
-// publish door, and the page under everything else.
+// publish door, the agent surface of 003, and the page under
+// everything else.
 func (s *site) mux() *http.ServeMux {
 	var mux = http.NewServeMux()
 	mux.HandleFunc("GET "+configPath, s.serveConfig)
@@ -351,6 +363,14 @@ func (s *site) mux() *http.ServeMux {
 	mux.HandleFunc("GET /v1/drafts/{id}/build.json", s.withDrafts(s.serveDraftBuildRecord))
 	mux.HandleFunc("GET /v1/drafts/{id}/build/{member}", s.withDrafts(s.serveDraftArtifact))
 	mux.HandleFunc("POST /v1/drafts/{id}/publish", s.withDrafts(s.serveDraftPublish))
+	// The agent surface, 003 section 2; agent.go holds the handlers,
+	// and the release door is denied without `--allow-release`.
+	mux.HandleFunc("GET /v1/drafts/{id}/errors.json", s.withDrafts(s.serveDraftErrors))
+	mux.HandleFunc("GET /v1/drafts/{id}/render.json", s.withDrafts(s.serveDraftRender))
+	mux.HandleFunc("GET /v1/drafts/{id}/checks.json", s.withDrafts(s.serveDraftChecks))
+	mux.HandleFunc("POST /v1/drafts/{id}/release", s.withDrafts(s.serveDraftRelease))
+	mux.HandleFunc("GET "+contextPath, s.serveContext)
+	mux.HandleFunc("GET "+rulesPath, s.serveRules)
 	mux.HandleFunc("GET /", s.page)
 	return mux
 }
