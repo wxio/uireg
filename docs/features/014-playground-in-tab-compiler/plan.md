@@ -119,13 +119,13 @@ Turn parsed modules into `sys.adlast.Module` maps that match `adlc`.
 
 Unlock the playground source pane and retire build-time AST imports.
 
-- [ ] Update `web/playground/src/samples.ts` to import raw `.adl`
+- [x] Update `web/playground/src/samples.ts` to import raw `.adl`
       sources alone (`{ title, source, decl }`) and drop the
       `*-ast.json` imports from the runtime bundle.
-- [ ] Update `web/playground/src/form.ts` to build `FormState` and
+- [x] Update `web/playground/src/form.ts` to build `FormState` and
       extract non-`sys.*` type names directly from compiled
       `ModuleMap` values (no prebuilt `sample.ast`).
-- [ ] Update `web/playground/src/App.tsx` and `playground.module.css`:
+- [x] Update `web/playground/src/App.tsx` and `playground.module.css`:
       - replace `<pre data-part="source">` with an editable monospace
         `<textarea data-part="source" spellcheck={false}>`;
       - remove `<p data-part="source-note">` (the read-only message)
@@ -143,7 +143,7 @@ Unlock the playground source pane and retire build-time AST imports.
         so edits that do not change type names do not re-fetch
         `/v1/resolve`, while adding or annotating a bound type loads
         its component live.
-- [ ] Update and expand `web/playground/test/playground.test.tsx`:
+- [x] Update and expand `web/playground/test/playground.test.tsx`:
       - confirm the read-only notice text is absent;
       - test live editing: keystroke enters `waiting`, valid edit
         draws the new fields and updates `ValuePane`, syntax error
@@ -157,9 +157,9 @@ Unlock the playground source pane and retire build-time AST imports.
 
 **Done when**
 
-- [ ] `task web:test`, `task web:typecheck`, `task web:build`,
+- [x] `task web:test`, `task web:typecheck`, `task web:build`,
       `task playground:site` and `task build` all pass.
-- [ ] `git grep "read-only until the in-tab compiler lands" web/`
+- [x] `git grep "read-only until the in-tab compiler lands" web/`
       returns nothing.
 
 ## Phase 5 — the close

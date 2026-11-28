@@ -1,26 +1,148 @@
 // The page, in jsdom.
 //
-// Three claims, from the plan: the walk draws each sample; the value
-// pane follows the form; the does-not-compile state renders its
-// line. The waiting state cannot show while the samples compile at
-// build time, so its test drives the pane directly -- the state
-// stays in the code, and so does its proof.
+// Proves the in-tab compiler loop: samples compile directly from raw
+// `.adl` source; the source pane is an editable `<textarea>` with no
+// read-only notice; typing hits `waiting`, then `failed` or live
+// `form`; the value pane stays bound to the active form across swaps
+// and edits; the declaration picker switches and survives edits; and
+// live registry resolution loads components for bound types and
+// `@CustomRenderer` annotations without re-fetching on field-only
+// edits.
 
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, waitFor } from '@solidjs/testing-library';
 import type { JSX } from 'solid-js';
-import type { RemoteComponent } from '@uireg/adl-ui/model';
+import { compileAdl } from '@uireg/adl-ui/compiler';
+import type { ModuleMap, RemoteComponent } from '@uireg/adl-ui/model';
 import { App } from '../src/App';
 import { FormPane } from '../src/FormPane';
 import { ValuePane } from '../src/ValuePane';
-import { formStateOf, sampleTypes, statusText, type FormState } from '../src/form';
-import { sha256Hex, type LoadedComponent, type LoaderDeps, type WireAnswer } from '../src/loader';
+import {
+  customRendererKeys,
+  formStateOf,
+  moduleTypes,
+  renderableDecls,
+  statusText,
+  type FormState,
+} from '../src/form';
+import {
+  sha256Hex,
+  type LoadedComponent,
+  type LoaderDeps,
+  type WireAnswer,
+  type WireManifest,
+} from '../src/loader';
 import { samples } from '../src/samples';
+
+function compileOrThrow(source: string): { modules: ModuleMap; requested: string[] } {
+  const result = compileAdl(source);
+  if (!result.ok) throw new Error(`sample failed to compile: ${result.error}`);
+  return { modules: result.modules, requested: result.requested };
+}
+
+function makeGeolocComponent(tag = 'geoloc'): RemoteComponent<JSX.Element> {
+  return {
+    api: '1',
+    renders: [
+      { moduleName: 'ui_cust_comp', name: 'Geoloc' },
+      { moduleName: 'demo', name: 'Geoloc' },
+    ],
+    keys: ['geoloc'],
+    veditor: () => ({
+      initialState: { lat: '0', long: '0' },
+      stateFromValue: (v: unknown) => {
+        const g = v as { lat: number; long: number };
+        return { lat: String(g.lat), long: String(g.long) };
+      },
+      valueFromState: (s: unknown) => {
+        const g = s as { lat: string; long: string };
+        return { isValid: true, value: { lat: Number(g.lat), long: Number(g.long) } };
+      },
+      update: (s) => s,
+      render: () => <div data-remote-component={tag}>loaded geoloc</div>,
+    }),
+  };
+}
+
+async function makeMockGeolocRegistry(tag = 'geoloc'): Promise<{
+  deps: LoaderDeps;
+  resolveCalls: string[];
+}> {
+  const componentText = 'export default {};';
+  const digest = await sha256Hex(new TextEncoder().encode(componentText));
+  const geolocComponent = makeGeolocComponent(tag);
+  const manifest: WireManifest = {
+    name: 'ui_cust_comp.Geoloc',
+    version: '1.1.0',
+    summary: '',
+    api: '1',
+    renders: [
+      { moduleName: 'ui_cust_comp', name: 'Geoloc' },
+      { moduleName: 'demo', name: 'Geoloc' },
+    ],
+    keys: ['geoloc'],
+    peers: ['solid-js'],
+    jsModule: {
+      path: 'component.js',
+      sha256: digest,
+      size: componentText.length,
+    },
+    styles: { nothing: null },
+    adl: [],
+  };
+
+  const resolveCalls: string[] = [];
+  const deps: LoaderDeps = {
+    fetch: async (input) => {
+      const url = String(input);
+      if (url.includes('/v1/resolve?')) {
+        resolveCalls.push(url);
+        const base = url.split('/v1/resolve')[0];
+        const params = new URL(url).searchParams.getAll('type');
+        const hits = [];
+        for (const t of params) {
+          if (t === 'ui_cust_comp.Geoloc' || t === 'demo.Geoloc') {
+            const dot = t.lastIndexOf('.');
+            hits.push({
+              typeName: { moduleName: t.slice(0, dot), name: t.slice(dot + 1) },
+              key: t,
+              component: 'ui_cust_comp.Geoloc',
+              version: '1.1.0',
+              manifest,
+            });
+          }
+        }
+        const answer: WireAnswer = { base: `${base}/v1/c/`, hits };
+        return new Response(JSON.stringify(answer), { status: 200 });
+      }
+      if (url.endsWith('/v1/index.json')) {
+        return new Response(
+          JSON.stringify({
+            components: [
+              { name: 'ui_cust_comp.Geoloc', versions: ['1.1.0'], stores: ['disk'] },
+            ],
+          }),
+          { status: 200 },
+        );
+      }
+      if (url.endsWith('/ui_cust_comp.Geoloc/1.1.0/manifest.json')) {
+        return new Response(JSON.stringify(manifest), { status: 200 });
+      }
+      if (url.endsWith('/component.js')) {
+        return new Response(componentText, { status: 200 });
+      }
+      return new Response('not found', { status: 404 });
+    },
+    importModule: async () => ({ default: geolocComponent }),
+  };
+  return { deps, resolveCalls };
+}
 
 describe('the samples', () => {
   for (const sample of samples) {
-    it(`the walk draws ${sample.decl}`, () => {
-      const state = formStateOf(sample);
+    it(`compiles and draws ${sample.decl} from raw ADL source`, () => {
+      const { modules } = compileOrThrow(sample.source);
+      const state = formStateOf(modules, sample.decl);
       expect(state.kind).toBe('form');
       const { container } = render(() => <FormPane state={state} />);
       expect(container.querySelector('[data-part="form-status"]')?.textContent).toBe(
@@ -31,17 +153,31 @@ describe('the samples', () => {
   }
 
   it('labels the geoloc form from its fields', () => {
-    const { container } = render(() => <FormPane state={formStateOf(samples[0])} />);
+    const { modules } = compileOrThrow(samples[0].source);
+    const { container } = render(() => (
+      <FormPane state={formStateOf(modules, samples[0].decl)} />
+    ));
     const labels = [...container.querySelectorAll('label')].map((l) => l.textContent);
     expect(labels).toEqual(['Lat', 'Long']);
   });
 
   it('a declaration the AST does not hold fails rather than drawing', () => {
-    const state = formStateOf({ ...samples[0], decl: 'ui_cust_comp.Missing' });
+    const { modules } = compileOrThrow(samples[0].source);
+    const state = formStateOf(modules, 'ui_cust_comp.Missing');
     expect(state).toEqual({
       kind: 'failed',
       message: 'ui_cust_comp.Missing is not in the compiled AST',
     });
+  });
+
+  it('filters generic declarations out of renderableDecls', () => {
+    const { modules, requested } = compileOrThrow(`
+      module m {
+        struct Box<T> { T item; };
+        struct Plain { String name; };
+      };
+    `);
+    expect(renderableDecls(modules, requested).map((c) => c.key)).toEqual(['m.Plain']);
   });
 });
 
@@ -49,7 +185,7 @@ describe('a loaded component draws its type', () => {
   const fake: RemoteComponent<JSX.Element> = {
     api: '1',
     renders: [{ moduleName: 'ui_cust_comp', name: 'Geoloc' }],
-    keys: [],
+    keys: ['geoloc'],
     veditor: () => ({
       initialState: null,
       stateFromValue: () => null,
@@ -69,21 +205,44 @@ describe('a loaded component draws its type', () => {
   ];
 
   it('replaces the built-in widgets for the type it renders', () => {
-    const state = formStateOf(samples[0], loaded);
+    const { modules } = compileOrThrow(samples[0].source);
+    const state = formStateOf(modules, samples[0].decl, loaded);
     expect(state.kind).toBe('form');
     const { container } = render(() => <FormPane state={state} />);
     expect(container.querySelector('[data-remote-component="fake"]')).not.toBeNull();
     expect(container.querySelector('[data-field="lat"]')).toBeNull();
   });
 
+  it('matches @CustomRenderer on a user struct by key', () => {
+    const { modules, requested } = compileOrThrow(`
+      module custom {
+        import common.ui.CustomRenderer;
+        @CustomRenderer "geoloc"
+        struct Pin {
+          Double lat;
+          Double long;
+        };
+      };
+    `);
+    expect(customRendererKeys(modules, requested)).toEqual(['geoloc']);
+    const state = formStateOf(modules, 'custom.Pin', loaded);
+    expect(state.kind).toBe('form');
+    const { container } = render(() => <FormPane state={state} />);
+    expect(container.querySelector('[data-remote-component="fake"]')).not.toBeNull();
+  });
+
   it('leaves a sample that lacks the type to the built-in widgets', () => {
-    const { container } = render(() => <FormPane state={formStateOf(samples[2], loaded)} />);
+    const { modules } = compileOrThrow(samples[2].source);
+    const { container } = render(() => (
+      <FormPane state={formStateOf(modules, samples[2].decl, loaded)} />
+    ));
     expect(container.querySelector('[data-remote-component="fake"]')).toBeNull();
     expect(container.querySelector('[data-field="reference"]')).not.toBeNull();
   });
 
-  it('asks the registry for the sample’s own types and not the runtime’s', () => {
-    const types = sampleTypes(samples[2]);
+  it('asks the registry for the compiled module’s own types and not the runtime’s', () => {
+    const { modules } = compileOrThrow(samples[2].source);
+    const types = moduleTypes(modules);
     expect(types).toContain('demo.Order');
     expect(types).toContain('demo.Address');
     expect(types.some((t) => t.startsWith('sys.'))).toBe(false);
@@ -124,7 +283,8 @@ describe('the value pane follows the form', () => {
   });
 
   it('catches a throwing toJson and reports invalid instead of aborting render', () => {
-    const base = formStateOf(samples[0]);
+    const { modules } = compileOrThrow(samples[0].source);
+    const base = formStateOf(modules, samples[0].decl);
     expect(base.kind).toBe('form');
     if (base.kind !== 'form') return;
     const state: FormState = {
@@ -248,77 +408,9 @@ describe('the value pane follows the form', () => {
   });
 
   it('updates live when switching from a loaded valid Geoloc component to demo.Order', async () => {
-    const componentText = 'export default {};';
-    const digest = await sha256Hex(new TextEncoder().encode(componentText));
-    const geolocComponent: RemoteComponent<JSX.Element> = {
-      api: '1',
-      renders: [{ moduleName: 'ui_cust_comp', name: 'Geoloc' }],
-      keys: ['geoloc'],
-      veditor: () => ({
-        initialState: { lat: '0', long: '0' },
-        stateFromValue: (v: unknown) => {
-          const g = v as { lat: number; long: number };
-          return { lat: String(g.lat), long: String(g.long) };
-        },
-        valueFromState: (s: unknown) => {
-          const g = s as { lat: string; long: string };
-          return { isValid: true, value: { lat: Number(g.lat), long: Number(g.long) } };
-        },
-        update: (s) => s,
-        render: () => <div data-remote-component="geoloc">loaded geoloc</div>,
-      }),
-    };
+    const { deps } = await makeMockGeolocRegistry('geoloc');
 
-    const loaderDeps: LoaderDeps = {
-      fetch: async (input) => {
-        const url = String(input);
-        if (url.includes('/v1/resolve?') && url.includes('ui_cust_comp.Geoloc')) {
-          const base = url.split('/v1/resolve')[0];
-          const answer: WireAnswer = {
-            base: `${base}/v1/c/`,
-            hits: [
-              {
-                typeName: { moduleName: 'ui_cust_comp', name: 'Geoloc' },
-                key: 'ui_cust_comp.Geoloc',
-                component: 'ui_cust_comp.Geoloc',
-                version: '1.1.0',
-                manifest: {
-                  name: 'ui_cust_comp.Geoloc',
-                  version: '1.1.0',
-                  summary: '',
-                  api: '1',
-                  renders: [{ moduleName: 'ui_cust_comp', name: 'Geoloc' }],
-                  keys: ['geoloc'],
-                  peers: ['solid-js'],
-                  jsModule: {
-                    path: 'component.js',
-                    sha256: digest,
-                    size: componentText.length,
-                  },
-                  styles: { nothing: null },
-                  adl: [],
-                },
-              },
-            ],
-          };
-          return new Response(JSON.stringify(answer), { status: 200 });
-        }
-        if (url.includes('/v1/resolve?')) {
-          const base = url.split('/v1/resolve')[0];
-          return new Response(JSON.stringify({ base: `${base}/v1/c/`, hits: [] }), { status: 200 });
-        }
-        if (url.endsWith('/v1/index.json')) {
-          return new Response(JSON.stringify({ components: [] }), { status: 200 });
-        }
-        if (url.endsWith('/component.js')) {
-          return new Response(componentText, { status: 200 });
-        }
-        return new Response('not found', { status: 404 });
-      },
-      importModule: async () => ({ default: geolocComponent }),
-    };
-
-    const { container } = render(() => <App loaderDeps={loaderDeps} />);
+    const { container } = render(() => <App loaderDeps={deps} />);
     const picker = container.querySelector<HTMLSelectElement>('[data-part="picker"]');
     const pre = (): Element | null => container.querySelector('[data-part="value"]');
 
@@ -400,7 +492,7 @@ describe('the value pane follows the form', () => {
   });
 });
 
-describe('the face of the page, PRD section 3', () => {
+describe('the face of the page', () => {
   it('states the not-a-sandbox warning', () => {
     const { container } = render(() => <App />);
     const warning = container.querySelector('[data-part="warning"]');
@@ -416,19 +508,28 @@ describe('the face of the page, PRD section 3', () => {
     expect(line?.textContent).toContain('http://127.0.0.1:8099');
     expect(line?.textContent).toContain('?registry=');
   });
+
+  it('renders an editable textarea with no read-only notice', () => {
+    const { container } = render(() => <App />);
+    const source = container.querySelector('[data-part="source"]');
+    expect(source?.tagName).toBe('TEXTAREA');
+    expect(source?.getAttribute('spellcheck')).toBe('false');
+    expect(container.querySelector('[data-part="source-note"]')).toBeNull();
+    expect(container.textContent).not.toMatch(/read-only/i);
+  });
 });
 
 describe('the picker', () => {
-  it('changes the source pane and the form with it', () => {
+  it('changes the source textarea and compiles the form immediately', () => {
     const { container } = render(() => <App />);
     const picker = container.querySelector<HTMLSelectElement>('[data-part="picker"]');
+    const source = container.querySelector<HTMLTextAreaElement>('[data-part="source"]');
     expect(picker).not.toBeNull();
+    expect(source).not.toBeNull();
 
     fireEvent.change(picker as HTMLSelectElement, { target: { value: '2' } });
 
-    expect(container.querySelector('[data-part="source"]')?.textContent).toContain(
-      'module demo',
-    );
+    expect((source as HTMLTextAreaElement).value).toContain('module demo');
     expect(container.querySelector('[data-part="form-status"]')?.textContent).toBe(
       'drawn from the ADL source',
     );
@@ -436,7 +537,284 @@ describe('the picker', () => {
   });
 });
 
-describe('the three states, PRD section 2', () => {
+describe('live editing in the source pane', () => {
+  it('enters waiting on keystroke, draws edited fields, reports syntax errors, and recovers', async () => {
+    const { container } = render(() => <App quietMs={15} />);
+    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
+    const status = (): Element | null => container.querySelector('[data-part="form-status"]');
+    const val = (): Element | null => container.querySelector('[data-part="value"]');
+
+    // Edit source to add a `label` field.
+    const edited = `
+module notes {
+  struct Note {
+    String title;
+    Int32 priority = 1;
+  };
+};
+`;
+    fireEvent.input(textarea, { target: { value: edited } });
+
+    // Immediately enters `waiting` and clears ValuePane.
+    expect(status()?.getAttribute('data-state')).toBe('waiting');
+    expect(status()?.textContent).toBe('waiting for the compiler…');
+    expect(val()?.getAttribute('data-state')).toBe('empty');
+
+    // After quiet period, form draws the new fields and ValuePane updates live.
+    await waitFor(() => {
+      expect(status()?.getAttribute('data-state')).toBe('form');
+      expect(container.querySelector('[data-field="title"]')).not.toBeNull();
+      expect(container.querySelector('[data-field="priority"]')).not.toBeNull();
+    });
+    fireEvent.input(container.querySelector('[data-field="title"] input') as HTMLInputElement, {
+      target: { value: 'hello' },
+    });
+    expect(val()?.getAttribute('data-state')).toBe('value');
+    expect(JSON.parse(val()?.textContent ?? '')).toEqual({ title: 'hello', priority: 1 });
+
+    // Break syntax: enters `waiting`, then `failed` with line:col message and clears ValuePane.
+    fireEvent.input(textarea, { target: { value: 'module notes { struct Broken { String }; };' } });
+    expect(status()?.getAttribute('data-state')).toBe('waiting');
+
+    await waitFor(() => {
+      expect(status()?.getAttribute('data-state')).toBe('failed');
+      expect(status()?.textContent).toBe('the source does not compile');
+      expect(container.querySelector('[data-part="form-line"]')?.textContent).toMatch(/^\d+:\d+:/);
+      expect(val()?.getAttribute('data-state')).toBe('empty');
+      expect(val()?.textContent).toBe('');
+    });
+
+    // Fix syntax: restores `form` and live ValuePane.
+    fireEvent.input(textarea, { target: { value: edited } });
+    await waitFor(() => {
+      expect(status()?.getAttribute('data-state')).toBe('form');
+      expect(container.querySelector('[data-field="title"]')).not.toBeNull();
+    });
+    expect(val()?.getAttribute('data-state')).toBe('value');
+    expect(JSON.parse(val()?.textContent ?? '')).toEqual({ title: '', priority: 1 });
+  });
+
+  it('enters failed with a clear message when there are zero renderable declarations', async () => {
+    const { container } = render(() => <App quietMs={15} />);
+    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
+    const status = (): Element | null => container.querySelector('[data-part="form-status"]');
+    const line = (): Element | null => container.querySelector('[data-part="form-line"]');
+    const val = (): Element | null => container.querySelector('[data-part="value"]');
+
+    // Empty module.
+    fireEvent.input(textarea, { target: { value: 'module empty {};' } });
+    await waitFor(() => {
+      expect(status()?.getAttribute('data-state')).toBe('failed');
+      expect(line()?.textContent).toContain('no type');
+      expect(val()?.getAttribute('data-state')).toBe('empty');
+    });
+
+    // Generic-only module.
+    fireEvent.input(textarea, {
+      target: { value: 'module gen { struct Box<T> { T value; }; };' },
+    });
+    await waitFor(() => {
+      expect(status()?.getAttribute('data-state')).toBe('failed');
+      expect(line()?.textContent).toContain('type parameters');
+      expect(val()?.getAttribute('data-state')).toBe('empty');
+    });
+  });
+
+  it('switches sample immediately even while a debounce timer is pending', async () => {
+    const { container } = render(() => <App quietMs={200} />);
+    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
+    const picker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
+
+    fireEvent.input(textarea, { target: { value: 'module broken {' } });
+    expect(container.querySelector('[data-part="form-status"]')?.getAttribute('data-state')).toBe(
+      'waiting',
+    );
+
+    // Switching samples cancels the timer and compiles `demo.Order` synchronously.
+    fireEvent.change(picker, { target: { value: '2' } });
+    expect(container.querySelector('[data-part="form-status"]')?.getAttribute('data-state')).toBe(
+      'form',
+    );
+    expect(container.querySelector('[data-field="reference"]')).not.toBeNull();
+  });
+});
+
+describe('the declaration picker', () => {
+  it('hides on a single-declaration sample and switches between demo declarations', () => {
+    const { container } = render(() => <App />);
+    const samplePicker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
+
+    // ui_cust_comp.Geoloc has one declaration: no decl-picker.
+    expect(container.querySelector('[data-part="decl-picker"]')).toBeNull();
+
+    // Switch to demo.Order: decl-picker lists Address, Dispatch, Line, Order.
+    fireEvent.change(samplePicker, { target: { value: '2' } });
+    const declPicker = container.querySelector<HTMLSelectElement>('[data-part="decl-picker"]');
+    expect(declPicker).not.toBeNull();
+    const values = [...(declPicker?.querySelectorAll('option') ?? [])].map((o) => o.value);
+    expect(values).toEqual(['demo.Address', 'demo.Dispatch', 'demo.Line', 'demo.Order']);
+    expect(declPicker?.value).toBe('demo.Order');
+
+    // Switch to demo.Address.
+    fireEvent.change(declPicker as HTMLSelectElement, { target: { value: 'demo.Address' } });
+    expect(container.querySelector('[data-field="street"]')).not.toBeNull();
+    expect(container.querySelector('[data-field="reference"]')).toBeNull();
+    expect(JSON.parse(container.querySelector('[data-part="value"]')?.textContent ?? '')).toEqual({
+      street: '',
+      city: '',
+      postcode: '3000',
+    });
+
+    // Switch to demo.Line.
+    fireEvent.change(declPicker as HTMLSelectElement, { target: { value: 'demo.Line' } });
+    expect(container.querySelector('[data-field="sku"]')).not.toBeNull();
+    expect(JSON.parse(container.querySelector('[data-part="value"]')?.textContent ?? '')).toEqual({
+      sku: '',
+      count: 1,
+    });
+
+    // Switch to demo.Dispatch.
+    fireEvent.change(declPicker as HTMLSelectElement, { target: { value: 'demo.Dispatch' } });
+    const select = container.querySelector<HTMLSelectElement>('[data-part="form-box"] select');
+    expect(select).not.toBeNull();
+    fireEvent.change(select as HTMLSelectElement, { target: { value: 'pickup' } });
+    expect(JSON.parse(container.querySelector('[data-part="value"]')?.textContent ?? '')).toBe(
+      'pickup',
+    );
+  });
+
+  it('preserves the chosen declaration across edits and falls back when renamed', async () => {
+    const { container } = render(() => <App quietMs={15} />);
+    const samplePicker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
+    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
+
+    fireEvent.change(samplePicker, { target: { value: '2' } });
+    const declPicker = (): HTMLSelectElement | null =>
+      container.querySelector<HTMLSelectElement>('[data-part="decl-picker"]');
+
+    // Pick demo.Line, then add a field to Line: stays on demo.Line.
+    fireEvent.change(declPicker()!, { target: { value: 'demo.Line' } });
+    const withUnit = samples[2].source.replace(
+      'Word32 count = 1;',
+      'Word32 count = 1;\n  String unit = "each";',
+    );
+    fireEvent.input(textarea, { target: { value: withUnit } });
+
+    await waitFor(() => {
+      expect(declPicker()?.value).toBe('demo.Line');
+      expect(container.querySelector('[data-field="unit"]')).not.toBeNull();
+    });
+
+    // Rename struct Line to ItemLine: falls back to the first renderable decl.
+    const renamed = `
+module custom {
+  struct ItemLine {
+    String sku;
+  };
+  struct Summary {
+    String label;
+  };
+};
+`;
+    fireEvent.input(textarea, { target: { value: renamed } });
+    await waitFor(() => {
+      expect(declPicker()?.value).toBe('custom.ItemLine');
+      expect(container.querySelector('[data-field="sku"]')).not.toBeNull();
+    });
+  });
+});
+
+describe('live registry resolution on edit', () => {
+  it('does not re-fetch /v1/resolve when only fields inside an existing struct change', async () => {
+    const { deps, resolveCalls } = await makeMockGeolocRegistry('geoloc');
+    const { container } = render(() => <App loaderDeps={deps} quietMs={15} />);
+    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-remote-component="geoloc"]')).not.toBeNull();
+    });
+    const callsAfterMount = resolveCalls.length;
+    expect(callsAfterMount).toBeGreaterThan(0);
+
+    // Edit fields of ui_cust_comp.Geoloc without changing type names or @CustomRenderer keys.
+    const edited = samples[0].source.replace('Double long;', 'Double long;\n  String label;');
+    fireEvent.input(textarea, { target: { value: edited } });
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-part="form-status"]')?.getAttribute('data-state')).toBe(
+        'form',
+      );
+      expect(container.querySelector('[data-remote-component="geoloc"]')).not.toBeNull();
+    });
+    expect(resolveCalls.length).toBe(callsAfterMount);
+  });
+
+  it('resolves and loads a bound component live when user-edited ADL introduces a bound type', async () => {
+    const { deps } = await makeMockGeolocRegistry('geoloc');
+    const { container } = render(() => <App loaderDeps={deps} quietMs={15} />);
+    const samplePicker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
+    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
+
+    // Start on demo.Order: no component bound.
+    fireEvent.change(samplePicker, { target: { value: '2' } });
+    await waitFor(() => {
+      expect(container.querySelector('[data-part="no-loaded"]')).not.toBeNull();
+      expect(container.querySelector('[data-remote-component="geoloc"]')).toBeNull();
+    });
+
+    // Add a bound `demo.Geoloc` struct and field on `demo.Order`.
+    const withGeoloc = samples[2].source
+      .replace(
+        'struct Order {',
+        'struct Geoloc {\n  Double lat;\n  Double long;\n};\n\nstruct Order {',
+      )
+      .replace('Maybe<String> note;', 'Maybe<String> note;\n  Geoloc dropoff;');
+
+    fireEvent.input(textarea, { target: { value: withGeoloc } });
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-remote-component="geoloc"]')).not.toBeNull();
+      expect(
+        container.querySelector('[data-part="loaded-line"][data-type="demo.Geoloc"]'),
+      ).not.toBeNull();
+    });
+  });
+
+  it('resolves and loads a component live when user-edited ADL adds @CustomRenderer "geoloc"', async () => {
+    const { deps } = await makeMockGeolocRegistry('geoloc');
+    const { container } = render(() => <App loaderDeps={deps} quietMs={15} />);
+    const samplePicker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
+    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
+
+    // Start on demo.Order: no component bound.
+    fireEvent.change(samplePicker, { target: { value: '2' } });
+    await waitFor(() => {
+      expect(container.querySelector('[data-part="no-loaded"]')).not.toBeNull();
+    });
+
+    // Replace with a custom struct annotated with @CustomRenderer "geoloc".
+    const annotated = `
+module custom {
+  import common.ui.CustomRenderer;
+
+  @CustomRenderer "geoloc"
+  struct Place {
+    Double lat;
+    Double long;
+  };
+};
+`;
+    fireEvent.input(textarea, { target: { value: annotated } });
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-remote-component="geoloc"]')).not.toBeNull();
+      const line = container.querySelector('[data-part="loaded-line"]');
+      expect(line?.textContent).toContain('ui_cust_comp.Geoloc');
+    });
+  });
+});
+
+describe('the three states', () => {
   it('the does-not-compile state renders its line', () => {
     const state: FormState = { kind: 'failed', message: 'demo.adl:7:3: a syntax error' };
     const { container } = render(() => <FormPane state={state} />);
@@ -449,7 +827,7 @@ describe('the three states, PRD section 2', () => {
     expect(container.querySelectorAll('input').length).toBe(0);
   });
 
-  it('the waiting state holds its line, though a build-time compile never shows it', () => {
+  it('the waiting state holds its line', () => {
     const state: FormState = { kind: 'waiting' };
     const { container } = render(() => <FormPane state={state} />);
     expect(container.querySelector('[data-part="form-status"]')?.textContent).toBe(

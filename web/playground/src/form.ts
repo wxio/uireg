@@ -1,27 +1,26 @@
 // The form pane's state: the three states of PRD section 2.
 //
-// Today every sample is compiled at build time, so the waiting state
-// cannot show: the AST is imported, and the form is ready at the
-// first paint. The state stays in the code, because the rule it
-// keeps -- never draw a form the current source does not back --
-// holds either way, and the in-tab compiler of a later phase fills
-// it.
+// The in-tab compiler turns the source pane's text into a `ModuleMap`.
+// This module lists the renderable declarations, extracts the type
+// names and `@CustomRenderer` keys the registry loader needs, and
+// builds the `FormState` directly from the compiled modules.
 
 import {
   CustomRegistry,
+  annotationJson,
   createVEditorFor,
   declChoices,
   jsonBindingFor,
   makeHost,
-  modulesFromJson,
   resolverFromModules,
   typeExprOf,
+  type DeclChoice,
+  type ModuleMap,
   type OVEditor,
   type RemoteComponent,
 } from '@uireg/adl-ui/model';
 import { solidFactory, type SolidElement } from '@uireg/adl-ui/solid';
 import type { LoadedComponent } from './loader';
-import type { Sample } from './samples';
 
 /** The three states of the form pane. */
 export type FormState =
@@ -47,47 +46,95 @@ export function statusText(kind: FormState['kind']): string {
 }
 
 /**
- * Every type the sample's AST declares, as "module.Name", for one
- * resolve. `sys.*` stays out: a registry binds a person's types, and
- * the runtime's own are noise in the ask.
+ * Every renderable declaration in the user-declared modules, sorted by
+ * key. A generic has no standalone form until its type parameters are
+ * given, so it is left out of the declaration picker.
  */
-export function sampleTypes(sample: Sample): string[] {
-  try {
-    const modules = modulesFromJson(sample.ast);
-    return declChoices(modules)
-      .filter((c) => !c.moduleName.startsWith('sys.') && c.moduleName !== 'sys')
-      .map((c) => c.key);
-  } catch {
-    return [];
-  }
+export function renderableDecls(modules: ModuleMap, requested: string[]): DeclChoice[] {
+  return declChoices(modules, requested).filter((c) => c.typeParams.length === 0);
 }
 
 /**
- * The form state a sample compiles to.
+ * Keep the current declaration if it is still in `choices`, otherwise
+ * fall back to the first renderable declaration or `null`.
+ */
+export function pickDecl(choices: DeclChoice[], current: string | null): string | null {
+  if (current !== null && choices.some((c) => c.key === current)) {
+    return current;
+  }
+  return choices[0]?.key ?? null;
+}
+
+/**
+ * Every non-`sys.*` declaration in the compiled AST, as "module.Name",
+ * sorted by key for one resolve. `sys.*` stays out: a registry binds a
+ * person's types, and the runtime's own are noise in the ask.
+ */
+export function moduleTypes(modules: ModuleMap): string[] {
+  return declChoices(modules)
+    .filter((c) => !c.moduleName.startsWith('sys.') && c.moduleName !== 'sys')
+    .map((c) => c.key);
+}
+
+/**
+ * Every `@common.ui.CustomRenderer "<key>"` value declared on a
+ * declaration or field in the non-`sys.*` modules, sorted and unique.
+ */
+export function customRendererKeys(modules: ModuleMap, requested?: string[]): string[] {
+  const names = requested ?? Object.keys(modules);
+  const found = new Set<string>();
+  for (const moduleName of names) {
+    if (moduleName === 'sys' || moduleName.startsWith('sys.') || moduleName === 'common.ui') {
+      continue;
+    }
+    const mod = modules[moduleName];
+    if (mod === undefined) continue;
+    for (const decl of Object.values(mod.decls)) {
+      const onDecl = annotationJson(decl.annotations, 'common.ui', 'CustomRenderer');
+      if (typeof onDecl === 'string' && onDecl !== '') {
+        found.add(onDecl);
+      }
+      if (decl.type_.kind === 'struct_' || decl.type_.kind === 'union_') {
+        for (const field of decl.type_.value.fields) {
+          const onField = annotationJson(field.annotations, 'common.ui', 'CustomRenderer');
+          if (typeof onField === 'string' && onField !== '') {
+            found.add(onField);
+          }
+        }
+      }
+    }
+  }
+  return [...found].sort();
+}
+
+/**
+ * Build the form state for one declaration of a compiled `ModuleMap`.
  *
  * `loaded` is what the loader fetched from the registry: each one is
  * registered with the custom-component hooks — `byType` for every
- * entry of its `renders`, `byAnnotation` on `common.ui.CustomRenderer`
- * for every entry of its `keys` — so the walk draws that type with
- * the component, and everything else with the built-in widgets. With
- * nothing loaded, the form draws as it did before the loader ran.
- *
- * A committed AST compiles, so `failed` here means the checkout is
- * broken -- a hand-edited JSON, or a decl the source lost -- and the
- * page says so rather than drawing a stale form.
+ * entry of its `renders`, and a `common.ui.CustomRenderer` check on
+ * both the field and the referenced declaration for every entry of its
+ * `keys` — so the walk draws matching types with the component, and
+ * everything else with the built-in widgets.
  */
 export function formStateOf(
-  sample: Sample,
+  modules: ModuleMap,
+  decl: string,
   loaded: LoadedComponent<SolidElement>[] = [],
 ): FormState {
   try {
-    const modules = modulesFromJson(sample.ast);
     const resolver = resolverFromModules(modules);
-    const dot = sample.decl.lastIndexOf('.');
-    const moduleName = dot > 0 ? sample.decl.slice(0, dot) : '';
-    const choice = declChoices(modules, [moduleName]).find((c) => c.key === sample.decl);
+    const dot = decl.lastIndexOf('.');
+    const moduleName = dot > 0 ? decl.slice(0, dot) : '';
+    const choice = declChoices(modules, [moduleName]).find((c) => c.key === decl);
     if (choice === undefined) {
-      return { kind: 'failed', message: `${sample.decl} is not in the compiled AST` };
+      return { kind: 'failed', message: `${decl} is not in the compiled AST` };
+    }
+    if (choice.typeParams.length > 0) {
+      return {
+        kind: 'failed',
+        message: `${decl} takes type parameters and has no standalone form`,
+      };
     }
     const typeExpr = typeExprOf(choice);
     const binding = jsonBindingFor(resolver, typeExpr);
@@ -110,9 +157,25 @@ export function formStateOf(
         custom.byType(t.moduleName, t.name, (ctx) => mod.veditor(ctx, host));
       }
       for (const key of mod.keys) {
-        custom.byAnnotation('common.ui', 'CustomRenderer', (ctx, value) =>
-          value === key ? mod.veditor(ctx, host) : null,
-        );
+        custom.addVEditor((ctx) => {
+          const onField =
+            ctx.field === null
+              ? undefined
+              : annotationJson(ctx.field.annotations, 'common.ui', 'CustomRenderer');
+          if (onField !== undefined) {
+            return onField === key ? mod.veditor(ctx, host) : null;
+          }
+          if (ctx.typeExpr.typeRef.kind === 'reference') {
+            const ref = ctx.typeExpr.typeRef.value;
+            const target = modules[ref.moduleName]?.decls[ref.name];
+            const onTarget =
+              target === undefined
+                ? undefined
+                : annotationJson(target.annotations, 'common.ui', 'CustomRenderer');
+            if (onTarget === key) return mod.veditor(ctx, host);
+          }
+          return null;
+        });
       }
     }
 

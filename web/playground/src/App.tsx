@@ -1,26 +1,39 @@
 // The page: the three panes and the bar, controls that stay put.
 //
-//   - the source: the sample's ADL, read-only, with the picker
-//     above it. The pane unlocks the day the in-tab compiler lands
-//     (PRD section 4): an edit that compiles nothing is a lie, so
-//     today there is no edit.
+//   - the source: editable ADL text, seeded by the sample picker and
+//     compiled in the tab by `@uireg/adl-ui/compiler`, with a
+//     declaration picker when the source declares more than one
+//     renderable type.
 //   - the form: what adl-ui's walk builds from the compiled AST,
-//     with each type a registry binds drawn by that registry's
-//     component (src/loader.ts).
+//     with each type or `@CustomRenderer` key a registry binds drawn
+//     by that registry's component (src/loader.ts).
 //   - the value: the form's value, as ADL JSON, live.
 //   - the bar: the registry base, and one line per loaded component
 //     (src/RegistryBar.tsx).
 
 import {
   For,
+  Show,
+  batch,
+  createEffect,
   createMemo,
   createResource,
   createSignal,
+  onCleanup,
   untrack,
   type JSX,
 } from 'solid-js';
 import type { OVEditor, SolidElement, Validated } from '@uireg/adl-ui';
-import { formStateOf, sampleTypes, type FormState } from './form';
+import { compileAdl } from '@uireg/adl-ui/compiler';
+import { declChoices, type DeclChoice, type ModuleMap } from '@uireg/adl-ui/model';
+import {
+  customRendererKeys,
+  formStateOf,
+  moduleTypes,
+  pickDecl,
+  renderableDecls,
+  type FormState,
+} from './form';
 import { loadComponents, type LoaderDeps } from './loader';
 import { configuredRegistry, registryBase } from './registry';
 import { samples } from './samples';
@@ -29,9 +42,14 @@ import { RegistryBar } from './RegistryBar';
 import { ValuePane } from './ValuePane';
 import styles from './playground.module.css';
 
+/** Milliseconds after the last keystroke before the in-tab compiler runs. */
+export const QUIET_MS = 250;
+
 export interface AppProps {
   /** Optional loader dependencies, injected by tests. */
   loaderDeps?: LoaderDeps;
+  /** Debounce delay in milliseconds after a keystroke. Defaults to QUIET_MS (250). */
+  quietMs?: number;
 }
 
 interface TaggedValue {
@@ -39,32 +57,159 @@ interface TaggedValue {
   value: Validated<unknown>;
 }
 
+type CompileState =
+  | { kind: 'waiting' }
+  | { kind: 'failed'; message: string }
+  | { kind: 'compiled'; modules: ModuleMap; requested: string[] };
+
+interface ResolveTarget {
+  types: string[];
+  rendererKeys: string[];
+  signature: string;
+}
+
+function runCompile(text: string): CompileState {
+  const result = compileAdl(text);
+  if (!result.ok) {
+    return { kind: 'failed', message: result.error };
+  }
+  return { kind: 'compiled', modules: result.modules, requested: result.requested };
+}
+
+function targetOf(modules: ModuleMap, requested: string[]): ResolveTarget {
+  const types = moduleTypes(modules);
+  const rendererKeys = customRendererKeys(modules, requested);
+  return {
+    types,
+    rendererKeys,
+    signature: `${types.join(',')}|${rendererKeys.join(',')}`,
+  };
+}
+
 export function App(props: AppProps): JSX.Element {
-  const [picked, setPicked] = createSignal(0);
-  const sample = createMemo(() => samples[picked()]);
+  const initialSample = samples[0];
+  const initialCompiled = runCompile(initialSample.source);
+  const initialDecl =
+    initialCompiled.kind === 'compiled'
+      ? pickDecl(
+          renderableDecls(initialCompiled.modules, initialCompiled.requested),
+          initialSample.decl,
+        )
+      : null;
+  const initialTarget: ResolveTarget =
+    initialCompiled.kind === 'compiled'
+      ? targetOf(initialCompiled.modules, initialCompiled.requested)
+      : { types: [], rendererKeys: [], signature: '|' };
+
+  const [pickedSample, setPickedSample] = createSignal(0);
+  const [source, setSource] = createSignal(initialSample.source);
+  const [compileState, setCompileState] = createSignal<CompileState>(initialCompiled);
+  const [pickedDecl, setPickedDecl] = createSignal<string | null>(initialDecl);
+  const [resolveTarget, setResolveTarget] = createSignal<ResolveTarget>(initialTarget);
   const [emitted, setEmitted] = createSignal<TaggedValue | null>(null);
 
-  // The registry base, PRD section 3: `?registry=` in the page's URL
-  // first, then the service's /config.json, then the fallback. The
-  // bar names it, and the loader asks it.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(timer));
+
+  const updateResolveTarget = (modules: ModuleMap, requested: string[]): void => {
+    const next = targetOf(modules, requested);
+    if (next.signature !== untrack(resolveTarget).signature) {
+      setResolveTarget(next);
+    }
+  };
+
+  // Sample picker: replace source text and compile immediately with no debounce.
+  const onSelectSample = (index: number): void => {
+    clearTimeout(timer);
+    timer = undefined;
+    const next = samples[index];
+    if (next === undefined) return;
+    const compiled = runCompile(next.source);
+    batch(() => {
+      setPickedSample(index);
+      setSource(next.source);
+      setCompileState(compiled);
+      if (compiled.kind === 'compiled') {
+        const nextChoices = renderableDecls(compiled.modules, compiled.requested);
+        setPickedDecl(pickDecl(nextChoices, next.decl));
+        updateResolveTarget(compiled.modules, compiled.requested);
+      } else {
+        setPickedDecl(null);
+      }
+    });
+  };
+
+  // Source textarea: enter `waiting` immediately and debounce the compile.
+  const onSourceInput = (nextText: string): void => {
+    clearTimeout(timer);
+    batch(() => {
+      setSource(nextText);
+      setCompileState({ kind: 'waiting' });
+    });
+    const delay = props.quietMs ?? QUIET_MS;
+    timer = setTimeout(() => {
+      timer = undefined;
+      const compiled = runCompile(nextText);
+      batch(() => {
+        setCompileState(compiled);
+        if (compiled.kind === 'compiled') {
+          const nextChoices = renderableDecls(compiled.modules, compiled.requested);
+          setPickedDecl(pickDecl(nextChoices, untrack(pickedDecl)));
+          updateResolveTarget(compiled.modules, compiled.requested);
+        }
+      });
+    }, delay);
+  };
+
+  const choices = createMemo<DeclChoice[]>(() => {
+    const c = compileState();
+    return c.kind === 'compiled' ? renderableDecls(c.modules, c.requested) : [];
+  });
+
+  // The registry base: `?registry=` in the page's URL first, then the
+  // service's /config.json, then the fallback. The bar names it, and
+  // the loader asks it.
   const [configured] = createResource(configuredRegistry);
   const registry = createMemo(() =>
     registryBase(window.location.search, configured() ?? null),
   );
 
-  // The loader, PRD section 5: one resolve per sample and base, then
-  // fetch, digest, blob, import. It never throws; a refusal is a line
-  // of the bar. While it runs — and when nothing answers — the form
-  // draws with the built-in widgets.
-  const [load] = createResource(
-    () => ({ base: registry(), sample: sample() }),
-    (src) => loadComponents<JSX.Element>(src.base, sampleTypes(src.sample), props.loaderDeps),
-  );
+  // Key the loader on `(registry, sortedTypeNames, sortedRendererKeys)`
+  // as a string so field-only edits and transient `waiting` states keep
+  // the same key and do not re-fetch `/v1/resolve` or flicker loaded
+  // components.
+  const loaderKey = createMemo(() => `${registry()}\0${resolveTarget().signature}`);
+  const [load] = createResource(loaderKey, () => {
+    const target = untrack(resolveTarget);
+    return loadComponents<JSX.Element>(
+      untrack(registry),
+      target.types,
+      props.loaderDeps,
+      target.rendererKeys,
+    );
+  });
 
-  // While a new sample's load is in flight, `load()` still answers
-  // the last one. A component is keyed by the types it renders, so a
-  // stale one matches nothing of a sample that lacks them.
-  const state = createMemo<FormState>(() => formStateOf(sample(), load()?.loaded ?? []));
+  const state = createMemo<FormState>(() => {
+    const c = compileState();
+    if (c.kind === 'waiting') return { kind: 'waiting' };
+    if (c.kind === 'failed') return { kind: 'failed', message: c.message };
+    const available = renderableDecls(c.modules, c.requested);
+    if (available.length === 0) {
+      const all = declChoices(c.modules, c.requested);
+      return {
+        kind: 'failed',
+        message:
+          all.length === 0
+            ? 'the source declares no type to draw a form for'
+            : 'no renderable declaration: every declared type takes type parameters',
+      };
+    }
+    const decl = pickDecl(available, pickedDecl());
+    if (decl === null) {
+      return { kind: 'failed', message: 'the source declares no type to draw a form for' };
+    }
+    return formStateOf(c.modules, decl, load()?.loaded ?? []);
+  });
 
   // Derive the active value synchronously from the active editor so a
   // form swap never hands an older form's value to the new serializer.
@@ -92,7 +237,7 @@ export function App(props: AppProps): JSX.Element {
       <header class={styles.head}>
         <h1 class={styles.title}>the playground</h1>
         <p class={styles.sub}>
-          a sample's ADL, the form drawn from its compiled AST, and the value it holds
+          edit ADL in the tab, see the form drawn live, and read the value it holds
         </p>
         <p class={styles.warning} data-part="warning">
           <strong>This is not a sandbox.</strong> A component the registry binds runs on
@@ -108,20 +253,50 @@ export function App(props: AppProps): JSX.Element {
             <select
               class={styles.picker}
               data-part="picker"
-              onChange={(e) => setPicked(Number(e.currentTarget.value))}
+              value={pickedSample()}
+              onChange={(e) => onSelectSample(Number(e.currentTarget.value))}
             >
               <For each={samples}>
                 {(s, i) => <option value={i()}>{s.title}</option>}
               </For>
             </select>
           </label>
-          <pre class={styles.source} data-part="source">
-            {sample().source}
-          </pre>
-          <p class={styles.note} data-part="source-note">
-            read-only until the in-tab compiler lands; the form is drawn from the AST
-            `adlc` compiled from this text at build time.
-          </p>
+          <Show when={choices().length > 1}>
+            <label class={styles.pickerRow}>
+              <span>the declaration</span>
+              <select
+                class={styles.picker}
+                data-part="decl-picker"
+                ref={(el) => {
+                  // Options are replaced on every compile, and a browser
+                  // clears a select whose options went, so write the
+                  // value back after each change.
+                  createEffect(() => {
+                    choices();
+                    el.value = pickedDecl() ?? '';
+                  });
+                }}
+                onChange={(e) => setPickedDecl(e.currentTarget.value || null)}
+              >
+                <For each={choices()}>
+                  {(c) => (
+                    <option value={c.key}>
+                      {c.form} {c.key}
+                    </option>
+                  )}
+                </For>
+              </select>
+            </label>
+          </Show>
+          <textarea
+            class={styles.source}
+            data-part="source"
+            aria-label="the ADL source"
+            spellcheck={false}
+            rows={14}
+            value={source()}
+            onInput={(e) => onSourceInput(e.currentTarget.value)}
+          />
         </section>
         <section class={styles.pane} data-pane="form">
           <h2 class={styles.paneHead}>the form</h2>

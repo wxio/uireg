@@ -285,4 +285,48 @@ describe('the chain', () => {
     expect(out.loaded.map((l) => l.typeName)).toEqual(['ui_cust_comp.Geoloc', 'demo.Geoloc']);
     expect(importModule).toHaveBeenCalledTimes(1);
   });
+
+  it('skips /v1/resolve when given no types and no renderer keys', async () => {
+    const fetchFn = vi.fn(async () => new Response('should not be called', { status: 500 }));
+    const out = await loadComponents(BASE, [], { fetch: fetchFn });
+    expect(out).toEqual({ loaded: [], refusals: [] });
+    expect(fetchFn).not.toHaveBeenCalled();
+  });
+
+  it('loads a component by @CustomRenderer key via index and manifest when /v1/resolve has no type hit', async () => {
+    const hit = await hitFor(componentText);
+    const routes: Record<string, () => Response> = {
+      [`${BASE}/v1/resolve?type=custom.Place`]: () =>
+        new Response(JSON.stringify({ base: `${BASE}/v1/c/`, hits: [] }), { status: 200 }),
+      [`${BASE}/v1/index.json`]: () =>
+        new Response(
+          JSON.stringify({
+            components: [
+              { name: 'ui_cust_comp.Geoloc', versions: ['1.0.0', '1.1.0'], stores: ['disk', 'disk'] },
+            ],
+          }),
+          { status: 200 },
+        ),
+      [`${BASE}/v1/c/ui_cust_comp.Geoloc/1.1.0/manifest.json`]: () =>
+        new Response(JSON.stringify(hit.manifest), { status: 200 }),
+      [`${BASE}/v1/c/ui_cust_comp.Geoloc/1.1.0/component.js`]: () =>
+        new Response(componentText, { status: 200 }),
+    };
+    const importModule = vi.fn(async () => componentModule);
+    const out = await loadComponents(
+      BASE,
+      ['custom.Place'],
+      { fetch: fetchOver(routes), importModule },
+      ['geoloc'],
+    );
+    expect(out.refusals).toEqual([]);
+    expect(out.loaded).toHaveLength(1);
+    expect(out.loaded[0]).toMatchObject({
+      typeName: '@CustomRenderer "geoloc"',
+      component: 'ui_cust_comp.Geoloc',
+      version: '1.1.0',
+      store: 'disk',
+    });
+    expect(importModule).toHaveBeenCalledTimes(1);
+  });
 });

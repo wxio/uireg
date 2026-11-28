@@ -74,16 +74,30 @@
 }
 
 .source {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
   margin: 0;
   padding: 0.6rem;
-  border: 1px solid #e3e3ea;
+  border: 1px solid #d0d0dc;
   border-radius: 4px;
-  background: #f7f7fa;
+  background: #fcfcfd;
+  color: inherit;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.82rem;
   line-height: 1.45;
-  overflow: auto;
+  tab-size: 2;
+  min-height: 16rem;
   max-height: 32rem;
+  overflow: auto;
+  resize: vertical;
   white-space: pre;
+}
+
+.source:focus {
+  outline: 2px solid #4a6cf7;
+  outline-offset: -1px;
+  border-color: #4a6cf7;
 }
 
 .note {

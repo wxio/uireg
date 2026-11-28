@@ -248,6 +248,46 @@ async function moduleOf<R>(
   return component;
 }
 
+/** Pick the highest semver version in a list, falling back to the last entry. */
+function latestVersion(versions: string[]): string | undefined {
+  if (versions.length === 0) return undefined;
+  let best = versions[0];
+  for (let i = 1; i < versions.length; i += 1) {
+    if (compareVersions(versions[i], best) >= 0) {
+      best = versions[i];
+    }
+  }
+  return best;
+}
+
+function compareVersions(a: string, b: string): number {
+  const pa = a.split('-')[0].split('.').map(Number);
+  const pb = b.split('-')[0].split('.').map(Number);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i += 1) {
+    const na = Number.isFinite(pa[i]) ? pa[i] : 0;
+    const nb = Number.isFinite(pb[i]) ? pb[i] : 0;
+    if (na !== nb) return na - nb;
+  }
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/** Fetch one component version's manifest.json, or null when absent. */
+async function fetchManifest(
+  answerBase: string,
+  name: string,
+  version: string,
+  fetchFn: typeof fetch,
+): Promise<WireManifest | null> {
+  try {
+    const res = await fetchFn(memberUrl(answerBase, name, version, 'manifest.json'));
+    if (!res.ok) return null;
+    return (await res.json()) as WireManifest;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The whole chain, for every type given, against one registry base.
  *
@@ -255,25 +295,37 @@ async function moduleOf<R>(
  * and the form draws it with the built-in widgets; a component that
  * fails a step — the fetch, the digest, the api — is one line of
  * `refusals`, and the bar says so loudly.
+ *
+ * When `rendererKeys` names `@CustomRenderer` keys not already answered
+ * by a resolved type hit, the loader scans the registry's index and
+ * checks each component's latest manifest for matching `keys`, applying
+ * the same digest and API checks before loading.
  */
 export async function loadComponents<R = unknown>(
   base: string,
   types: string[],
   deps: LoaderDeps = {},
+  rendererKeys: string[] = [],
 ): Promise<LoadResult<R>> {
   const fetchFn = deps.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
   const importModule = deps.importModule ?? importBlob;
   const addStyles = deps.addStyles ?? addStylesToDocument;
   const out: LoadResult<R> = { loaded: [], refusals: [] };
 
-  let answer: WireAnswer;
-  try {
-    answer = await resolveTypes(base, types, fetchFn);
-  } catch (e) {
-    out.refusals.push(`resolve against ${base}: ${e instanceof Error ? e.message : String(e)}`);
-    return out;
+  if (types.length === 0 && rendererKeys.length === 0) return out;
+
+  let answer: WireAnswer = { base: `${base.replace(/\/$/, '')}/v1/c/`, hits: [] };
+  if (types.length > 0) {
+    try {
+      answer = await resolveTypes(base, types, fetchFn);
+    } catch (e) {
+      out.refusals.push(`resolve against ${base}: ${e instanceof Error ? e.message : String(e)}`);
+      return out;
+    }
   }
-  if (answer.hits.length === 0) return out;
+
+  const remainingKeys = new Set(rendererKeys);
+  if (answer.hits.length === 0 && remainingKeys.size === 0) return out;
 
   const index = await indexOf(base, fetchFn);
 
@@ -288,12 +340,14 @@ export async function loadComponents<R = unknown>(
       held.set(key, pending);
     }
     try {
+      const mod = await pending;
+      for (const k of mod.keys) remainingKeys.delete(k);
       out.loaded.push({
         typeName: dotted(hit.typeName),
         component: hit.component,
         version: hit.version,
         store: storeOf(index, hit.component, hit.version),
-        module: await pending,
+        module: mod,
       });
     } catch (e) {
       out.refusals.push(
@@ -301,5 +355,55 @@ export async function loadComponents<R = unknown>(
       );
     }
   }
+
+  if (remainingKeys.size === 0 || index.length === 0) return out;
+
+  const answerBase = answer.base !== '' ? answer.base : `${base.replace(/\/$/, '')}/v1/c/`;
+  const answerForBase: WireAnswer = { base: answerBase, hits: answer.hits };
+
+  for (const entry of index) {
+    if (remainingKeys.size === 0) break;
+    const version = latestVersion(entry.versions);
+    if (version === undefined) continue;
+    const manifest = await fetchManifest(answerBase, entry.name, version, fetchFn);
+    if (manifest === null || !Array.isArray(manifest.keys)) continue;
+    const matched = manifest.keys.filter((k) => remainingKeys.has(k));
+    if (matched.length === 0) continue;
+
+    const compKey = `${manifest.name}@${manifest.version}`;
+    const syntheticHit: WireHit = {
+      typeName: manifest.renders[0] ?? { moduleName: 'common.ui', name: 'CustomRenderer' },
+      key: `@CustomRenderer "${matched[0]}"`,
+      component: manifest.name,
+      version: manifest.version,
+      manifest,
+    };
+    let pending = held.get(compKey);
+    if (pending === undefined) {
+      pending = moduleOf<R>(answerForBase, syntheticHit, fetchFn, importModule, addStyles);
+      held.set(compKey, pending);
+    }
+    try {
+      const mod = await pending;
+      for (const k of matched) {
+        remainingKeys.delete(k);
+        out.loaded.push({
+          typeName: `@CustomRenderer "${k}"`,
+          component: manifest.name,
+          version: manifest.version,
+          store: storeOf(index, manifest.name, manifest.version),
+          module: mod,
+        });
+      }
+    } catch (e) {
+      for (const k of matched) {
+        remainingKeys.delete(k);
+        out.refusals.push(
+          `@CustomRenderer "${k}" from ${compKey}: ${e instanceof Error ? e.message : String(e)}`,
+        );
+      }
+    }
+  }
+
   return out;
 }
