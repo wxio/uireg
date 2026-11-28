@@ -119,9 +119,14 @@
 
 /* --- Maybe --- */
 
+/* The tick stays at the top of the line, and does not move when the
+   input beside it appears. `baseline` moved the tick down by 3 px on
+   the click that revealed the input: the input is taller than the
+   tick, so it raised the line box. A control that moves on its own
+   click is what "controls stay put" forbids in a host page. */
 .maybe {
   display: inline-flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: var(--adlui-gap);
   width: 100%;
 }
@@ -189,4 +194,58 @@
 
 .mapKey {
   flex: 0 0 10rem;
+}
+
+/* A vector drawn as a table of summary rows: model/mappedVector.ts. */
+
+.table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--adlui-row-gap);
+}
+
+.grid {
+  border-collapse: collapse;
+  font: inherit;
+  text-align: left;
+}
+
+.grid th {
+  font-weight: 600;
+  color: var(--adlui-muted-fg);
+  padding: 0 var(--adlui-gap);
+  border-bottom: 1px solid var(--adlui-border);
+  white-space: nowrap;
+}
+
+.cell {
+  padding: 0 var(--adlui-gap);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The open row is where the eye is, so it is marked, not moved. */
+.gridRow[data-open] {
+  background: var(--adlui-nest-bg);
+}
+
+.gridRow[data-invalid] .cell {
+  color: var(--adlui-error-fg);
+}
+
+/* The number column opens the row, so its button carries no border. */
+.rowNo button {
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--adlui-muted-fg);
+  padding: 0 4px;
+}
+
+.editRow > td {
+  padding: var(--adlui-gap);
+  border-left: 2px solid var(--adlui-border);
+  background: var(--adlui-nest-bg);
 }

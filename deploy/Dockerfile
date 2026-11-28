@@ -1,12 +1,13 @@
 # syntax=docker/dockerfile:1.7
 #
-# The registry's image: three static binaries, the bundled components,
-# the rendered tutorial and the playground page. `uireg serve` is the
-# local assembly, with the tutorial on board; `uireg-registry` is the
-# deployed one, HTTPS by default and no tutorial (007 prd section 5);
-# `uireg-playground` serves the one page of 008 and no /v1/.
-# compose.yaml beside this file runs them, and README.md beside it is
-# the page.
+# The registry's image: four static binaries, the bundled components,
+# the rendered tutorial, the playground page and the IDE's page.
+# `uireg serve` is the local assembly, with the tutorial on board;
+# `uireg-registry` is the deployed one, HTTPS by default and no
+# tutorial (007 prd section 5); `uireg-playground` serves the one page
+# of 008 and no /v1/; `uireg-ide` is the web IDE and the MCP server
+# (010), a client of a registry and not a registry. compose.yaml
+# beside this file runs them, and README.md beside it is the page.
 #
 # **One Dockerfile, two repositories.** This project is published as a
 # repository of its own, and a host repository holds the same
@@ -38,8 +39,9 @@ RUN nix develop /flake --command true
 # ---- the build -----------------------------------------------------
 # The parts the build reads, by name: the Go module and its workspace,
 # the ADL, the docs the tutorial is rendered from, the page workspace
-# the playground is built from, and the example components. A host
-# repository's other directories are in the context and in no layer.
+# the playground and IDE are built from, and the example components.
+# A host repository's other directories are in the context and in no
+# layer.
 FROM shell AS build
 ARG SRC
 WORKDIR /src
@@ -57,14 +59,15 @@ COPY ${SRC}/example /src/example
 #    repo-tools without the artifacts command leaves the route at its
 #    committed placeholder, which answers 503 and names the task; the
 #    registry serves everything else. The build does not fail on it.
-# 2. The playground's page. `task playground:site` builds
-#    web/playground with Vite and copies it beside the committed
-#    placeholder. **It must run before `go build`** too, for the same
-#    embed reason. **A failure here fails the build**, unlike step 1:
-#    pnpm and node are pinned by the flake, so a failure is a real
-#    one, and the alternative is a playground service that answers the
-#    placeholder on every route.
-# 3. The three binaries, static, so the last stage can be FROM scratch.
+# 2. The playground's and the IDE's pages. `task playground:site` and
+#    `task ide:site` build web/playground and web/ide with pnpm and
+#    Vite and copy each beside its committed placeholder. **Both must
+#    run before `go build`** too, for the same embed reason. **A
+#    failure here fails the build**, unlike step 1: pnpm and node are
+#    pinned by the flake, so a failure is a real one, and the
+#    alternative is a service that answers 503 and its placeholder on
+#    every route.
+# 3. The four binaries, static, so the last stage can be FROM scratch.
 # 4. The bundled components, one unpacked package per sub-directory,
 #    which `uireg serve --components` publishes at start-up. Each is a
 #    pnpm project with its own lock file, so pnpm runs in the
@@ -84,10 +87,12 @@ RUN --mount=type=cache,target=/root/go/pkg/mod \
              "/tutorial/ answers the placeholder" >&2; \
       fi; \
       task playground:site; \
+      task ide:site; \
       cd go; \
       go build -ldflags="-s -w" -o /out/uireg ./cmd/uireg; \
       go build -ldflags="-s -w" -o /out/uireg-registry ./cmd/uireg-registry; \
       go build -ldflags="-s -w" -o /out/uireg-playground ./cmd/uireg-playground; \
+      go build -ldflags="-s -w" -o /out/uireg-ide ./cmd/uireg-ide; \
       for c in geoloc datepicker; do \
         pnpm --dir ../example/$c install --silent; \
         pnpm --dir ../example/$c build; \
@@ -106,7 +111,7 @@ RUN --mount=type=cache,target=/root/go/pkg/mod \
 # lives in the store too, at /registry/tls, so a restart keeps the
 # certificate.
 #
-# The image carries all three binaries, and which one runs is the
+# The image carries all four binaries, and which one runs is the
 # compose service's command (007 prd section 5). So it is CMD and not
 # ENTRYPOINT: a compose `command:` then replaces the whole line, the
 # binary included. The default, with no command, is `uireg serve`, and
@@ -116,5 +121,6 @@ FROM scratch AS uireg
 COPY --from=build /out/uireg /app/uireg
 COPY --from=build /out/uireg-registry /app/uireg-registry
 COPY --from=build /out/uireg-playground /app/uireg-playground
+COPY --from=build /out/uireg-ide /app/uireg-ide
 COPY --from=build /out/components/ /components/
 CMD ["/app/uireg", "serve"]

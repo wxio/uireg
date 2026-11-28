@@ -1,9 +1,9 @@
 # The registry in a container
 
-One image, three services — behind **one tailnet node**. The image
-holds all three binaries, the bundled components and the pages; which
+One image, four services — behind **one tailnet node**. The image
+holds all four binaries, the bundled components and the pages; which
 binary runs is the compose service's command. A `ts` service joins
-the tailnet and owns the stack's network namespace; the other three
+the tailnet and owns the stack's network namespace; the four services
 listen on its loopback, and Tailscale Serve routes the tailnet to
 each port, ending TLS with the tailnet's own certificates. No port is
 published on any host interface. `Dockerfile` beside this file builds
@@ -15,6 +15,7 @@ Serve config.
 | `uireg`            | `uireg serve`      | `https://<node>.<tailnet-domain>/`     |
 | `uireg-registry`   | `uireg-registry`   | `https://<node>.<tailnet-domain>:8448` |
 | `uireg-playground` | `uireg-playground` | `https://<node>.<tailnet-domain>:8100` |
+| `uireg-ide`        | `uireg-ide`        | `https://<node>.<tailnet-domain>:8449` |
 
 Every origin carries the tailnet's own certificate, ended by Serve.
 
@@ -26,6 +27,20 @@ either one the same way. `uireg-playground` is the page of
 form `adl-ui` draws from it, the value pane, and the registry bar
 that names the component and the store that answered. It is the one
 service with no store and no volume.
+
+`uireg-ide` is the web IDE and the MCP server, feature 010. It is the
+one service that is a **client** of a registry: it publishes to
+`uireg-registry` and resolves against it, and its page never asks a
+registry itself. `/mcp` on the same origin is that surface as eleven
+MCP tools over streamable HTTP, so an agent develops a component
+through the doors a person uses. Its drafts sit on the
+`uireg-ide-drafts` volume, which is not a store: no blob and no
+binding lives there.
+
+**The IDE builds and runs code a caller sends.** Read "This is not a
+sandbox" below before you start it. `--allow-release` is not in its
+command, so the agent surface's release door answers 403; the page's
+own publish button does not read that flag and works.
 
 The variables come first. Copy `.envrc.local.example` at the
 repository root to `.envrc.local`, fill `TS_AUTHKEY` and `TS_DOMAIN`,
@@ -41,7 +56,7 @@ task deploy:down
 -d`, with one check in front of it: on the first `up`, where the
 `ts-state` volume is absent, it refuses an unset `TS_AUTHKEY` and
 names this page's form. Compose cannot make that check itself,
-because a restart needs no key. It prints the three origins when the
+because a restart needs no key. It prints the four origins when the
 stack is up. `task deploy:down` is the `down`, and it names the
 volumes it keeps. Flags after `--` reach compose, so
 `task deploy:up -- --force-recreate` and
@@ -51,7 +66,7 @@ volumes it keeps. Flags after `--` reach compose, so
 `task deploy:up`.** Tailscale reads `TS_SERVE_CONFIG` when `ts`
 starts, so a new Serve port does not reach a running node. A restart
 of `ts` alone is not enough either: it owns the stack's network
-namespace, and the other three services hold it by `network_mode`, so
+namespace, and the other four services hold it by `network_mode`, so
 they go down and up with it.
 
 `TS_AUTHKEY` is read at the first `up` only — the node's identity
@@ -130,9 +145,18 @@ rights to is the same hole as a published port.
 `--insecure-anyone-may-publish` stays in the compose command as the
 record of this, where it happens.
 
+**The IDE raises the stake.** `uireg-ide` compiles and runs what a
+caller sends it, on the stack's own origin, with no auth of its own.
+Every device the tailnet admits may therefore run code in this stack.
+The registries' hole is publish rights; the IDE's is code execution,
+which is larger. A tailnet shared with anyone you would not hand a
+shell to does not hold this service. Leave `uireg-ide` out of
+`compose.yaml` on such a tailnet, or take its `:8449` entry out of
+`serve.json`, which closes the only door to it.
+
 **A shared node is a shared fate.** `ts` owns the stack's network
 namespace, so it carries no memory limit and must not be killed: a
-dead `ts` leaves all three services with a dead network.
+dead `ts` leaves all four services with a dead network.
 
 ## The registry service and its pair
 
@@ -161,9 +185,9 @@ section 2, owns that path.
 
 The host package defaults to the placeholder, `@host/adl-ui`, because
 the specifier belongs to the host page and not to this project. Set
-it in `.envrc.local` to the page this registry serves. It is the
-`uireg` service's alone: `uireg-registry` and `uireg-playground`
-carry no scaffold, so they have no flag for the variable to fill.
+it in `.envrc.local` to the page this registry serves. It is `uireg`'s
+and `uireg-ide`'s: `uireg-registry` and `uireg-playground` carry no
+scaffold, so they have no flag for the variable to fill.
 
 ## One Dockerfile, two repositories
 
@@ -195,12 +219,12 @@ its committed placeholder, which answers 503 and names the task. The
 registry and the other pages answer either way, and `uireg-registry`
 serves no tutorial at all.
 
-**The playground's page is not optional in the same way.** The build
-runs `task playground:site`, which builds `web/playground` with pnpm
-and Vite, and a failure there fails the build. The toolchain is
-pinned by the flake, so a failure is a real one; the alternative is a
-playground service that answers its committed placeholder on every
-route.
+**The playground's and the IDE's pages are not optional in the same
+way.** The build runs `task playground:site` and `task ide:site`,
+which build `web/playground` and `web/ide` with pnpm and Vite, and a
+failure there fails the build. The toolchain is pinned by the flake,
+so a failure is a real one; the alternative is a service that answers
+its committed placeholder on every route.
 
 ## The volumes
 
@@ -213,9 +237,14 @@ fresh `TS_AUTHKEY`.
 one directory per version, and `bindings.json`. One store each: a
 shared root would be one database under two writers, which the store
 does not arbitrate. A `down` keeps both, so a published version and
-a bound key come back at the next `up`. The playground has no volume:
-it holds no store and writes nothing. Delete every volume to start
-from an empty node and empty registries:
+a bound key come back at the next `up`.
+
+`uireg-ide-drafts` holds the IDE's drafts: one directory per draft,
+its files and its last build. It is not a store: no blob and no
+binding lives there. A `down` keeps it too, so drafts survive a
+restart. The playground has no volume: it holds no store and writes
+nothing. Delete every volume to start from an empty node, empty
+registries and no drafts:
 
 ```sh
 task deploy:down -- --volumes

@@ -14,7 +14,7 @@
 // where it was, which is the whole reason the Solid port changed the
 // signature; src/model/veditor.ts says it at length.
 
-import { For, Index, Show, createMemo, type JSX } from 'solid-js';
+import { For, Index, Show, createMemo, createSignal, type JSX } from 'solid-js';
 import type * as adlast from '@uireg/adl-runtime/sys/adlast';
 import type {
   Factory,
@@ -22,6 +22,7 @@ import type {
   MaybeEditorProps,
   StringMapEditorProps,
   StructEditorProps,
+  TableEditorProps,
   UnimplementedProps,
   UnionEditorProps,
   VectorEditorProps,
@@ -55,6 +56,7 @@ export function solidFactory(opts: SolidFactoryOpts = {}): Factory<SolidElement>
     renderMaybeEditor: (props) => <MaybeEditor {...props} />,
     renderVectorEditor: (props) => <VectorEditor {...props} />,
     renderStringMapEditor: (props) => <StringMapEditor {...props} />,
+    renderTableEditor: (props) => <TableEditor {...props} />,
     renderVoidEditor: () => <span class={styles.void}>no value</span>,
     renderUnimplementedEditor: (props) => <Unimplemented {...props} />,
   };
@@ -255,6 +257,85 @@ function StringMapEditor(props: StringMapEditorProps<SolidElement>): JSX.Element
           </div>
         )}
       </Index>
+    </div>
+  );
+}
+
+/**
+ * A vector as a table: one line per element, and the open row's own
+ * form under it.
+ *
+ * Which row is open is the view's own state and not the editor's: it
+ * is where the eye is, not part of the value. A row that holds no
+ * value yet shows empty cells and carries its reasons as a tooltip,
+ * so the table never hides a fault.
+ */
+function TableEditor(props: TableEditorProps<SolidElement>): JSX.Element {
+  const [open, setOpen] = createSignal<number | null>(null);
+  const toggle = (index: number): void => {
+    setOpen(open() === index ? null : index);
+  };
+  return (
+    <div class={styles.table} data-decl={props.decl?.decl.name}>
+      {/* Add is in the header, for the reason the vector's is. */}
+      <div class={styles.listHead}>
+        <button class={styles.add} type="button" onClick={() => props.add()}>
+          + add
+        </button>
+      </div>
+      <table class={styles.grid}>
+        <thead>
+          <tr>
+            <th class={styles.rowNo}>#</th>
+            <For each={props.columns}>{(c) => <th title={c.doc}>{c.label}</th>}</For>
+            <th class={styles.itemButtons} />
+          </tr>
+        </thead>
+        <tbody>
+          <Index each={props.rows()}>
+            {(row, i) => (
+              <>
+                <tr
+                  class={styles.gridRow}
+                  data-open={open() === i ? '' : undefined}
+                  data-invalid={row().errors.length > 0 ? '' : undefined}
+                  title={row().errors.join('; ') || undefined}
+                >
+                  <td class={styles.rowNo}>
+                    <button type="button" title="open the row" onClick={() => toggle(i)}>
+                      {open() === i ? '▾' : '▸'} {i}
+                    </button>
+                  </td>
+                  <Index each={row().cells}>{(cell) => <td class={styles.cell}>{cell()}</td>}</Index>
+                  <td class={styles.itemButtons}>
+                    <button type="button" title="move up" onClick={() => props.move(i, i - 1)}>
+                      ↑
+                    </button>
+                    <button type="button" title="move down" onClick={() => props.move(i, i + 1)}>
+                      ↓
+                    </button>
+                    <button
+                      type="button"
+                      title="remove"
+                      onClick={() => {
+                        setOpen(null);
+                        props.remove(i);
+                      }}
+                    >
+                      ✕
+                    </button>
+                  </td>
+                </tr>
+                <Show when={open() === i}>
+                  <tr class={styles.editRow}>
+                    <td colSpan={props.columns.length + 2}>{props.render(i)}</td>
+                  </tr>
+                </Show>
+              </>
+            )}
+          </Index>
+        </tbody>
+      </table>
     </div>
   );
 }

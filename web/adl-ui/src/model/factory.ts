@@ -62,6 +62,14 @@ export interface Factory<R> {
   renderStringMapEditor(props: StringMapEditorProps<R>): R;
   renderVoidEditor(): R;
   renderUnimplementedEditor(props: UnimplementedProps): R;
+
+  /**
+   * A vector as a table of summary rows, for `mappedVectorVEditor`.
+   *
+   * It is optional: a view layer that has no table still draws the
+   * value, because the editor falls back to `renderVectorEditor`.
+   */
+  renderTableEditor?(props: TableEditorProps<R>): R;
 }
 
 /** One text box. */
@@ -135,6 +143,40 @@ export interface StringMapEditorProps<R> {
   render(index: number): R;
   add(): void;
   remove(index: number): void;
+}
+
+/**
+ * A table of summary rows, one row per element of a vector.
+ *
+ * `src/model/mappedVector.ts` builds it: the columns are the fields
+ * of the summary type, and `render` opens the row's own form.
+ */
+export interface TableEditorProps<R> {
+  /** The summary type's declaration, for a heading. */
+  decl: adlast.ScopedDecl | null;
+  /** The columns, in the summary type's field order. */
+  columns: TableColumn[];
+  /** The rows in force, in order. */
+  rows: Thunk<TableRow[]>;
+  /** The form of one row, already bound to its slice of the state. */
+  render(index: number): R;
+  add(): void;
+  remove(index: number): void;
+  move(from: number, to: number): void;
+}
+
+export interface TableColumn {
+  name: string;
+  label: string;
+  /** The `///` docstring of the field, when it has one. */
+  doc?: string;
+}
+
+export interface TableRow {
+  /** One line per column, in the columns' order. */
+  cells: string[];
+  /** The reasons the row holds no value. The cells are empty then. */
+  errors: string[];
 }
 
 export interface UnimplementedProps {

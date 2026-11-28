@@ -54,7 +54,9 @@ small binary — the database store, the adapter, the landing and admin
 pages, and no tutorial. It serves HTTPS by default, from a pair it
 generates under its root, and the CLI trusts that pair by `--ca`.
 `serve` stays the dev loop's one process; `uireg-registry` is the
-deployed one, and `deploy/` runs both.
+deployed one, and `deploy/` runs both — since feature 013 behind one
+tailnet node, publishing no port on the host, so the stack answers on
+the tailnet origin and nowhere else.
 
 **The playground is a service of its own now, beside the two.**
 Feature 008 built the second assembly: `uireg-playground`, a third
@@ -182,6 +184,7 @@ Four parts, and they stack: each is useful without the ones after it.
 | [008-playground](features/008-playground/prd.md)                     | the adl-ui editor and playground, its own service   |
 | [009-wasm-registry](features/009-wasm-registry/prd.md)               | the registry as a wasm module a host page embeds    |
 | [010-ide-mcp](features/010-ide-mcp/prd.md)                           | the web IDE over 001 to 003, and the MCP server     |
+| [013-tailscale-service](features/013-tailscale-service/prd.md)       | the compose stack behind one tailnet node           |
 
 The order is the dependency order: 002 stands on 001's choices, and
 003 on 002's surface. **001, 002 and 003 are built**, as the phases

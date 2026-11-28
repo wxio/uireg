@@ -40,6 +40,12 @@ export {
 
 export { annotationJson, annotationNames, docText, fieldLabel, humanise } from './annotations';
 
+export {
+  mappedVectorCustomize,
+  mappedVectorVEditor,
+  type MappedVectorOpts,
+} from './mappedVector';
+
 export type {
   CustomContext,
   Factory,
@@ -49,6 +55,9 @@ export type {
   StringMapEditorProps,
   StructEditorProps,
   StructFieldProps,
+  TableColumn,
+  TableEditorProps,
+  TableRow,
   UnimplementedProps,
   UnionBranch,
   UnionEditorProps,
@@ -67,7 +76,14 @@ export {
   type ModuleMap,
 } from './ast';
 
-export { modulesFromJson, typeExprFromJson } from './astJson';
+export {
+  declToJson,
+  modulesFromJson,
+  modulesToJson,
+  moduleToJson,
+  typeExprFromJson,
+  typeExprToJson,
+} from './astJson';
 
 export {
   oneLine,

@@ -8,6 +8,9 @@
     },
     "8100": {
       "HTTPS": true
+    },
+    "8449": {
+      "HTTPS": true
     }
   },
   "Web": {
@@ -29,6 +32,13 @@
       "Handlers": {
         "/": {
           "Proxy": "http://127.0.0.1:8100"
+        }
+      }
+    },
+    "${TS_CERT_DOMAIN}:8449": {
+      "Handlers": {
+        "/": {
+          "Proxy": "http://127.0.0.1:8101"
         }
       }
     }
