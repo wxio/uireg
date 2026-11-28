@@ -122,6 +122,13 @@ substituted — and switches on the shape:
 A union's branches and a vector's element are built lazily, so a
 recursive type derives.
 
+**A control does not move on its own click.** The `Maybe` tick sits at
+the top of its line, so the input it reveals cannot push the tick
+down. The vector's **add** sits in the header, so an appended row
+cannot push the button down. Each click puts the new part below the
+control, and the control stays under the pointer. A host page can then
+hold that rule over this form.
+
 ## The custom hook
 
 Every recursion asks the factory first, so a registered editor wins

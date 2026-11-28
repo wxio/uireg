@@ -119,9 +119,14 @@
 
 /* --- Maybe --- */
 
+/* The tick stays at the top of the line, and does not move when the
+   input beside it appears. `baseline` moved the tick down by 3 px on
+   the click that revealed the input: the input is taller than the
+   tick, so it raised the line box. A control that moves on its own
+   click is what "controls stay put" forbids in a host page. */
 .maybe {
   display: inline-flex;
-  align-items: baseline;
+  align-items: flex-start;
   gap: var(--adlui-gap);
   width: 100%;
 }
