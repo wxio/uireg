@@ -15,9 +15,15 @@ is the research behind every decision below, and
 constraints the output must still meet: one file, externals bare, one
 runtime copy on the page.
 
-**Status.** Not started. Written 2026-11-26, as a stub: the concerns
-are named and the defaults ticked where the research supports one;
-the open decisions say what would move them. No code exists.
+**Status.** Written 2026-11-26, as a stub: the concerns are named and
+the defaults ticked where the research supports one; the open
+decisions say what would move them. Built 2026-11-28, as phase 2 of
+[010-ide-mcp](../010-ide-mcp/plan.md): the editor is
+`web/ide/src/Editor.tsx`, the transform is `web/ide/src/transform.ts`,
+and the build route is `go/idecmd/build.go`. The Solid-transform open
+of section 3.2 settled on its first rung (the evidence is there), and
+questions 1 and 2 are answered under section 1. Tests in the loop
+stays open.
 
 ## Decisions at a glance
 
@@ -36,9 +42,11 @@ the open decisions say what would move them. No code exists.
 - [x] **in the binary: esbuild embedded as a Go library, behind a
       `POST /v1/build` route** — keeps the one-binary story, keeps
       compiler bytes off the page, and esbuild is already Go
-      (section 3). **Open**: the Solid JSX transform is a Babel
-      plugin, not an esbuild one; section 3.2 holds the gap and the
-      candidate answers. This tick moves if the gap costs too much.
+      (section 3). The Solid JSX transform is a Babel plugin, not an
+      esbuild one; section 3.2 held the gap, and its first candidate
+      answered it: the hybrid — the Solid transform client-side, the
+      bundle in the binary — at a cost section 3.2 now records
+      (settled in the 010 run; review).
 - [ ] in the browser — Babel plus `babel-preset-solid` as shipped
       bytes; no server change, every builder user pays the download
 - [ ] no compile — author in `@solidjs/html` templates, which parse at
@@ -75,8 +83,29 @@ the open decisions say what would move them. No code exists.
 1. Can the embedded build produce **byte-stable output** that meets
    the published-unit rules (one file, the Solid names bare, assets
    inlined)?
+
+   **Answered 2026-11-28: yes.** The transform is deterministic (the
+   same text answers the same JavaScript; a vitest case asserts it),
+   and esbuild in Go answers the same bytes and the same SHA-256 for
+   repeated builds of the same set. `go/idecmd/build_test.go` builds
+   the tiny fixture and both transformed bundled examples twice each
+   and compares (`TestBuildIsByteStable`,
+   `TestBuildsTheTransformedExamples`). The output meets the rules:
+   one ES module, `solid-js` / `solid-js/web` / `solid-js/store`
+   bare, the stylesheet apart, assets as data URLs by loader.
+
 2. What does the edit-to-built loop cost, in milliseconds, for the
    bundled geoloc component?
+
+   **Answered 2026-11-28, on geoloc.** The Solid transform
+   (`@babel/standalone` 7.29.16 + `babel-preset-solid` 1.9.19, under
+   Node 24): 143 ms cold — the first run, with Babel's own warm-up —
+   then a median of 34.7 ms over 21 warm runs (24.0–54.5). The build
+   route (esbuild 0.28.2 in Go, in-process over the mux): a median of
+   6.8 ms over 21 runs (5.8–9.9);
+   `TestBuildLoopCostMilliseconds` re-measures it on every `task
+   test` and fails past 500 ms. The warm loop is therefore ~40–50 ms
+   plus the page's 500 ms debounce — a keystroke loop, with room.
 3. What does the editor need to show a compile error usefully — and
    is the same error shape enough for an agent (003 consumes it)?
 4. Where does the Solid JSX transform run, and what does that choice
@@ -116,6 +145,24 @@ and speed there before trusting it); or the whole compile in the
 browser, Babel plus esbuild-wasm. The kb's section 2 is the evidence.
 If the hybrid's split costs too much, the tick on "where the compile
 runs" moves to in-browser.
+
+**Settled 2026-11-28, in the 010 run, on the first rung — the
+hybrid.** The second and third candidates were not needed.
+`web/ide/src/transform.ts` runs `@babel/standalone` (7.29.16) plus
+`babel-preset-solid` (1.9.19); `go/idecmd/build.go` bundles the
+transformed set with esbuild (0.28.2). The evidence: both bundled
+examples compile through the transform and build byte-stably through
+the route (`go/idecmd/build_test.go`, over fixtures the transform
+itself wrote — `web/ide/scripts/make-go-fixture.mjs`, with a drift
+gate in `web/ide/test/fixture.test.ts`), and the built datepicker
+imports under Node with a DOM and answers the contract whole: `api`,
+`renders`, `keys`, `veditor`. The cost is under question 2: ~35 ms a
+warm transform, ~7 ms a bundle. Two cuts from the playground's shape,
+to review: the transform runs on the page's thread behind a dynamic
+import (Babel is ~850 kB gzipped, loaded lazily; a worker is a later
+cut if a big file stalls typing), and a `.tsx` that reaches the route
+untransformed is refused by name, so esbuild's own JSX can never
+silently stand in for Solid's.
 
 ## 4. The authoring form
 

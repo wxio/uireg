@@ -317,11 +317,12 @@ func hashMember(fsys fs.FS, name string) (string, bool) {
 }
 
 // mux is the whole service today: the config route, the bindings read,
-// and the page under everything else.
+// the build route, and the page under everything else.
 func (s *site) mux() *http.ServeMux {
 	var mux = http.NewServeMux()
 	mux.HandleFunc("GET "+configPath, s.serveConfig)
 	mux.HandleFunc("GET "+bindingsPath, s.serveBindings)
+	mux.HandleFunc("POST "+buildPath, s.serveBuild)
 	mux.HandleFunc("GET /", s.page)
 	return mux
 }

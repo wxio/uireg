@@ -23,9 +23,13 @@ order is 005, then 009, then the host repository's embedding work;
 this service follows on demand. Phase 1 (the skeleton) landed
 2026-11-28: `uireg-ide` serves the embedded shell from `web/ide`,
 names its registry, and answers the binding table through its own
-client. The decisions below are defaults to
+client. Phase 2 (the harness) landed 2026-11-28: the CodeMirror
+editor over the virtual file set, `POST /v1/build` over esbuild in
+the binary, the one error shape, and 001's questions 1 and 2
+answered in its PRD. The decisions below are defaults to
 review, not settled. Two open decisions it inherits stay where they
-are argued: the Solid JSX transform (001 section 3.2) and tests in
+are argued: the Solid JSX transform (001 section 3.2, settled in the
+010 run — its first rung held) and tests in
 the loop (001, open), each settled in the phase that meets it. One
 decision below proposes an answer to 002's open draft-store end;
 002's tick moves with the user, not with this page.

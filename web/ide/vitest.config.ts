@@ -10,6 +10,9 @@ export default defineConfig({
     name: 'ide',
     environment: 'jsdom',
     include: ['test/**/*.test.ts', 'test/**/*.test.tsx'],
+    // jsdom has no layout; the setup answers CodeMirror's measuring
+    // with zeros.
+    setupFiles: ['test/setup.ts'],
     css: { modules: { classNameStrategy: 'non-scoped' } },
     server: {
       deps: {

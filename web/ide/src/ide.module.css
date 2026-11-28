@@ -84,6 +84,62 @@
   color: #b3261e;
 }
 
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.tab {
+  font: 0.85em ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tab[data-active='yes'] {
+  background: rgba(127, 127, 127, 0.18);
+  font-weight: 600;
+}
+
+.editorHost {
+  border: 1px solid rgba(127, 127, 127, 0.35);
+  border-radius: 4px;
+  min-height: 18rem;
+}
+
+.editorHost :global(.cm-editor) {
+  height: 24rem;
+}
+
+.editorHost :global(.cm-scroller) {
+  overflow: auto;
+}
+
+.buildStatus {
+  margin: 0.25rem 0;
+}
+
+.buildStatus[data-kind='failed'],
+.buildStatus[data-kind='unreachable'] {
+  color: #b3261e;
+}
+
+.buildErrors {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+  font: 0.85em ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #b3261e;
+}
+
 .bar {
   margin-top: 1rem;
   padding-top: 0.5rem;

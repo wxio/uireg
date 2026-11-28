@@ -23,8 +23,16 @@ const date: WireBinding = {
   versionRange: '*',
 };
 
-/** The service, as the page sees it: config and the binding table. */
-function stubService(registry: string, bindings: WireBinding[]): void {
+/** What the stubbed build route answers; a test swaps it. */
+type BuildAnswer = Record<string, unknown>;
+
+/** The service, as the page sees it: config, the binding table, and
+ * the build route. */
+function stubService(
+  registry: string,
+  bindings: WireBinding[],
+  build: BuildAnswer = { js: 'export default 1;', jsHash: 'x', css: '', cssHash: '' },
+): void {
   vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
     const url = String(input);
     if (url.endsWith('config.json')) {
@@ -34,6 +42,11 @@ function stubService(registry: string, bindings: WireBinding[]): void {
     }
     if (url.endsWith('v1/bindings.json')) {
       return new Response(JSON.stringify(bindings), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (url.endsWith('v1/build')) {
+      return new Response(JSON.stringify(build), {
         headers: { 'Content-Type': 'application/json' },
       });
     }
@@ -101,6 +114,46 @@ describe('the shell', () => {
       );
     });
   });
+});
+
+describe('the build loop', () => {
+  // The loop waits out the debounce, loads Babel once, transforms the
+  // seed, and posts to the stubbed route — so these waits are long.
+  it('builds the seed and says what it built', async () => {
+    stubService('http://127.0.0.1:8099', [], {
+      js: 'export default 1;',
+      jsHash: 'x',
+      css: '.a{}',
+      cssHash: 'y',
+    });
+    const { container } = render(() => <App />);
+    await waitFor(
+      () => {
+        expect(container.querySelector('[data-part="build-status"]')?.textContent).toContain(
+          'built: component.js',
+        );
+      },
+      { timeout: 20000 },
+    );
+  }, 25000);
+
+  it('shows a failed build as the error list, in the one shape', async () => {
+    stubService('http://127.0.0.1:8099', [], {
+      errors: [{ file: 'src/index.js', line: 3, column: 7, message: 'something is off' }],
+    });
+    const { container } = render(() => <App />);
+    await waitFor(
+      () => {
+        expect(container.querySelector('[data-part="build-status"]')?.textContent).toContain(
+          '1 error',
+        );
+        expect(container.querySelector('[data-part="build-error"]')?.textContent).toContain(
+          'src/index.js:3:7 something is off',
+        );
+      },
+      { timeout: 20000 },
+    );
+  }, 25000);
 });
 
 describe('the picker alone', () => {

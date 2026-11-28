@@ -15,9 +15,10 @@ that lands it. Each phase names the PRD that argues it: 001, 002 and
 - [x] Read 001, 002 and 003 whole: their decisions are this plan's
       inputs, and two of 001's are open. Read whole 2026-11-28, before
       phase 1; their ticks stand as written.
-- [ ] 001's Solid-transform open (its section 3.2) is settled inside
-      phase 2, in its order to try. Tests-in-the-loop is settled
-      before phase 4 ships a publish door.
+- [~] 001's Solid-transform open (its section 3.2) is settled inside
+      phase 2, in its order to try — done 2026-11-28, on the first
+      rung. Tests-in-the-loop is still open; it is settled before
+      phase 4 ships a publish door.
 
 ## Phase 1 — the skeleton [prd 1]
 
@@ -37,20 +38,25 @@ that lands it. Each phase names the PRD that argues it: 001, 002 and
 
 ## Phase 2 — the harness [001]
 
-- [ ] The editor: CodeMirror 6 over the virtual file set, 001
-      sections 2 and 5.
-- [ ] `POST /v1/build`: esbuild in Go, 001 section 3; the Solid
+- [x] The editor: CodeMirror 6 over the virtual file set, 001
+      sections 2 and 5. `web/ide/src/Editor.tsx`: file tabs, one
+      file in the view, the build's errors as squiggles.
+- [x] `POST /v1/build`: esbuild in Go, 001 section 3; the Solid
       transform settled in 001's order to try, and 001's tick moved
-      with the evidence.
-- [ ] The error shape: file, line, column, message — one shape for
-      the squiggles and for 003's agent.
-- [ ] 001's questions 1 and 2 answered and recorded there:
+      with the evidence. The first rung held: `@babel/standalone`
+      plus `babel-preset-solid` in the page, esbuild in the binary.
+- [x] The error shape: file, line, column, message — one shape for
+      the squiggles and for 003's agent. Both counts 1-based;
+      `go/idecmd/build.go` and `web/ide/src/build.ts` each hold it.
+- [x] 001's questions 1 and 2 answered and recorded there:
       byte-stable output, and the loop's cost in milliseconds.
 
 **Done when**
 
-- [ ] The bundled example builds byte-stably through the route;
-      `task test` passes.
+- [x] The bundled example builds byte-stably through the route;
+      `task test` passes. Both bundled examples, as transformed
+      fixtures under `go/idecmd/testdata/build/`, with a drift gate
+      in `web/ide/test/fixture.test.ts`.
 
 ## Phase 3 — the builder page [002]
 
