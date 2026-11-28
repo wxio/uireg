@@ -13,16 +13,15 @@
 
 import {
   For,
-  createEffect,
   createMemo,
   createResource,
   createSignal,
-  on,
+  untrack,
   type JSX,
 } from 'solid-js';
-import type { Validated } from '@uireg/adl-ui';
+import type { OVEditor, SolidElement, Validated } from '@uireg/adl-ui';
 import { formStateOf, sampleTypes, type FormState } from './form';
-import { loadComponents } from './loader';
+import { loadComponents, type LoaderDeps } from './loader';
 import { configuredRegistry, registryBase } from './registry';
 import { samples } from './samples';
 import { FormPane } from './FormPane';
@@ -30,10 +29,20 @@ import { RegistryBar } from './RegistryBar';
 import { ValuePane } from './ValuePane';
 import styles from './playground.module.css';
 
-export function App(): JSX.Element {
+export interface AppProps {
+  /** Optional loader dependencies, injected by tests. */
+  loaderDeps?: LoaderDeps;
+}
+
+interface TaggedValue {
+  veditor: OVEditor<unknown, SolidElement>;
+  value: Validated<unknown>;
+}
+
+export function App(props: AppProps): JSX.Element {
   const [picked, setPicked] = createSignal(0);
   const sample = createMemo(() => samples[picked()]);
-  const [value, setValue] = createSignal<Validated<unknown> | null>(null);
+  const [emitted, setEmitted] = createSignal<TaggedValue | null>(null);
 
   // The registry base, PRD section 3: `?registry=` in the page's URL
   // first, then the service's /config.json, then the fallback. The
@@ -49,7 +58,7 @@ export function App(): JSX.Element {
   // draws with the built-in widgets.
   const [load] = createResource(
     () => ({ base: registry(), sample: sample() }),
-    (src) => loadComponents<JSX.Element>(src.base, sampleTypes(src.sample)),
+    (src) => loadComponents<JSX.Element>(src.base, sampleTypes(src.sample), props.loaderDeps),
   );
 
   // While a new sample's load is in flight, `load()` still answers
@@ -57,9 +66,26 @@ export function App(): JSX.Element {
   // stale one matches nothing of a sample that lacks them.
   const state = createMemo<FormState>(() => formStateOf(sample(), load()?.loaded ?? []));
 
-  // A new sample is a new form, and nothing of the old value belongs
-  // to it. The form's own onChange refills it after the swap.
-  createEffect(on(state, () => setValue(null), { defer: true }));
+  // Derive the active value synchronously from the active editor so a
+  // form swap never hands an older form's value to the new serializer.
+  const value = createMemo<Validated<unknown> | null>(() => {
+    const s = state();
+    const entry = emitted();
+    if (s.kind !== 'form' || entry === null || entry.veditor !== s.veditor) {
+      return null;
+    }
+    return entry.value;
+  });
+
+  // Ignore events from an editor that is no longer active.
+  const onFormChange = (
+    veditor: OVEditor<unknown, SolidElement>,
+    next: Validated<unknown>,
+  ): void => {
+    const s = untrack(state);
+    if (s.kind !== 'form' || s.veditor !== veditor) return;
+    setEmitted({ veditor, value: next });
+  };
 
   return (
     <main class={styles.page}>
@@ -99,7 +125,7 @@ export function App(): JSX.Element {
         </section>
         <section class={styles.pane} data-pane="form">
           <h2 class={styles.paneHead}>the form</h2>
-          <FormPane state={state()} onChange={setValue} />
+          <FormPane state={state()} onChange={onFormChange} />
         </section>
         <section class={styles.pane} data-pane="value">
           <h2 class={styles.paneHead}>the value</h2>

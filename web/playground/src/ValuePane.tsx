@@ -23,10 +23,17 @@ export function ValuePane(props: ValuePaneProps): JSX.Element {
     if (!props.value.isValid) {
       return { state: 'invalid', text: props.value.errors.join('\n') };
     }
-    return {
-      state: 'value',
-      text: JSON.stringify(s.toJson(props.value.value), null, 2),
-    };
+    try {
+      return {
+        state: 'value',
+        text: JSON.stringify(s.toJson(props.value.value), null, 2),
+      };
+    } catch (e) {
+      return {
+        state: 'invalid',
+        text: e instanceof Error ? e.message : String(e),
+      };
+    }
   };
 
   const text = (): string => {

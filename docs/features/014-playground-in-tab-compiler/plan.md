@@ -11,11 +11,11 @@ that lands it. No phase accesses the network or adds an npm package.
 
 ## Before starting
 
-- [ ] Read `web/adl-ui/src/model/astJson.ts`,
+- [x] Read `web/adl-ui/src/model/astJson.ts`,
       `web/adl-ui/src/model/prettyPrint.ts` and
       `web/adl-ui/src/solid/AdlSourceEditor.tsx`. Confirm the
       `sys.adlast` shapes and `CompileFn` contract.
-- [ ] Read `web/playground/src/App.tsx`, `FormPane.tsx`,
+- [x] Read `web/playground/src/App.tsx`, `FormPane.tsx`,
       `ValuePane.tsx` and `test/playground.test.tsx`.
 
 ## Phase 1 — fix the `demo.Order` value-pane bug [1]
@@ -23,18 +23,18 @@ that lands it. No phase accesses the network or adds an npm package.
 Land the bug fix first, with its regression tests, before changing the
 source pane.
 
-- [ ] Bind the value pane's state to the active form's `veditor`
+- [x] Bind the value pane's state to the active form's `veditor`
       instance in `web/playground/src/App.tsx`. Derive the displayed
       `Validated<unknown> | null` synchronously from the active
       `FormState` and the tagged entry. Delete the racy
       `createEffect(on(state, () => setValue(null), { defer: true }))`.
-- [ ] Pass the active `veditor` alongside `onChange` from
+- [x] Pass the active `veditor` alongside `onChange` from
       `FormPane.tsx` (or tag it in `App.tsx`) so an event from a
       previous form can never overwrite the new form's value.
-- [ ] Guard `s.toJson(props.value.value)` in
+- [x] Guard `s.toJson(props.value.value)` in
       `web/playground/src/ValuePane.tsx` with `try / catch`, returning
       `{ state: 'invalid', text: ... }` on error.
-- [ ] Add regression tests in `web/playground/test/playground.test.tsx`:
+- [x] Add regression tests in `web/playground/test/playground.test.tsx`:
       switch from a valid `ui_cust_comp.Geoloc` (both typed inputs and
       a loaded component with valid `initialState`) to `demo.Order`;
       verify `ValuePane` shows `demo.Order`'s errors immediately and
@@ -44,7 +44,7 @@ source pane.
 
 **Done when**
 
-- [ ] `task web:test` and `task web:typecheck` pass, including the new
+- [x] `task web:test` and `task web:typecheck` pass, including the new
       `demo.Order` value-update regression tests.
 
 ## Phase 2 — pure TypeScript ADL lexer and parser [2]

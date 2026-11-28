@@ -6,14 +6,14 @@
 // stylesheet.
 
 import { Show, type JSX } from 'solid-js';
-import { AdlForm, type Validated } from '@uireg/adl-ui';
+import { AdlForm, type OVEditor, type SolidElement, type Validated } from '@uireg/adl-ui';
 import { statusText, type FormState } from './form';
 import styles from './playground.module.css';
 
 export interface FormPaneProps {
   state: FormState;
-  /** The form's value as it is edited; the value pane reads it. */
-  onChange?: (v: Validated<unknown>) => void;
+  /** The form's value as it is edited, paired with the editor that emitted it. */
+  onChange?: (veditor: OVEditor<unknown, SolidElement>, v: Validated<unknown>) => void;
 }
 
 export function FormPane(props: FormPaneProps): JSX.Element {
@@ -40,8 +40,13 @@ export function FormPane(props: FormPaneProps): JSX.Element {
             </p>
           )}
         </Show>
-        <Show when={form()}>
-          {(s) => <AdlForm veditor={s().veditor} onChange={props.onChange} />}
+        <Show when={form()} keyed>
+          {(s) => (
+            <AdlForm
+              veditor={s.veditor}
+              onChange={(v) => props.onChange?.(s.veditor, v)}
+            />
+          )}
         </Show>
       </div>
     </>
