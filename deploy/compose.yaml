@@ -1,25 +1,57 @@
-# The registry, on its own, for a clone of this repository.
+# The registry, behind one tailnet node, for a clone of this
+# repository.
 #
-# Two services over one image, each with its own named volume and its
-# own port. `uireg` is the local assembly, `uireg serve`: plain HTTP,
-# the tutorial on board. `uireg-registry` is the registry service of
-# 007 prd section 5: HTTPS by default, from a pair it generates under
-# its root, and no tutorial. Dockerfile beside this file builds the
-# image, and README.md beside it says how to run them and what they do
-# not guard.
-#
-# **This file is not a host repository's stack.** A host repository
-# that holds this directory runs the registry in its own compose
-# file, with its own node, its own ports and its own flags. It builds
-# the same Dockerfile; it does not read this file.
+# One service, `ts`, joins the tailnet and owns the stack's network
+# namespace. The two registry services share that namespace and
+# listen on its loopback. No port is published on any host
+# interface. Tailscale Serve routes the tailnet to each loopback
+# port and ends TLS with the tailnet's certificates; serve.json
+# beside this file is its config. The variables — TS_AUTHKEY,
+# TS_DOMAIN, UIREG_NODE — come from .envrc.local at the repository
+# root, and .envrc.local.example is the form to copy.
 #
 #   docker compose -f deploy/compose.yaml up --build -d
 #
-# Each port is published on the host's loopback alone. Change that to
-# a routable address and anyone who reaches it may publish a component
-# and bind a key; README.md holds the warning.
+# The stack answers at https://<node>.<tailnet-domain>/ (uireg) and
+# at the same origin with :8448 (uireg-registry), from any device on
+# the tailnet, and at nothing else. A reader without a tailnet runs
+# `task serve` instead. README.md beside this file says what the
+# tailnet guards and what it does not; read "This is not a sandbox"
+# there before you run anything.
+#
+# **This file is not a host repository's stack.** A host repository
+# that holds this directory runs the registry in its own compose
+# file, with its own node and its own flags. It builds the same
+# Dockerfile; it does not read this file.
 
 services:
+  # The tailnet node. It owns the stack's network namespace; the two
+  # registry services below join it with network_mode.
+  ts:
+    image: tailscale/tailscale:v1.104.1
+    environment:
+      # Read at the first start only. The node's identity then lives
+      # in the ts-state volume, so a restart needs no key.
+      TS_AUTHKEY: ${TS_AUTHKEY:-}
+      TS_HOSTNAME: ${UIREG_NODE:-uireg}
+      TS_STATE_DIR: /var/lib/tailscale
+      # Kernel mode. In userspace mode an inbound tailnet connection
+      # to any port is dialled on the namespace's loopback, so every
+      # loopback listener would answer the tailnet. Kernel mode
+      # leaves Serve's ports as the only doors.
+      TS_USERSPACE: "false"
+      TS_SERVE_CONFIG: /config/serve.json
+    volumes:
+      - ts-state:/var/lib/tailscale
+      - ./serve.json:/config/serve.json:ro
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    cap_add:
+      - NET_ADMIN
+    # No memory limit: the other services live in its namespace, and
+    # a kill of `ts` leaves them with a dead network.
+    restart: unless-stopped
+
   uireg:
     build:
       # The repository root, one directory above this file, so the
@@ -30,20 +62,23 @@ services:
     # One image, two services. The tag lets uireg-registry below run
     # the same build rather than describing a second one.
     image: uireg:deploy
+    # ts's namespace: the service listens on ts's loopback, and only
+    # Serve's routes reach it.
+    network_mode: service:ts
+    depends_on:
+      - ts
     # The image's CMD is this line's first two words; compose replaces
     # the whole line, so the binary is named here.
-    #
-    # **0.0.0.0, and the flag that says what that costs.** A container
-    # that listens on its own loopback answers no published port, so
-    # the service has to listen on every interface of its namespace.
-    # `serve` refuses such an address without the flag, because there
-    # is no auth. The guard here is the publish below, which is the
-    # host's loopback: nothing off this machine reaches the port.
     command:
       - /app/uireg
       - serve
+      # The namespace's loopback. Serve proxies the tailnet to this
+      # port; no other path reaches it.
       - --addr
-      - 0.0.0.0:8099
+      - 127.0.0.1:8099
+      # A loopback listen no longer trips the refusal, but the flag is
+      # the stack's honest record: every device the tailnet admits may
+      # publish and bind.
       - --insecure-anyone-may-publish
       # The store: the blobs and bindings.json, on the named volume, so
       # a published version and a bound key survive a stop and a start.
@@ -54,13 +89,11 @@ services:
       # therefore answers for them with no publish step.
       - --components
       - /components
-      # The origin the page reaches this registry at. It is the base of
-      # every member URL a resolve answers with, and it must be the
-      # published address, not the one the service listens on.
+      # The tailnet origin. It is the base of every member URL a
+      # resolve answers with, and it must be the address the page
+      # reaches, not the one the service listens on.
       - --public-url
-      - http://127.0.0.1:8099
-    ports:
-      - 127.0.0.1:8099:8099
+      - https://${UIREG_NODE:-uireg}.${TS_DOMAIN:?set TS_DOMAIN in .envrc.local; .envrc.local.example is the form}
     volumes:
       - uireg-serve:/registry
     # It holds no large state: a published component is a few hundred
@@ -77,35 +110,35 @@ services:
       UIREG_HOST_PACKAGE: ${UIREG_HOST_PACKAGE:-@host/adl-ui}
     restart: unless-stopped
 
-  # The registry service, 007 prd section 5. HTTPS by default: the
-  # first start writes a self-signed pair under its root, tls/cert.pem
-  # and tls/key.pem, and the root is the named volume, so a restart
-  # keeps the certificate. README.md says how a caller trusts it.
+  # The registry service, 007 prd section 5: its own store, no
+  # tutorial. It runs --http here because Serve ends TLS with the
+  # tailnet certificate; the adapter reads X-Forwarded-Proto for the
+  # scheme.
   uireg-registry:
     build:
       context: ..
       dockerfile: deploy/Dockerfile
       target: uireg
     image: uireg:deploy
-    # The same stance as above: 0.0.0.0 inside the namespace, the flag
-    # that names the cost, and the host's loopback as the guard. TLS
-    # is privacy on the wire, not auth, so the flag is still needed.
+    network_mode: service:ts
+    depends_on:
+      - ts
     command:
       - /app/uireg-registry
+      - --http
       - --addr
-      - 0.0.0.0:8448
+      - 127.0.0.1:8448
+      # The same record as above: the tailnet reaches the port, and
+      # anyone it admits may publish and bind.
       - --insecure-anyone-may-publish
       - --root
       - /registry
       - --components
       - /components
-      # The published address again, with the scheme the service
-      # answers: a member URL of the wrong origin is one the page
-      # cannot fetch.
+      # The tailnet origin again, on this service's own Serve port: a
+      # member URL of the wrong origin is one the page cannot fetch.
       - --public-url
-      - https://127.0.0.1:8448
-    ports:
-      - 127.0.0.1:8448:8448
+      - https://${UIREG_NODE:-uireg}.${TS_DOMAIN:?set TS_DOMAIN in .envrc.local; .envrc.local.example is the form}:8448
     volumes:
       - uireg-registry:/registry
     mem_limit: 512m
@@ -118,6 +151,9 @@ services:
     restart: unless-stopped
 
 volumes:
+  # The node's identity and Serve state. It is what lets a restart
+  # rejoin the tailnet without a new auth key.
+  ts-state:
   # One store each. A shared root would be one database under two
   # writers, which the store does not arbitrate.
   uireg-serve:

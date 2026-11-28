@@ -41,27 +41,27 @@ is the operator's.
 
 ## Phase 3 — the compose edit [1, 2]
 
-- [ ] The `ts` service: the pinned `tailscale/tailscale` image,
+- [x] The `ts` service: the pinned `tailscale/tailscale` image,
       `TS_AUTHKEY`, `TS_HOSTNAME` from `${UIREG_NODE:-uireg}`,
       `TS_STATE_DIR` on the `ts-state` volume, `TS_USERSPACE=false`,
       `TS_SERVE_CONFIG` over the mounted `serve.json`,
       `/dev/net/tun`, `NET_ADMIN`, no memory limit.
-- [ ] Both registry services: `network_mode: service:ts`,
+- [x] Both registry services: `network_mode: service:ts`,
       `depends_on: ts`, listen on `127.0.0.1`, no `ports:` entry.
-- [ ] `uireg-registry` runs `--http`.
-- [ ] `--public-url` on each names the tailnet origin, with `:?` on
+- [x] `uireg-registry` runs `--http`.
+- [x] `--public-url` on each names the tailnet origin, with `:?` on
       `TS_DOMAIN` and the example file in its message.
-- [ ] `--insecure-anyone-may-publish` stays on both, with the
+- [x] `--insecure-anyone-may-publish` stays on both, with the
       comment of PRD section 5 beside it.
-- [ ] The header comment retells the file: one node, no published
+- [x] The header comment retells the file: one node, no published
       port, Serve routes the tailnet, the variables and where they
       come from.
 
 **Done when**
 
-- [ ] `docker compose -f deploy/compose.yaml config` renders with
+- [x] `docker compose -f deploy/compose.yaml config` renders with
       the example variables exported, and fails without `TS_DOMAIN`.
-- [ ] The rendered output holds no `ports:` and no `0.0.0.0`.
+- [x] The rendered output holds no `ports:` and no `0.0.0.0`.
 
 ## Phase 4 — the page [5]
 
