@@ -17,8 +17,11 @@ panes, the doors, the preview — were built in the 010 run (its phase
 3), 2026-11-28, on the IDE service's own page rather than a
 `/builder/` route of the registry binary; the annotated ticks below
 say what moved. The draft store (section 4) and the publish flow
-(section 5) are 010's phase 4. The preview and draft concerns each
-still carry an open end.
+(section 5) were built in the 010 run too (its phase 4), 2026-11-28:
+the drafts live under the IDE service's `--root`, and publishing goes
+out through that service's registry client, over the unchanged `/v1/`
+routes. Question 2 below is answered: the round trip is byte-stable.
+The preview and draft concerns each still carry an open end.
 
 ## Decisions at a glance
 
@@ -57,6 +60,10 @@ still carry an open end.
       never resolvable** — a draft is not a version and no binding can
       reach it (section 4). **Open**: per-browser (localStorage) or
       on the registry; the second survives machines and feeds 003.
+      Evidence in: see 010 phase 4, which built the store under the
+      IDE service's own root — a third place, with the second's
+      virtues and none of the registry's surface. The tick moves with
+      the user.
 - [ ] `0.0.0-draft` versions in the real store, unbound by convention
 - [ ] no drafts: the editor's state is the browser tab's
 
@@ -104,6 +111,18 @@ the draft store to the immutable store.
    001's measured build time)?
 2. Does fork-edit-publish round-trip byte-stably for the two bundled
    components?
+
+   **Answered 2026-11-28: yes** (proven in the 010 run, its phase 4).
+   `TestDraftPublishRoundTrip` in `go/idecmd/publish_test.go` runs
+   the flow on both bundled components: fork (the bundled example's
+   sources, with a real edit the bundle keeps), build through the
+   draft's build route, publish to a real registry over `httptest`,
+   fetch the published members back. `component.js` and
+   `component.css` come back byte-equal to the build's answer, and
+   the manifest's hashes are the build's hashes — the pack puts the
+   built bytes into the tarball unchanged, and the registry serves
+   them unchanged.
+
 3. What does the manifest form refuse, and is it the same list the
    publish route refuses?
 4. Where do drafts live, and what happens to them when the registry

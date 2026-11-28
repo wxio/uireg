@@ -30,7 +30,16 @@ answered in its PRD. Phase 3 (the builder page) landed 2026-11-28:
 002's four panes and three doors — the fork door forks the bundled
 example sources, because a published package carries built members
 and no `src/` — and the preview over the standard loader on the
-IDE's origin, the last good build kept through a failed one. The decisions below are defaults to
+IDE's origin, the last good build kept through a failed one. Phase 4
+(the drafts and the publish flow) landed 2026-11-28: the draft store
+under `--root` (`./drafts` by default), one directory per draft as
+plain files in the pack's own layout, with the change counter of
+section 2; the draft routes — CRUD, build with the result persisted,
+artifacts; and `POST /v1/drafts/{id}/publish`, which packs the draft
+with go/pack and publishes and binds through the service's client,
+with the page's publish button over it. 002's question 2 is answered
+there: fork-edit-publish round-trips byte-stably on both bundled
+components. The decisions below are defaults to
 review, not settled. Two open decisions it inherits stay where they
 are argued: the Solid JSX transform (001 section 3.2, settled in the
 010 run — its first rung held) and tests in

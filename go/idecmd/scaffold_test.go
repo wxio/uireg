@@ -14,7 +14,7 @@ import (
 // scaffold route answers whether or not the page was built.
 func scaffoldSite(t *testing.T, hostPackage string) *site {
 	t.Helper()
-	return siteOver(fstest.MapFS{}, clientTo(t, "http://127.0.0.1:8099"), hostPackage, nil)
+	return siteOver(fstest.MapFS{}, clientTo(t, "http://127.0.0.1:8099"), hostPackage, "", nil)
 }
 
 // decodeScaffold reads the route's answer.

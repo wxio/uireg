@@ -36,6 +36,7 @@ import { PreviewPane } from './PreviewPane';
 import { seedFiles, pathsOf, type FileSet } from './vfs';
 import { buildFileSet, BUILD_DEBOUNCE_MS, type BuildState } from './build';
 import { blankDoor, forks, entriesFromDataTransfer, fileSetFromEntries } from './doors';
+import { publishFlow, publishStatusLine, type PublishState } from './drafts';
 import { rendersOf } from './manifest';
 import { previewStateOf, type BuiltModule, type PreviewDeps, type PreviewState } from './preview';
 import styles from './ide.module.css';
@@ -67,9 +68,9 @@ export function App(props: AppProps): JSX.Element {
   // while it loads, or where no service answers (the dev server).
   const [configured] = createResource(() => configuredRegistry());
 
-  // The binding table, through the service. One read at open; a
-  // later phase refreshes it when a publish lands.
-  const [bindings] = createResource(() => fetchBindings());
+  // The binding table, through the service: one read at open, and a
+  // re-read when a publish lands, so the picker sees the new keys.
+  const [bindings, { refetch: refetchBindings }] = createResource(() => fetchBindings());
 
   // The virtual file set, 001 section 5: the one truth the editor
   // edits, the doors replace, and the loop builds.
@@ -188,6 +189,19 @@ export function App(props: AppProps): JSX.Element {
       `pasted ${Object.keys(dropped).length} files` +
         (skipped.length > 0 ? `; ${skipped.length} skipped` : ''),
     );
+  };
+
+  // The publish door, 002 section 5: save the set as a draft on the
+  // service, build it there, publish through the service's client —
+  // one explicit operation, apart from the edit loop.
+  const [publish, setPublish] = createSignal<PublishState>({ kind: 'idle' });
+  const runPublish = async (): Promise<void> => {
+    if (publish().kind === 'working') return;
+    const state = await publishFlow({ ...files }, fetch, (step) =>
+      setPublish({ kind: 'working', step }),
+    );
+    setPublish(state);
+    if (state.kind === 'published') void refetchBindings();
   };
 
   const errors = createMemo(() => {
@@ -316,6 +330,24 @@ export function App(props: AppProps): JSX.Element {
               </ul>
             )}
           </Show>
+          <div class={styles.publish} data-part="publish">
+            <button
+              class={styles.door}
+              type="button"
+              data-part="publish-button"
+              disabled={publish().kind === 'working'}
+              onClick={() => void runPublish()}
+            >
+              publish to the registry
+            </button>
+            <p
+              class={styles.note}
+              data-part="publish-status"
+              data-kind={publish().kind}
+            >
+              {publishStatusLine(publish())}
+            </p>
+          </div>
         </section>
       </div>
       <footer class={styles.bar} data-part="bar">

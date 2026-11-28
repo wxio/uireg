@@ -145,6 +145,24 @@
   font: 0.85em ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+.publish {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #ddd;
+}
+
+.publish [data-kind='failed'] {
+  color: #b3261e;
+}
+
+.publish [data-kind='published'] {
+  color: #1b6e2a;
+}
+
 .doors {
   display: flex;
   flex-wrap: wrap;

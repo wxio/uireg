@@ -91,7 +91,7 @@ func hasDefaultExport(js string) bool {
 // never asks.
 func buildSite(t *testing.T) *site {
 	t.Helper()
-	return siteOver(fstest.MapFS{}, clientTo(t, "http://127.0.0.1:8099"), scaffold.DefaultHostPackage, nil)
+	return siteOver(fstest.MapFS{}, clientTo(t, "http://127.0.0.1:8099"), scaffold.DefaultHostPackage, "", nil)
 }
 
 // TestBuildIsByteStable: the same set answers the same bytes, twice —

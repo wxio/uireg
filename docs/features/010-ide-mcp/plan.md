@@ -17,8 +17,10 @@ that lands it. Each phase names the PRD that argues it: 001, 002 and
       phase 1; their ticks stand as written.
 - [~] 001's Solid-transform open (its section 3.2) is settled inside
       phase 2, in its order to try — done 2026-11-28, on the first
-      rung. Tests-in-the-loop is still open; it is settled before
-      phase 4 ships a publish door.
+      rung. Tests-in-the-loop is still open; it was to settle before
+      phase 4 shipped a publish door, and phase 4 shipped the door
+      2026-11-28 with it unsettled. The question stays open in 001,
+      named in the run's report for the user to place.
 
 ## Phase 1 — the skeleton [prd 1]
 
@@ -94,19 +96,32 @@ that lands it. Each phase names the PRD that argues it: 001, 002 and
 
 ## Phase 4 — the drafts and the publish flow [002, prd 2]
 
-- [ ] The draft store under `--root`: one directory per draft, the
-      file set plus the last build.
-- [ ] The routes: CRUD, build, artifacts. Last-write-wins with a
-      change counter, PRD section 2.
-- [ ] Publish and bind through the service's client — the existing
+- [x] The draft store under `--root`: one directory per draft, the
+      file set plus the last build. Landed 2026-11-28, as plain files
+      in `uireg pack`'s own layout — the set, `dist/`, `draft.json` —
+      so a draft is inspectable with ls and packs unchanged. `--root`
+      defaults to `./drafts`, made by the first write.
+- [x] The routes: CRUD, build, artifacts. Last-write-wins with a
+      change counter, PRD section 2: a write carries the counter it
+      read, always wins, and is told `stale: true` where it raced.
+      The draft's build route persists the result under `dist/`.
+- [x] Publish and bind through the service's client — the existing
       `/v1/` routes, 002 section 5 — as one explicit operation.
-- [ ] 002's question 2 answered there: fork-edit-publish round-trips
-      byte-stably.
+      `POST /v1/drafts/{id}/publish` packs the draft with go/pack,
+      posts it, and binds the bare key per rendered type, as `uireg
+      publish` does. The page's publish button walks save → build →
+      publish and names what landed.
+- [x] 002's question 2 answered there: fork-edit-publish round-trips
+      byte-stably. Recorded in 002's PRD, 2026-11-28.
 
 **Done when**
 
-- [ ] Tests over the draft routes; the round-trip proven on the two
-      bundled components.
+- [x] Tests over the draft routes; the round-trip proven on the two
+      bundled components. `go/idecmd/drafts_test.go` holds the CRUD,
+      the counter conflict, the build persistence and the artifacts;
+      `go/idecmd/publish_test.go` proves the round trip against a
+      real registry over httptest; `web/ide/test/drafts.test.ts`
+      drives the page's flow.
 
 ## Phase 5 — the agent surface [003]
 

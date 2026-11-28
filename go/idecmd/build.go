@@ -99,29 +99,11 @@ func (s *site) serveBuild(w http.ResponseWriter, r *http.Request) {
 	var (
 		req  buildRequest
 		res  buildResponse
-		body []byte
 		data []byte
+		ok   bool
 		err  error
 	)
-	r.Body = http.MaxBytesReader(w, r.Body, buildMaxBytes)
-	if body, err = io.ReadAll(r.Body); err != nil {
-		s.fail(w, r, http.StatusBadRequest, fmt.Errorf("reading the body: %w", err))
-		return
-	}
-	if err = json.Unmarshal(body, &req); err != nil {
-		s.fail(w, r, http.StatusBadRequest, fmt.Errorf("the body is not a build request: %w", err))
-		return
-	}
-	if len(req.Files) == 0 {
-		s.fail(w, r, http.StatusBadRequest, fmt.Errorf("the file set is empty"))
-		return
-	}
-	if req.Entry == "" {
-		s.fail(w, r, http.StatusBadRequest, fmt.Errorf("the request names no entry"))
-		return
-	}
-	if _, err = lookupMember(req.Files, req.Entry); err != nil {
-		s.fail(w, r, http.StatusBadRequest, fmt.Errorf("the entry %q is not in the file set", req.Entry))
+	if ok = s.readBuildRequest(w, r, &req); !ok {
 		return
 	}
 	res = buildFileSet(req)
@@ -132,6 +114,39 @@ func (s *site) serveBuild(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write(data)
+}
+
+// readBuildRequest reads and checks one build request. It answers
+// false where the body is not the shape, after writing the 400: the
+// caller's defect, not the file set's. The draft build route shares
+// it, so the two builds refuse one way.
+func (s *site) readBuildRequest(w http.ResponseWriter, r *http.Request, req *buildRequest) bool {
+	var (
+		body []byte
+		err  error
+	)
+	r.Body = http.MaxBytesReader(w, r.Body, buildMaxBytes)
+	if body, err = io.ReadAll(r.Body); err != nil {
+		s.fail(w, r, http.StatusBadRequest, fmt.Errorf("reading the body: %w", err))
+		return false
+	}
+	if err = json.Unmarshal(body, req); err != nil {
+		s.fail(w, r, http.StatusBadRequest, fmt.Errorf("the body is not a build request: %w", err))
+		return false
+	}
+	if len(req.Files) == 0 {
+		s.fail(w, r, http.StatusBadRequest, fmt.Errorf("the file set is empty"))
+		return false
+	}
+	if req.Entry == "" {
+		s.fail(w, r, http.StatusBadRequest, fmt.Errorf("the request names no entry"))
+		return false
+	}
+	if _, err = lookupMember(req.Files, req.Entry); err != nil {
+		s.fail(w, r, http.StatusBadRequest, fmt.Errorf("the entry %q is not in the file set", req.Entry))
+		return false
+	}
+	return true
 }
 
 // buildFileSet bundles one virtual file set. esbuild is deterministic

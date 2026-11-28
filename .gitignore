@@ -3,6 +3,11 @@
 /registry/
 /bin/
 
+# The IDE service's draft store, uireg-ide's default --root (010 prd
+# section 2): one directory per draft, made by the first write. A
+# draft is work in flight, not a thing to commit.
+/drafts/
+
 # The bundled components, written by task uireg:components: one
 # unpacked package per sub-directory, which serve registers at
 # start-up (prd section 20.1). It is built from example/, as every

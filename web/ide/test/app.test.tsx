@@ -60,6 +60,33 @@ function stubService(
         headers: { 'Content-Type': 'application/json' },
       });
     }
+    // The draft routes the publish door walks: a fresh store (the
+    // read is a 404), the create, the draft's build — the same answer
+    // as /v1/build — and the publish.
+    if (url.includes('v1/drafts/') && url.endsWith('/files.json')) {
+      return new Response('the draft is not here', { status: 404 });
+    }
+    if (url.endsWith('v1/drafts.json')) {
+      return new Response(JSON.stringify({ id: 'ui_hello.Hello', counter: 1 }), {
+        status: 201,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (url.includes('v1/drafts/') && url.endsWith('/build')) {
+      const body = typeof build === 'function' ? build() : build;
+      return new Response(JSON.stringify(body), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (url.includes('v1/drafts/') && url.endsWith('/publish')) {
+      return new Response(
+        JSON.stringify({
+          manifest: { name: 'ui_hello.Hello', version: '0.1.0' },
+          bindings: [{}],
+        }),
+        { headers: { 'Content-Type': 'application/json' } },
+      );
+    }
     if (url.endsWith('v1/scaffold.json')) {
       return new Response(
         JSON.stringify({
@@ -369,6 +396,28 @@ describe('the preview loop: fork, build, draw; edit, and it follows', () => {
       { timeout: 20000 },
     );
   }, 60000);
+});
+
+describe('the publish door', () => {
+  // The button walks the whole flow against the stub service: save
+  // (create, on a fresh store), build on the draft (real transform),
+  // publish — and the status line says what landed.
+  it('publishes the draft and says what landed', async () => {
+    stubService('http://127.0.0.1:8099', []);
+    const { container } = render(() => <App />);
+    expect(container.querySelector('[data-part="publish-status"]')?.textContent).toContain(
+      'explicit',
+    );
+    fireEvent.click(container.querySelector('[data-part="publish-button"]') as Element);
+    await waitFor(
+      () => {
+        expect(container.querySelector('[data-part="publish-status"]')?.textContent).toBe(
+          'published ui_hello.Hello@0.1.0; 1 binding written',
+        );
+      },
+      { timeout: 20000 },
+    );
+  }, 25000);
 });
 
 describe('the picker alone', () => {
