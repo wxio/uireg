@@ -97,7 +97,9 @@ task example:beta  # example/geoloc-leaflet: 2.0.1, on flag:beta-map
 ```
 
 The loader proof has no task: it is a static page with no build.
-[`proof/README.md`](proof/README.md) says how to serve it.
+[`proof/README.md`](proof/README.md) says how to serve it. The wasm
+module's own proof page is `proof-wasm/`; `task wasm` builds the
+module and `task wasm:proof` stages what that page loads.
 
 `task example` needs `task serve` running in another shell.
 "The example" below is what it publishes, and "The upgrade, by a flag"
@@ -516,12 +518,12 @@ one: the database store answers first, the upstream second, reads
 only, every member digest-checked before it is served. The other
 assemblies are features 007 to 011 of
 [`docs/features/README.md`](docs/features/README.md), and the
-browser-side store is the wasm module of feature 009.
+browser-side store is the wasm module of feature 009, built below.
 
 **The first of those assemblies is built: `uireg-registry`, the
 registry as its own service.**
 [`docs/features/007-registry-service/prd.md`](docs/features/007-registry-service/prd.md)
-is the argument. `go/cmd` holds the three mains, and `go/servecmd`
+is the argument. `go/cmd` holds the four mains, and `go/servecmd`
 holds the registry's two assemblies over one set of flags: the
 service's are `serve`'s minus `--host-package`, and the tutorial is
 not on board.
@@ -551,6 +553,30 @@ component the registry binds runs on that origin with the page's
 full authority. `task playground:site` builds the page into the
 embed directory; a binary built without it answers 503 and a
 committed placeholder.
+
+**The third is built too: `uireg.wasm`, the registry as a wasm module
+a host page embeds.**
+[`docs/features/009-wasm-registry/prd.md`](docs/features/009-wasm-registry/prd.md)
+is the argument. `task wasm` compiles `go/cmd/uireg-wasm` with the
+standard toolchain, `GOOS=js GOARCH=wasm`, and places three files in
+`go/cmd/uireg-wasm/dist/`: the module, the Go runtime's `wasm_exec.js`,
+and the glue `uireg-wasm.js`. The glue's `createRegistry` answers six
+methods — `add`, `remove`, `resolve`, `member`, `index`, `bindings` —
+over three fed slots, local, dynamic and built-in, in that fixed
+order, with an optional upstream registry as the read-only last slot
+and the module's one network call. Every store is fed as data through
+`add`, every archive is digest-checked whole before it is kept, and
+`member` re-checks before it answers; hand the glue a `Storage` and
+side-loads survive a reload under one key. The module touches no DOM,
+no storage and no filesystem, and it is still not a sandbox: a
+component a page loads from it runs with that page's full authority.
+It is 13.4 MB raw and 3.4 MB gzipped, starts in about 150 ms under
+Node 24, and answers a warm resolve in 0.4 ms — under half the
+service's loopback round trip; PRD section 5 holds the methods. The
+tests run under Node: `task wasm:test`, `task wasm:test:glue`, and
+`task wasm:test:upstream` against a live registry. `proof-wasm/` is
+its proof page, with no registry behind it; `task wasm:proof` stages
+what the page loads.
 
 ## The store
 

@@ -67,6 +67,19 @@ the page's own URL, and the bar names each loaded component with the
 store that answered. The in-tab compiler waits on the adl-go release
 of `adlc`; until then the source pane is read-only.
 
+**The registry runs in the page now, with no server behind it.**
+Feature 009 built the third assembly: `uireg.wasm`, the same library
+compiled to WebAssembly, loaded by a page beside two files of glue —
+`task wasm` builds the three into `go/cmd/uireg-wasm/dist/`. The page
+feeds it stores as data: archives it bundles at build time, archives
+the host app hands over as its model changes, and side-loads the glue
+keeps in the page's local storage. It resolves with no server route at
+all; an upstream registry, when the host names one, is the module's
+one network call, read-only and hash-verified like every other byte
+it serves. The module is 3.4 MB gzipped, starts in about 150 ms, and
+answers a resolve in under half the service's time; `proof-wasm/` is
+its proof page, with no registry behind it.
+
 ## 2. The gap
 
 Every step from cradle to build needs **a developer machine**: node,
@@ -150,6 +163,7 @@ Four parts, and they stack: each is useful without the ones after it.
 | [005-embeddable-library](features/005-embeddable-library/prd.md)     | the registry as a library: the stores, the resolver |
 | [007-registry-service](features/007-registry-service/prd.md)         | the registry service: one assembly of 005, HTTPS    |
 | [008-playground](features/008-playground/prd.md)                     | the adl-ui editor and playground, its own service   |
+| [009-wasm-registry](features/009-wasm-registry/prd.md)               | the registry as a wasm module a host page embeds    |
 
 The order is the dependency order: 002 stands on 001's choices, and
 003 on 002's surface. 001 can start as soon as its kb page's open
@@ -159,4 +173,5 @@ branch it leaves room for. **005 is built too**, and the assemblies
 over it — the registry service, the playground, the wasm module and
 the rest, features 007 to 012 — are indexed in
 [features/README.md](features/README.md). **007, the registry
-service, and 008, the playground, are the first two of them built.**
+service, 008, the playground, and 009, the wasm module, are the first
+three of them built.**

@@ -26,13 +26,15 @@ Phase 3 is built the same day too: `config.upstream` wires 005 phase
 by `task wasm:test:upstream`. Phase 4 is built the same day: the
 glue's local-storage feed and the proof page `proof-wasm/`, the feed
 proven under Node by `task wasm:test:glue`; the browser hand pass is
-the one open check. **Second in the implementation order**: it
-follows [005](../005-embeddable-library/prd.md)'s store interface
-directly — phases 1 to 4 of 005's plan, and phase 6 for the upstream
-— and the host repository's embedding feature follows it. A host
-repository's page embedding this module is that host's own feature,
-not this one's. The decisions below are defaults to review, not
-settled; the budgets of section 5 are measured, not promised.
+the one open check. Phase 5 is built 2026-11-28: the four numbers of
+section 5 are measured and recorded there, and the docs close the
+feature — **the feature is built**. It followed
+[005](../005-embeddable-library/prd.md)'s store interface directly —
+phases 1 to 4 of 005's plan, and phase 6 for the upstream — and the
+host repository's embedding feature follows it. A host repository's
+page embedding this module is that host's own feature, not this
+one's. The decisions below were defaults to review; section 5 now
+holds what they measured.
 
 ## Decisions at a glance
 
@@ -45,7 +47,9 @@ settled; the budgets of section 5 are measured, not promised.
       with no new code
 - [ ] TinyGo: smaller output, but the generated codecs and the
       stdlib must be proven there first; it is the iteration if the
-      measured bytes offend, not the starting point
+      measured bytes offend, not the starting point — and section 5
+      item 1 measured them as tolerable, so the door stays closed
+      today
 - [ ] a TypeScript rewrite: a second registry to keep true, which is
       the one cost this repository always refuses
 
@@ -188,15 +192,50 @@ component came from.
 
 ## 5. What this feature must answer
 
-Measured on the public examples, recorded here when phase 5 runs:
+Measured 2026-11-28, in phase 5, on the public fixture
+`go/registry/testdata/components/widget` — the package the glue tests
+and the upstream harness seed. The runner is the dev shell's Node
+v24.22.2, on one developer machine; each number's method sits beside
+it.
 
-1. The module's bytes, raw and gzipped, by the standard toolchain —
-   the number that decides whether the TinyGo runner-up is opened.
-2. Init to first resolve, in milliseconds, on a cold page.
-3. A resolve, and a member read of the bundled example, in
-   milliseconds, against the service's same numbers.
-4. Does the generated codec round-trip every `adl/uireg.adl` type
-   under `GOOS=js` byte-for-byte with the native build?
+1. **The module's bytes: 13,447,392 raw, 3,454,248 gzipped** — the
+   `task wasm` build as it ships, by `stat` and `gzip -9`. Trimming
+   does not pay: `-trimpath -ldflags="-s -w"` saves 2.3% raw and
+   1.8% gzipped, so the task stays plain. Phase 1 reported 2.0 MB
+   and phase 4 reported 13 MB, and both were real: the phase 1
+   commit's stub main — the runtime and `syscall/js`, no API —
+   builds to 2,024,758 bytes with the same toolchain today, and the
+   growth is the API, not a flag. A probe that adds 005's resolver
+   and dynamic store builds to 3.95 MB; one that adds the upstream
+   client — `net/http` and `crypto/tls` — to 8.93 MB; the full
+   module, with the archive reader, the digest check and the codecs,
+   is the 13.4 MB above. **The number does not open the TinyGo door
+   today.** The module is fetched once per page and served immutable,
+   and 3.4 MB gzipped is tolerable for the offline and development
+   surface it serves. A maintainer who needs it on a narrow link
+   reopens the TinyGo task of [plan.md](plan.md), knowing that about
+   five of the thirteen megabytes are the upstream's `net/http` and
+   `crypto/tls`.
+2. **Init to first resolve: about 147 ms, cold.** Five cold Node
+   processes, each timing `createRegistry` over the module's bytes,
+   one `add` of the widget archive into built-in, and the first
+   resolve: 136 to 186 ms end to end, median 147 ms. The medians
+   split as 131 ms to instantiate and start the module, 13 ms for
+   the add, 2.5 ms for the first resolve.
+3. **A resolve answers in 0.40 ms and a member read in 0.26 ms —
+   under half the service's same numbers.** Warm medians of 200
+   calls each in the module, against `uireg serve` on loopback
+   answering the same resolve and the same member over HTTP from
+   Node's fetch: 0.93 ms and 0.76 ms. The member is the fixture's
+   81-byte `component.js`, the same bytes on both sides, so the
+   comparison is the call path and not the payload.
+4. **Yes: the codec round-trips byte-for-byte with the native
+   build.** Two proofs. `codec_test.go` drives one value of every
+   `adl/uireg.adl` type across the js boundary — encode, JSON.parse,
+   JSON.stringify, decode, re-encode — and the bytes match at every
+   step, green in `task wasm:test`. And one value of every type,
+   encoded by a native build and by a `GOOS=js` build of the same
+   probe, diffs clean: 1,315 bytes, identical.
 
 ## 6. Not in this feature
 

@@ -5,13 +5,15 @@ order. A new feature adds its line here in the same change that
 creates its directory. Read [`../overview.md`](../overview.md) first;
 it is the argument that connects them.
 
-**The implementation order is 005, then 009.** 005 is built — all
-seven phases landed 2026-11-27 — and so are 007, the registry
+**The implementation order was 005, then 009, and both are built.**
+005's seven phases landed 2026-11-27, and so did 007, the registry
 service, all five phases, and 008, the playground, all four, the same
-day. 009 is next. After 009 the work moves to the host repository,
-whose page embeds the wasm module; 010 to 012 follow on demand, in no
-set order. The features
-are flat — no feature is an umbrella over others. 006 was the one
+day. 009, the wasm registry, is built too: phases 1 to 4 landed
+2026-11-27 and phase 5, the measurements and the close, on
+2026-11-28; the browser hand pass of its proof page is the one open
+check. The work now moves to the host repository, whose page embeds
+the wasm module; 010 to 012 follow on demand, in no set order. The
+features are flat — no feature is an umbrella over others. 006 was the one
 proof-of-concept host — an HTTPS server, an adl-ui editor and
 playground, four store gestures in one binary — split on 2026-11-27
 into a feature per piece, 007 to 012; its directory is gone and its

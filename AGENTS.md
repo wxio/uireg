@@ -23,6 +23,7 @@ sandbox", before you run anything or publish anything.
 | `web/`          | the page workspace: the runtime, adl-ui, the playground |
 | `example/`      | three component packages, each a pnpm workspace         |
 | `proof/`        | the loader proof: a page, with no registry behind it    |
+| `proof-wasm/`   | the wasm proof: the module in a page, no registry       |
 | `docs/`         | this repository's docs tree                             |
 | `deploy/`       | the image and a compose file; `README.md` is its page   |
 
@@ -44,14 +45,19 @@ in a host's order. `go/registry/upstream` is a read-only store over
 another instance's `/v1/` routes; `uireg serve --upstream <url>`
 composes it behind the database store.
 `docs/features/005-embeddable-library/prd.md` is the argument.
-**`go/cmd` holds the three mains**: `uireg`, the CLI;
+**`go/cmd` holds the four mains**: `uireg`, the CLI;
 `uireg-registry`, the registry as its own service — `serve`'s routes
-with HTTPS by default, and no tutorial; and `uireg-playground`, which
-serves the playground page and nothing else. `go/servecmd` holds the
-registry's two assemblies over one set of flags, and
-`go/playgroundcmd` holds the playground's.
-`docs/features/007-registry-service/prd.md` and
-`docs/features/008-playground/prd.md` are the arguments.
+with HTTPS by default, and no tutorial; `uireg-playground`, which
+serves the playground page and nothing else; and `uireg-wasm`, the
+registry compiled to WebAssembly for a host page. `go/servecmd` holds
+the registry's two assemblies over one set of flags, and
+`go/playgroundcmd` holds the playground's. `task wasm` builds the
+wasm module and its glue into `go/cmd/uireg-wasm/dist/`, which
+`.gitignore` holds; `task wasm:test` runs its tests under Node, and
+`proof-wasm/` is its proof page.
+`docs/features/007-registry-service/prd.md`,
+`docs/features/008-playground/prd.md` and
+`docs/features/009-wasm-registry/prd.md` are the arguments.
 **`go/feedback` is the feedback recording**: the typed
 value, the Markdown report, and the replay that applies a recording to
 a fresh root. `go/feedbackcmd` is `uireg feedback render`, and

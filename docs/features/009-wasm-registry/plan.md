@@ -133,12 +133,19 @@ that lands it.
 
 ## Phase 5 — the measurements and the close
 
-- [ ] The four numbers of PRD section 5, measured on the public
-      examples, recorded in the PRD.
-- [ ] `docs/overview.md`: the module beside the assemblies.
-- [ ] `README.md` and `AGENTS.md`: the layout rows for `go/cmd` and
+- [x] The four numbers of PRD section 5, measured on the public
+      examples, recorded in the PRD. Measured 2026-11-28 on the
+      widget fixture, under Node v24.22.2; PRD section 5 holds each
+      number and its method. The trimming flags were measured and not
+      applied: `-trimpath -ldflags="-s -w"` saves 2.3% raw, which
+      does not pay for a non-standard build line. The size does not
+      open the TinyGo task.
+- [x] `docs/overview.md`: the module beside the assemblies.
+- [x] `README.md` and `AGENTS.md`: the layout rows for `go/cmd` and
       the wasm output.
-- [ ] The feature's line in `docs/features/README.md` is still right.
+- [x] The feature's line in `docs/features/README.md` is still right.
+      Checked 2026-11-28; the status paragraph now counts 009 among
+      the built.
 
 ## Not in any phase
 
