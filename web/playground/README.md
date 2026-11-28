@@ -1,17 +1,19 @@
 # @uireg/playground
 
-**The playground page.** Three panes and a bar: a sample's ADL
-source, read-only, with a picker above it; the form `@uireg/adl-ui`
-draws from the sample's compiled AST; the value that form holds, as
-ADL JSON, live; and the registry bar, which names the base the page
-asks and each component it loaded.
-`docs/features/008-playground/prd.md` is the argument, and phase 2 of
-its plan wraps this build in a binary.
+**The playground page.** Three panes and a bar: editable ADL source,
+seeded by a sample picker and compiled in the browser tab by
+`@uireg/adl-ui/compiler`; the form `@uireg/adl-ui` draws from the
+compiled AST; the value that form holds, as ADL JSON, live; and the
+registry bar, which names the base the page asks and each component
+it loaded. `docs/features/008-playground/prd.md` is the original
+argument (phase 2 wraps this build in `uireg-playground`), and
+`docs/features/014-playground-in-tab-compiler/prd.md` lifted the
+read-only restriction with the in-tab compiler.
 
-## The samples
+## The samples and live editing
 
-A sample is an ADL module under `samples/adl/`, compiled by `adlc`
-into the combined AST the page imports:
+A sample is a raw `.adl` module under `samples/adl/`, imported into
+the page and compiled in the tab by `@uireg/adl-ui/compiler`:
 
 | sample             | the type              | why it is here                 |
 |--------------------|-----------------------|--------------------------------|
@@ -22,18 +24,27 @@ into the combined AST the page imports:
 The first two restate the modules the bundled examples declare, so a
 registry seeded with them has a component that answers a sample's
 type. `samples/adl/common/ui.adl` restates the annotation module the
-examples import, so each sample compiles here on its own.
+examples import; `@uireg/adl-ui/compiler` also bundles `common.ui`,
+`sys.types` and `sys.annotations`, so user edits can import them
+without extra files.
 
-**The AST is compiled at build time and committed.** `pnpm samples`
-runs `samples/generate.sh`, one `adlc ast --combined-output` per
-sample, and the `*-ast.json` output lands beside the source. Commit
-the JSON with the `.adl` edit; a checkout on a platform without
-`adlc` then still builds. The source pane shows the `.adl` text as it
-is, so the pane and the form cannot drift further than the last run.
+**The source pane is editable, with a declaration picker.** Choosing
+a sample seeds the `<textarea>` and compiles immediately with no
+debounce. Typing in the textarea compiles in the tab after a short
+debounce (`QUIET_MS`, 250 ms). When the compiled source declares more
+than one non-generic type (for example `demo.adl`'s `Address`,
+`Dispatch`, `Line` and `Order`), a declaration picker appears above
+the textarea; it keeps the selected declaration across edits while it
+still exists, and falls back to the first renderable declaration
+otherwise.
 
-**The source pane is read-only** until the in-tab compiler lands —
-an edit that compiles nothing would teach a falsehood (PRD section
-4). The picker is the only control.
+**The committed `samples/*-ast.json` files are golden fixtures.** The
+playground bundle does not import them. `pnpm samples` runs
+`samples/generate.sh`, one `adlc ast --combined-output` per sample,
+to regenerate the JSON beside the `.adl` source when a sample
+changes. `@uireg/adl-ui`'s compiler parity suite compares
+`compileAdl` against these committed `adlc` fixtures offline,
+including on platforms without `adlc`.
 
 ## The form pane's three states
 
@@ -45,21 +56,35 @@ PRD section 2. `src/form.ts` holds the state and the status line:
 | `failed`  | one line        | the source does not compile |
 | `form`    | the walk's form | drawn from the ADL source   |
 
-While the samples compile at build time the waiting state cannot
-show, and `failed` means a broken checkout; both stay in the code,
-because the rule they keep — never draw a form the current source
-does not back — holds either way.
+All three states run live, keeping the rule never to draw a form the
+current source does not back. Every keystroke transitions the form
+pane into `waiting` immediately, clears the value pane, and resets
+the debounce timer. A lexical, syntax or semantic error — or a source
+with zero renderable declarations — enters `failed` with the
+compiler's `line:col: message` diagnostic. A valid compile enters
+`form`, and the value pane binds each emitted value to the active
+form's `veditor` instance so a form swap never hands an older form's
+value to the new serializer.
 
 ## The loader and the bar
 
 PRD section 5. `src/loader.ts` is the chain the proof page proved:
 resolve, fetch, digest, blob, import, with the hash check kept. One
-GET `/v1/resolve` asks for every type the sample's AST declares; each
-hit's module bytes are fetched under `Answer.base`, hashed with
-SHA-256 against the manifest, and refused loudly on a mismatch —
-nothing of a refused component runs. A checked component registers
-with `@uireg/adl-ui`'s custom hooks, so the form draws its types with
-it and everything else with the built-in widgets.
+GET `/v1/resolve` asks for every non-`sys.*` type the compiled AST
+declares plus every `@common.ui.CustomRenderer "<key>"` annotation
+value on user declarations or fields. Each hit's module bytes are
+fetched under `Answer.base`, hashed with SHA-256 against the
+manifest, and refused loudly on a mismatch — nothing of a refused
+component runs. A checked component registers with `@uireg/adl-ui`'s
+custom hooks (`renders` by type, `keys` by `@CustomRenderer` on the
+field or referenced declaration), so the form draws matching entries
+with it and everything else with the built-in widgets.
+
+The loader is keyed on the registry base, the sorted type names, and
+the sorted `@CustomRenderer` keys. Editing fields inside an existing
+struct keeps the same key and does not re-fetch `/v1/resolve` or
+flicker loaded components; adding or renaming a bound type or adding
+a `@CustomRenderer` annotation triggers live resolution.
 
 `src/RegistryBar.tsx` writes the base and one line per loaded
 component: type, component, version, and the store that answered,
@@ -93,5 +118,5 @@ pnpm --filter @uireg/playground test        # vitest, in jsdom
 pnpm --filter @uireg/playground typecheck
 pnpm --filter @uireg/playground build       # dist/, which phase 2 embeds
 pnpm --filter @uireg/playground dev         # vite, for a hand pass
-pnpm --filter @uireg/playground samples     # regenerate the AST JSON; needs adlc
+pnpm --filter @uireg/playground samples     # regenerate golden AST fixtures; needs adlc
 ```

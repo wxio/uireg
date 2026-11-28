@@ -164,23 +164,23 @@ Unlock the playground source pane and retire build-time AST imports.
 
 ## Phase 5 — the close
 
-- [ ] Update `web/playground/README.md`: document live editing, the
+- [x] Update `web/playground/README.md`: document live editing, the
       declaration picker, the active `waiting` state, and the golden
       fixture role of `samples/*-ast.json`.
-- [ ] Update `web/adl-ui/README.md`: add `src/compiler/` and the
+- [x] Update `web/adl-ui/README.md`: add `src/compiler/` and the
       `@uireg/adl-ui/compiler` export to the parts table.
-- [ ] Update `docs/overview.md` and
+- [x] Update `docs/overview.md` and
       `docs/features/008-playground/prd.md` status note: record that
       feature 014 lifted the read-only source restriction with the
       in-tab TypeScript compiler.
-- [ ] Update `docs/features/014-playground-in-tab-compiler/prd.md`
+- [x] Update `docs/features/014-playground-in-tab-compiler/prd.md`
       status paragraph and `docs/features/README.md` status summary.
-- [ ] Run `md-table-fmt -n` over changed Markdown files and confirm
+- [x] Run `md-table-fmt -n` over changed Markdown files and confirm
       the public-repo grep of the root `AGENTS.md` returns nothing.
 
 **Done when**
 
-- [ ] `task test`, `task web:typecheck`, `task web:test`,
+- [x] `task test`, `task web:typecheck`, `task web:test`,
       `task playground:site` and `task build` all pass.
 
 ## The hand pass — in a real browser

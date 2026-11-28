@@ -20,7 +20,11 @@ too: all three phases landed 2026-11-28 — phase 1 the audit that
 holds the CLI packages client-only, phase 2 the docs, phase 3 a
 record of what other features delivered. 013, the tailnet stack, is
 built too: all five phases landed 2026-11-28, and the operator's
-hand pass on a real tailnet is its one open check. The work now
+hand pass on a real tailnet is its one open check. 014, the
+playground in-tab compiler and value-pane fix, is built too: all five
+phases landed 2026-11-29, lifting 008's read-only source restriction
+with `@uireg/adl-ui/compiler`; the browser hand pass is its one open
+check. The work now
 moves to the host repository, whose page embeds the wasm module; 012
 follows on demand. The
 features are flat — no feature is an umbrella over others. 006 was the one

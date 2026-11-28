@@ -25,10 +25,16 @@ static-embed service, and still conforms to `AdlSourceEditor`'s
 `CompileFn` boundary so a released `adlc.wasm` can drop in later if
 ever wanted.
 
-**Status.** Not started. Reserved 2026-11-29 with this PRD and
-[plan.md](plan.md). The decisions below are defaults to review before
-implementation begins. No network access and no new external packages
-are required by any phase of the plan.
+**Status.** Built: all five phases of [plan.md](plan.md) landed
+2026-11-29 — the `demo.Order` value-pane fix (phase 1), the pure
+TypeScript ADL lexer and parser (phase 2), the resolver, bundled
+stdlib and `adlc` parity tests under `@uireg/adl-ui/compiler`
+(phase 3), live playground wiring with editable source, declaration
+picker, active `waiting` state and live registry resolution including
+`@CustomRenderer` keys (phase 4), and the close (phase 5). Reserved
+the same day with this PRD and the plan. No network access and no new
+external packages were added. Ready for the browser hand pass of
+`uireg-playground`, which is the one open check.
 
 ## Decisions at a glance
 

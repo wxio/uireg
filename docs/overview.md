@@ -61,13 +61,17 @@ the tailnet origin and nowhere else.
 **The playground is a service of its own now, beside the two.**
 Feature 008 built the second assembly: `uireg-playground`, a third
 small binary that serves one page and nothing else — no `/v1/`, no
-store, no write route. The page draws a form from a committed sample
-AST, shows the value live, and loads a bound component the way every
-page does: resolve, fetch, digest, blob, import, the hash check kept.
-The registry it asks is named by `--registry`, or by `?registry=` in
-the page's own URL, and the bar names each loaded component with the
-store that answered. The in-tab compiler waits on the adl-go release
-of `adlc`; until then the source pane is read-only.
+store, no write route. Feature 014 lifted its read-only source
+restriction with a pure TypeScript in-tab ADL compiler
+(`@uireg/adl-ui/compiler`), removing the wait on an `adlc.wasm`
+release. The page edits ADL live in the tab, compiles it into
+`sys.adlast` on a short debounce, shows the form pane's three states
+and a declaration picker, keeps the value pane live and bound to the
+active form, and loads bound components over compiled types and
+`@CustomRenderer` keys the way every page does: resolve, fetch,
+digest, blob, import, the hash check kept. The registry it asks is
+named by `--registry`, or by `?registry=` in the page's own URL, and
+the bar names each loaded component with the store that answered.
 
 **The registry runs in the page now, with no server behind it.**
 Feature 009 built the third assembly: `uireg.wasm`, the same library
@@ -172,19 +176,20 @@ Four parts, and they stack: each is useful without the ones after it.
 
 ## 5. The features
 
-| feature                                                              | the question it answers                             |
-|----------------------------------------------------------------------|-----------------------------------------------------|
-| [000-meta](features/000-meta/prd.md)                                 | the workflow: docs tree, numbering, checks          |
-| [001-embed-coding-harness](features/001-embed-coding-harness/prd.md) | which editor and which build, embedded how          |
-| [002-component-builder](features/002-component-builder/prd.md)       | the builder page: files, preview, publish, drafts   |
-| [003-agent-harness](features/003-agent-harness/prd.md)               | the tool surface an agent develops a component on   |
-| [004-feedback-recording](features/004-feedback-recording/prd.md)     | what a person sends when a step above goes wrong    |
-| [005-embeddable-library](features/005-embeddable-library/prd.md)     | the registry as a library: the stores, the resolver |
-| [007-registry-service](features/007-registry-service/prd.md)         | the registry service: one assembly of 005, HTTPS    |
-| [008-playground](features/008-playground/prd.md)                     | the adl-ui editor and playground, its own service   |
-| [009-wasm-registry](features/009-wasm-registry/prd.md)               | the registry as a wasm module a host page embeds    |
-| [010-ide-mcp](features/010-ide-mcp/prd.md)                           | the web IDE over 001 to 003, and the MCP server     |
-| [013-tailscale-service](features/013-tailscale-service/prd.md)       | the compose stack behind one tailnet node           |
+| feature                                                               | the question it answers                             |
+|-----------------------------------------------------------------------|-----------------------------------------------------|
+| [000-meta](features/000-meta/prd.md)                                  | the workflow: docs tree, numbering, checks          |
+| [001-embed-coding-harness](features/001-embed-coding-harness/prd.md)  | which editor and which build, embedded how          |
+| [002-component-builder](features/002-component-builder/prd.md)        | the builder page: files, preview, publish, drafts   |
+| [003-agent-harness](features/003-agent-harness/prd.md)                | the tool surface an agent develops a component on   |
+| [004-feedback-recording](features/004-feedback-recording/prd.md)      | what a person sends when a step above goes wrong    |
+| [005-embeddable-library](features/005-embeddable-library/prd.md)      | the registry as a library: the stores, the resolver |
+| [007-registry-service](features/007-registry-service/prd.md)          | the registry service: one assembly of 005, HTTPS    |
+| [008-playground](features/008-playground/prd.md)                      | the adl-ui editor and playground, its own service   |
+| [009-wasm-registry](features/009-wasm-registry/prd.md)                | the registry as a wasm module a host page embeds    |
+| [010-ide-mcp](features/010-ide-mcp/prd.md)                            | the web IDE over 001 to 003, and the MCP server     |
+| [013-tailscale-service](features/013-tailscale-service/prd.md)        | the compose stack behind one tailnet node           |
+| [014-in-tab-compiler](features/014-playground-in-tab-compiler/prd.md) | in-tab TS ADL compiler for playground, value fix    |
 
 The order is the dependency order: 002 stands on 001's choices, and
 003 on 002's surface. **001, 002 and 003 are built**, as the phases
@@ -196,4 +201,6 @@ over it — the registry service, the playground, the wasm module and
 the rest, features 007 to 012 — are indexed in
 [features/README.md](features/README.md). **007, the registry
 service, 008, the playground, 009, the wasm module, and 010, the IDE
-and the MCP server, are the first four of them built.**
+and the MCP server, are the first four of them built.** Feature 014
+is built too: its in-tab TypeScript compiler lifted 008's read-only
+source restriction.

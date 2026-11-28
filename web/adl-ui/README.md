@@ -27,13 +27,14 @@ runtime, and `sys.adlast` itself.
 
 ## The parts beside the walk
 
-| file                    | what it is                                    |
-|-------------------------|-----------------------------------------------|
-| `model/prettyPrint.ts`  | `sys.adlast` back to ADL source               |
-| `model/summary.ts`      | one line for one value, for a one-line cell   |
-| `model/astJson.ts`      | the AST's JSON, read and written              |
-| `model/mappedVector.ts` | a vector as a table of summary rows           |
-| `solid/AdlSourceEditor` | the editor of a type: source, status, preview |
+| path                    | what it is                                      |
+|-------------------------|-------------------------------------------------|
+| `src/compiler/`         | pure TS ADL compiler (`@uireg/adl-ui/compiler`) |
+| `model/prettyPrint.ts`  | `sys.adlast` back to ADL source                 |
+| `model/summary.ts`      | one line for one value, for a one-line cell     |
+| `model/astJson.ts`      | the AST's JSON, read and written                |
+| `model/mappedVector.ts` | a vector as a table of summary rows             |
+| `solid/AdlSourceEditor` | the editor of a type: source, status, preview   |
 
 **`astJson.ts` is a pair.** `modulesFromJson` opens the JSON that
 `adlc ast --combined-output` writes, and `modulesToJson` writes it
@@ -64,8 +65,21 @@ import line per annotation and no other.
 
 **The source editor takes its compile as a prop.** It talks to no
 worker and fetches no wasm, which is what keeps this package's test
-run free of an 18 MB `adlc.wasm`, and what lets an application fetch
-the compiler on the first open of a type.
+run free of an 18 MB `adlc.wasm`, and what lets an application pass
+`makeCompileFn()` from `@uireg/adl-ui/compiler` or swap in another
+compiler backend on the first open of a type.
+
+**`src/compiler/` is the pure TypeScript ADL compiler**, exported as
+`@uireg/adl-ui/compiler`. It has zero external dependencies and no
+framework imports: `lexer.ts`, `parser.ts`, `resolve.ts` and
+`stdlib.ts` turn ADL source text into `sys.adlast.Module` maps
+matching `adlc ast --combined-output`, bundling `sys.types`,
+`sys.annotations` (from `@uireg/adl-runtime`) and `common.ui`.
+`compileAdl` compiles synchronously without throwing on user text;
+`makeCompileFn` wraps it to match `AdlSourceEditor`'s async
+`CompileFn` prop. `test/compilerParity.test.ts` checks structural
+parity offline against the playground's committed `*-ast.json`
+fixtures, and against `adlc` directly where `adlc` is on `PATH`.
 
 ## The VEditor
 

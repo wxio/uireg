@@ -34,9 +34,14 @@ loaded component the page's one copy of Solid;
 `web/playground/test/handpass.sh` scripts the hand pass against a
 seeded registry. The service runs against
 [007](../007-registry-service/prd.md) or any `/v1/` registry, named
-by flag. The in-tab compiler stays out, blocked on the adl-go release
-of `adlc` ([005](../005-embeddable-library/prd.md) blocker 0.1); the
-source pane is read-only until it lands.
+by flag. Feature 008 shipped with the source pane read-only over
+build-time sample ASTs while an `adlc.wasm` build stayed blocked
+([005](../005-embeddable-library/prd.md) blocker 0.1). Feature
+[014](../014-playground-in-tab-compiler/prd.md) lifted that
+restriction on 2026-11-29 with a pure TypeScript in-tab ADL compiler
+(`@uireg/adl-ui/compiler`), unlocking live editing, the declaration
+picker, the active `waiting` state, and live registry resolution over
+compiled types and `@CustomRenderer` keys.
 
 ## Decisions at a glance
 
