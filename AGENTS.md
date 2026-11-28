@@ -105,16 +105,16 @@ the published repository works on its first day.
 `direnv allow` (`.envrc` is `use flake`) or `nix develop`. A git
 worktree needs its own `direnv allow`.
 
-| in the shell                | why                                                 |
-|-----------------------------|-----------------------------------------------------|
-| `go` (1.27)                 | the modules of `go.work`                            |
-| `task` (go-task)            | every command below; `task --list-all` is the index |
-| `adlc`                      | `adl/uireg.adl`; absent on `aarch64-linux`          |
-| `node` (24) and `pnpm` (12) | `web/` and `example/`                               |
-| `prek`                      | the git hook runner                                 |
-| `repo-tools`                | the hooks and the prompt history                    |
-| `agy`                       | the Antigravity CLI; `docs/antigravity.md`          |
-| `st`, `lg`, `d`, `ds`, `cc` | the shell's aliases; "The shell's aliases" below    |
+| in the shell                       | why                                                 |
+|------------------------------------|-----------------------------------------------------|
+| `go` (1.27)                        | the modules of `go.work`                            |
+| `task` (go-task)                   | every command below; `task --list-all` is the index |
+| `adlc`                             | `adl/uireg.adl`; absent on `aarch64-linux`          |
+| `node` (24) and `pnpm` (12)        | `web/` and `example/`                               |
+| `prek`                             | the git hook runner                                 |
+| `repo-tools`                       | the hooks and the prompt history                    |
+| `agy`                              | the Antigravity CLI; `docs/antigravity.md`          |
+| `st`, `lg`, `d`, `ds`, `cc`, `acc` | the shell's aliases; "The shell's aliases" below    |
 
 **If `task` or `pnpm` is not found, you are not in the shell.** Enter
 it rather than running `go build` or a system `pnpm` by hand; a
@@ -127,13 +127,14 @@ task build        # the binary
 task serve        # the registry on 127.0.0.1:8099
 ```
 
-**The shell carries five aliases**, `st`, `lg`, `d`, `ds` and `cc`,
-the tab completion of `task` and `repo-tools`, and the git aliases of
-`.gitshared`. [docs/dev-shell.md](docs/dev-shell.md) is the page:
-what each one is, why `flake.nix` holds the aliases as scripts, and
-the one `~/.zshrc` block the completions need. `cc` is
-`claude -p "/commit"`, the `commit` skill, with git as its only
-tool.
+**The shell carries six aliases**, `st`, `lg`, `d`, `ds`, `cc` and
+`acc`, the tab completion of `task`, `repo-tools` and `agy`, and the
+git aliases of `.gitshared`. [docs/dev-shell.md](docs/dev-shell.md) is
+the page: what each one is, why `flake.nix` holds the aliases as
+scripts, and the one `~/.zshrc` block the completions need. `cc` is
+`claude -p "/commit"`, the `commit` skill, with git as its only tool;
+`acc` is `agy -p "/acc" --mode auto --effort low`, the Antigravity
+`acc` skill.
 
 ## Go style
 

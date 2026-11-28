@@ -156,8 +156,10 @@ agy -p "name the package that holds the registry store" --model gemini-4-neon
 ## 8. Beside Claude Code
 
 Claude Code keeps `.claude/settings.json` and `.claude/skills/`
-(including `/commit`). `agy` reads `AGENTS.md` and `.agents/hooks.json`,
-so both agents record prompt history and send turn notifications.
-**Reach for Claude Code when you need the `.claude/skills/` workflows.**
-**Reach for `agy` for a second opinion**, or for work that only needs
-`AGENTS.md` and the hooks.
+(including `/commit`, run by `cc`). `agy` reads `AGENTS.md`,
+`.agents/hooks.json`, and `.agents/skills/` (including `/acc`, run by
+`acc`), so both agents record prompt history, send turn notifications,
+and commit the staged index by the same rules. **Reach for Claude Code
+when you need the other `.claude/skills/` workflows.** **Reach for
+`agy` for a second opinion**, or for work that uses `AGENTS.md`, the
+hooks, and `/acc`.

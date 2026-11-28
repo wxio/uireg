@@ -227,6 +227,9 @@
             # at .claude/skills/commit/SKILL.md, and git is the only
             # tool it is given.
             (alias "cc" ''claude -p "/commit" --allowedTools "Bash(git *)" --model haiku'')
+            # acc is the Antigravity equivalent of cc: comment and commit
+            # the index through the skill at .agents/skills/acc/SKILL.md.
+            (alias "acc" ''agy -p "/acc" --mode auto --effort low'')
           ];
         };
         devPackages = (with pkgs; [
