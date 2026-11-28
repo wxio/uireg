@@ -113,6 +113,7 @@ worktree needs its own `direnv allow`.
 | `node` (24) and `pnpm` (12) | `web/` and `example/`                               |
 | `prek`                      | the git hook runner                                 |
 | `repo-tools`                | the hooks and the prompt history                    |
+| `agy`                       | the Antigravity CLI; `docs/antigravity.md`          |
 | `st`, `lg`, `d`, `ds`, `cc` | the shell's aliases; "The shell's aliases" below    |
 
 **If `task` or `pnpm` is not found, you are not in the shell.** Enter
@@ -191,7 +192,9 @@ transcripts.
 
 `.claude/settings.json` registers two `Stop` hooks,
 `prompt-history-record` and `repo-tools notify`, and a
-`UserPromptSubmit` hook. The transcripts land in
+`UserPromptSubmit` hook. `.agents/hooks.json` mirrors those hooks for
+`agy`, using `PreInvocation` and `Stop` through
+`.agents/hooks/agy-hook.mjs`. The transcripts land in
 `.prompts/history/<branch>/`. They are generated; do not read or edit
 them.
 

@@ -2,7 +2,7 @@
 
 `flake.nix` pins the toolchain, and `.envrc` enters it. This page is
 the rest of what the shell gives you: five command aliases, the tab
-completion of `task` and `repo-tools`, and the git aliases of
+completion of `task`, `repo-tools` and `agy`, and the git aliases of
 `.gitshared`.
 
 ## The command aliases
@@ -38,7 +38,10 @@ A new alias is a line in `mkAliases`, then `direnv reload`.
 
 `task <tab>` lists the targets of `Taskfile.yml`. `repo-tools <tab>`
 lists its commands, and `repo-tools tmux <tab>` lists the sessions.
-Both work in the shell of this directory, and nowhere else.
+`agy <tab>` lists the Antigravity CLI's flags and subcommands; `agy`
+ships no completion generator, so `.envrc` writes its zsh completion
+directly. All three work in the shell of this directory, and nowhere
+else.
 
 **One block in your `~/.zshrc` turns them on.** Add it once per
 machine, not once per clone:

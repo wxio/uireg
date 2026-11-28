@@ -11,14 +11,15 @@ A reader of the host repository's docs is not the reader here.
 
 **The map.**
 
-| path           | what it holds                                             |
-|----------------|-----------------------------------------------------------|
-| `overview.md`  | the discussion: what `uireg` is, and what comes next      |
-| `go-style.md`  | the house Go conventions; the root `CLAUDE.md` imports it |
-| `dev-shell.md` | the shell's aliases, its completions, and its git config  |
-| `tutorial.md`  | how to write a component and publish it                   |
-| `kb/`          | research into external sources; decides nothing           |
-| `features/`    | one directory per feature of `uireg` itself               |
+| path             | what it holds                                             |
+|------------------|-----------------------------------------------------------|
+| `overview.md`    | the discussion: what `uireg` is, and what comes next      |
+| `go-style.md`    | the house Go conventions; the root `CLAUDE.md` imports it |
+| `dev-shell.md`   | the shell's aliases, its completions, and its git config  |
+| `antigravity.md` | the Antigravity CLI (`agy`): login, print mode, gotchas   |
+| `tutorial.md`    | how to write a component and publish it                   |
+| `kb/`            | research into external sources; decides nothing           |
+| `features/`      | one directory per feature of `uireg` itself               |
 
 **Three rules.**
 

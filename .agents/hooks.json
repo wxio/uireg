@@ -1,0 +1,27 @@
+{
+  "prompt-history": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "direnv exec .. node ./hooks/agy-hook.mjs prompt-history-record --meta=false",
+        "timeout": 30
+      }
+    ]
+  },
+  "notify": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "direnv exec .. node ./hooks/agy-hook.mjs notify-mark-start",
+        "timeout": 10
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "direnv exec .. node ./hooks/agy-hook.mjs notify",
+        "timeout": 30
+      }
+    ]
+  }
+}

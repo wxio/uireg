@@ -6,7 +6,8 @@
     flake-utils.url = "github:numtide/flake-utils";
 
     # md-table-fmt, prompt-history-record, prompt-history-guard and
-    # notify: the commands prek.toml and .claude/settings.json call.
+    # notify: the commands prek.toml, .claude/settings.json and
+    # .agents/hooks.json call.
     # `follows` makes one nixpkgs build both flakes, so there is one Go
     # toolchain in the closure. `nix flake update repo-tools` bumps
     # them.
@@ -90,6 +91,107 @@
             };
           }
         ) { };
+        # The Google Antigravity CLI, an agent a person drives from the
+        # terminal. nixpkgs has no package for it: the `antigravity`
+        # attribute there is the Antigravity IDE, an Electron
+        # application that ships no `agy`. So this takes the upstream
+        # GitHub binary release, in adl's pattern above.
+        #
+        # **The command is `agy`.** The archive holds one file, named
+        # `antigravity`, and upstream's install script renames it. Every
+        # line of the CLI's own help reads `agy`, so the shell installs
+        # that name and the docs follow it.
+        #
+        # **The pin holds, and the CLI self-updates.** There is one off
+        # switch, AGY_CLI_DISABLE_AUTO_UPDATE=true, and it is not needed
+        # here: from a store path the updater finds its directory read
+        # only and skips the update, writing no copy elsewhere. Bump
+        # `antigravityVersion` and all four hashes together;
+        # `nix store prefetch-file --json <url>` prints each.
+        antigravityVersion = "1.5.19";
+        antigravityPlatforms = [
+          "aarch64-darwin"
+          "x86_64-darwin"
+          "aarch64-linux"
+          "x86_64-linux"
+        ];
+        antigravity = pkgs.callPackage (
+          {
+            lib,
+            stdenv,
+            fetchurl,
+            patchelf,
+          }:
+          let
+            version = antigravityVersion;
+            asset = name: {
+              url = "https://github.com/google-antigravity/antigravity-cli/releases/download/${version}/${name}";
+            };
+            src = fetchurl (
+              if stdenv.hostPlatform.isDarwin && stdenv.hostPlatform.isAarch64 then
+                (asset "agy_cli_mac_arm64.tar.gz")
+                // {
+                  sha256 = "sha256-TxYDyd6MmTqDoS7Aa3NCtvt8J4U+nZ+2x4YoZGHR/1A=";
+                }
+              else if stdenv.hostPlatform.isDarwin && stdenv.hostPlatform.isx86_64 then
+                (asset "agy_cli_mac_x64.tar.gz")
+                // {
+                  sha256 = "sha256-qFBycpY9WpPxi+3ln2uh78KfaXihk6TuXJrTmiR7mT4=";
+                }
+              else if stdenv.hostPlatform.isLinux && stdenv.hostPlatform.isAarch64 then
+                (asset "agy_cli_linux_arm64.tar.gz")
+                // {
+                  sha256 = "sha256-qjFv9FsNQLSe2D0p44ZYV/ygwSXzUPu508HLmmQLScQ=";
+                }
+              else if stdenv.hostPlatform.isLinux && stdenv.hostPlatform.isx86_64 then
+                (asset "agy_cli_linux_x64.tar.gz")
+                // {
+                  sha256 = "sha256-lxpKpwf7CIbU4d9fH1C617AapJLQsfE99Op0AultrpA=";
+                }
+              else
+                throw "antigravity: unsupported platform ${stdenv.hostPlatform.system}, only mac-arm64, mac-x64, linux-arm64 and linux-x64 are available"
+            );
+          in
+          stdenv.mkDerivation {
+            pname = "antigravity-cli";
+            inherit version src;
+
+            nativeBuildInputs = lib.optional stdenv.hostPlatform.isLinux patchelf;
+            # The archive holds one file and no directory, so there is
+            # no source root to find.
+            sourceRoot = ".";
+
+            installPhase = ''
+              mkdir -p $out/bin
+              cp antigravity $out/bin/agy
+              chmod +x $out/bin/agy
+            '';
+
+            # 281 MiB of Go binary, already stripped upstream. The
+            # fixup phase's strip buys nothing and risks the pclntab.
+            dontStrip = true;
+
+            # The linux asset is a dynamically linked PIE whose
+            # interpreter is /lib64/ld-linux-x86-64.so.2, which a NixOS
+            # without nix-ld does not have. It needs glibc alone.
+            #
+            # **Set the rpath first, then the interpreter**, as adl
+            # does. The other order gives a binary that segmentation
+            # faults at once.
+            postFixup = lib.optionalString stdenv.hostPlatform.isLinux ''
+              patchelf --set-rpath ${lib.makeLibraryPath [ stdenv.cc.libc ]} $out/bin/agy
+              patchelf --set-interpreter \
+                "$(cat ${stdenv.cc}/nix-support/dynamic-linker)" $out/bin/agy
+            '';
+
+            meta = {
+              description = "The Google Antigravity CLI, the agent `agy`";
+              homepage = "https://antigravity.google/cli";
+              mainProgram = "agy";
+              platforms = antigravityPlatforms;
+            };
+          }
+        ) { };
         # The shell's aliases, as scripts, in one directory.
         #
         # A shell alias cannot come from a flake: `nix develop` runs
@@ -143,9 +245,9 @@
           # prek runs the git hooks of prek.toml. `prek install`
           # writes .git/hooks/pre-commit.
           prek
-          # The hooks of .claude/settings.json run each command as
-          # `direnv exec <worktree> <words>`. A machine that has
-          # direnv outside the shell does not need this line.
+          # The hooks of .claude/settings.json and .agents/hooks.json run
+          # each command as `direnv exec <worktree> <words>`. A machine
+          # that has direnv outside the shell does not need this line.
           direnv
           # The commands the hooks call, pinned by flake.lock.
           repo-tools.packages.${system}.default
@@ -154,7 +256,9 @@
       {
         devShells = {
           default = pkgs.mkShell {
-            buildInputs = devPackages;
+            buildInputs =
+              devPackages
+              ++ pkgs.lib.optional (builtins.elem system antigravityPlatforms) antigravity;
             shellHook = ''
               export PATH="${devAliases}/bin:$PATH"
             '';
