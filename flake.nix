@@ -229,7 +229,7 @@
             (alias "cc" ''claude -p "/commit" --allowedTools "Bash(git *)" --model haiku'')
             # acc is the Antigravity equivalent of cc: comment and commit
             # the index through the skill at .agents/skills/acc/SKILL.md.
-            (alias "acc" ''agy -p "/acc" --model gemini-4-hydrogen --effort low'')
+            (alias "acc" ''agy -p "/acc" --model gemini-4-hydrogen --effort high'')
           ];
         };
         devPackages = (with pkgs; [
