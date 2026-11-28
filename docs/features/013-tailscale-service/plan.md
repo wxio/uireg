@@ -29,14 +29,15 @@ is the operator's.
 
 ## Phase 2 — `serve.json` [3]
 
-- [ ] `deploy/serve.json`: two Web handlers, `443` to
+- [x] `deploy/serve.json`: two Web handlers, `443` to
       `http://127.0.0.1:8099` and `8448` to `http://127.0.0.1:8448`,
       both under `${TS_CERT_DOMAIN}`, both `HTTPS: true` in `TCP`.
 
 **Done when**
 
-- [ ] The file parses as JSON. Its two backends match the listen
-      addresses phase 3 writes.
+- [x] The file parses as JSON. Its two backends match the listen
+      addresses phase 3 writes. Parsed with `jq`; the backends match
+      PRD section 2, and phase 3's check closes the loop.
 
 ## Phase 3 — the compose edit [1, 2]
 
