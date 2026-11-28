@@ -42,3 +42,4 @@ number is retired.
 | 010 | [ide-mcp](010-ide-mcp/prd.md)                           | the web IDE over 001 to 003, and the MCP server    |
 | 011 | [cli](011-cli/prd.md)                                   | scaffold, test, publish, bind: one CLI             |
 | 012 | [source-modules](012-source-modules/prd.md)             | register by source pointer, on the Go module model |
+| 013 | [tailscale-service](013-tailscale-service/prd.md)       | the compose stack behind one tailnet node          |
