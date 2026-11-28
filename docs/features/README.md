@@ -29,19 +29,20 @@ playground, four store gestures in one binary — split on 2026-11-27
 into a feature per piece, 007 to 012; its directory is gone and its
 number is retired.
 
-| nnn | feature                                                 | one line                                           |
-|-----|---------------------------------------------------------|----------------------------------------------------|
-| 000 | [meta](000-meta/prd.md)                                 | the workflow: docs tree, numbering, checks         |
-| 001 | [embed-coding-harness](001-embed-coding-harness/prd.md) | which editor and which build run inside the app    |
-| 002 | [component-builder](002-component-builder/prd.md)       | the builder page over 001: files, preview, publish |
-| 003 | [agent-harness](003-agent-harness/prd.md)               | the tool surface an agent develops a component on  |
-| 004 | [feedback-recording](004-feedback-recording/prd.md)     | a recording from a page, and a report from it      |
-| 005 | [embeddable-library](005-embeddable-library/prd.md)     | the registry as a library; the pluggable stores    |
-| 006 | embedding-poc                                           | retired: the PoC host, split into 007 to 012       |
-| 007 | [registry-service](007-registry-service/prd.md)         | the registry service: one assembly of 005, HTTPS   |
-| 008 | [playground](008-playground/prd.md)                     | the adl-ui editor and playground, its own service  |
-| 009 | [wasm-registry](009-wasm-registry/prd.md)               | the registry as a wasm module a host page embeds   |
-| 010 | [ide-mcp](010-ide-mcp/prd.md)                           | the web IDE over 001 to 003, and the MCP server    |
-| 011 | [cli](011-cli/prd.md)                                   | scaffold, test, publish, bind: one CLI             |
-| 012 | [source-modules](012-source-modules/prd.md)             | register by source pointer, on the Go module model |
-| 013 | [tailscale-service](013-tailscale-service/prd.md)       | the compose stack behind one tailnet node          |
+| nnn | feature                                                             | one line                                           |
+|-----|---------------------------------------------------------------------|----------------------------------------------------|
+| 000 | [meta](000-meta/prd.md)                                             | the workflow: docs tree, numbering, checks         |
+| 001 | [embed-coding-harness](001-embed-coding-harness/prd.md)             | which editor and which build run inside the app    |
+| 002 | [component-builder](002-component-builder/prd.md)                   | the builder page over 001: files, preview, publish |
+| 003 | [agent-harness](003-agent-harness/prd.md)                           | the tool surface an agent develops a component on  |
+| 004 | [feedback-recording](004-feedback-recording/prd.md)                 | a recording from a page, and a report from it      |
+| 005 | [embeddable-library](005-embeddable-library/prd.md)                 | the registry as a library; the pluggable stores    |
+| 006 | embedding-poc                                                       | retired: the PoC host, split into 007 to 012       |
+| 007 | [registry-service](007-registry-service/prd.md)                     | the registry service: one assembly of 005, HTTPS   |
+| 008 | [playground](008-playground/prd.md)                                 | the adl-ui editor and playground, its own service  |
+| 009 | [wasm-registry](009-wasm-registry/prd.md)                           | the registry as a wasm module a host page embeds   |
+| 010 | [ide-mcp](010-ide-mcp/prd.md)                                       | the web IDE over 001 to 003, and the MCP server    |
+| 011 | [cli](011-cli/prd.md)                                               | scaffold, test, publish, bind: one CLI             |
+| 012 | [source-modules](012-source-modules/prd.md)                         | register by source pointer, on the Go module model |
+| 013 | [tailscale-service](013-tailscale-service/prd.md)                   | the compose stack behind one tailnet node          |
+| 014 | [playground-in-tab-compiler](014-playground-in-tab-compiler/prd.md) | in-tab ADL compiler for the playground, value fix  |
