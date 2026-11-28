@@ -22,6 +22,16 @@
 // TypeScript values, which the ADL runtime does not carry -- so the
 // hand walk is not laziness, it is the only way in without
 // generating more code.
+//
+// # The writer
+//
+// `modulesToJson` is the exact inverse, and the two stay a pair.
+// A page that **makes** a type, rather than reading one, holds
+// `sys.adlast` values and must write the combined AST a reader
+// takes: a host that stores a type as text stores this JSON.
+//
+// `modulesFromJson(JSON.parse(JSON.stringify(modulesToJson(m))))`
+// returns `m`. `test/astJson.test.ts` checks the round trip.
 
 import type * as adlast from '@uireg/adl-runtime/sys/adlast';
 import type { ModuleMap } from './ast';
@@ -219,4 +229,126 @@ function asString(json: Json, what: string): string {
 function asNumber(json: Json, what: string): number {
   if (typeof json !== 'number') throw new Error(`${what}: expected a number`);
   return json;
+}
+
+// --- the writer ------------------------------------------------------
+
+/** The JSON that `adlc ast --combined-output` writes. */
+export function modulesToJson(modules: ModuleMap): Json {
+  const out: JsonObj = {};
+  for (const name of Object.keys(modules)) {
+    out[name] = moduleToJson(modules[name]);
+  }
+  return out;
+}
+
+export function moduleToJson(mod: adlast.Module): Json {
+  const decls: JsonObj = {};
+  for (const name of Object.keys(mod.decls)) {
+    decls[name] = declToJson(mod.decls[name]);
+  }
+  return {
+    name: mod.name,
+    imports: mod.imports.map(importToJson),
+    decls,
+    annotations: annotationsToJson(mod.annotations),
+  };
+}
+
+function importToJson(imp: adlast.Import): Json {
+  return imp.kind === 'moduleName'
+    ? { moduleName: imp.value }
+    : { scopedName: scopedNameToJson(imp.value) };
+}
+
+/**
+ * One declaration, as JSON.
+ *
+ * It is exported because it is also how two declarations are
+ * compared: the JSON writes every member in one order, and a value
+ * read back from a stored AST holds them in another.
+ */
+export function declToJson(decl: adlast.Decl): Json {
+  return {
+    name: decl.name,
+    version: maybeToJson(decl.version, (v) => v),
+    type_: declTypeToJson(decl.type_),
+    annotations: annotationsToJson(decl.annotations),
+  };
+}
+
+function declTypeToJson(dt: adlast.DeclType): Json {
+  switch (dt.kind) {
+    case 'struct_':
+      return { struct_: structToJson(dt.value) };
+    case 'union_':
+      return { union_: structToJson(dt.value) };
+    case 'type_':
+      return {
+        type_: {
+          typeParams: dt.value.typeParams,
+          typeExpr: typeExprToJson(dt.value.typeExpr),
+        },
+      };
+    case 'newtype_':
+      return {
+        newtype_: {
+          typeParams: dt.value.typeParams,
+          typeExpr: typeExprToJson(dt.value.typeExpr),
+          default: maybeToJson(dt.value.default, (v) => v as Json),
+        },
+      };
+  }
+}
+
+function structToJson(s: adlast.Struct | adlast.Union): Json {
+  return {
+    typeParams: s.typeParams,
+    fields: s.fields.map(fieldToJson),
+  };
+}
+
+function fieldToJson(f: adlast.Field): Json {
+  return {
+    name: f.name,
+    serializedName: f.serializedName,
+    typeExpr: typeExprToJson(f.typeExpr),
+    default: maybeToJson(f.default, (v) => v as Json),
+    annotations: annotationsToJson(f.annotations),
+  };
+}
+
+export function typeExprToJson(te: adlast.TypeExpr): Json {
+  return {
+    typeRef: typeRefToJson(te.typeRef),
+    parameters: te.parameters.map(typeExprToJson),
+  };
+}
+
+function typeRefToJson(tr: adlast.TypeRef): Json {
+  switch (tr.kind) {
+    case 'primitive':
+      return { primitive: tr.value };
+    case 'typeParam':
+      return { typeParam: tr.value };
+    case 'reference':
+      return { reference: scopedNameToJson(tr.value) };
+  }
+}
+
+function scopedNameToJson(sn: adlast.ScopedName): Json {
+  return { moduleName: sn.moduleName, name: sn.name };
+}
+
+/** The annotations, as the entries of a `Map<ScopedName, Json>`. */
+function annotationsToJson(anns: adlast.Annotations): Json {
+  return anns.map((a) => ({ k: scopedNameToJson(a.key), v: a.value as Json }));
+}
+
+/** A `Maybe<T>`. The Void branch is the discriminator alone. */
+function maybeToJson<T>(
+  m: { kind: 'nothing' } | { kind: 'just'; value: T },
+  value: (v: T) => Json,
+): Json {
+  return m.kind === 'nothing' ? 'nothing' : { just: value(m.value) };
 }

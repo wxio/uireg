@@ -31,7 +31,20 @@ runtime, and `sys.adlast` itself.
 |-------------------------|-----------------------------------------------|
 | `model/prettyPrint.ts`  | `sys.adlast` back to ADL source               |
 | `model/summary.ts`      | one line for one value, for a one-line cell   |
+| `model/astJson.ts`      | the AST's JSON, read and written              |
+| `model/mappedVector.ts` | a vector as a table of summary rows           |
 | `solid/AdlSourceEditor` | the editor of a type: source, status, preview |
+
+**`astJson.ts` is a pair.** `modulesFromJson` opens the JSON that
+`adlc ast --combined-output` writes, and `modulesToJson` writes it
+again. A host that draws a type somebody else stored needs the
+reader; a host whose person **makes** a type needs the writer, to
+store what they made. `declToJson` is exported on its own, because it
+is also how two declarations are compared: the JSON writes every
+member in one order, and a value read back from a stored AST holds
+them in another, so a comparison of the values alone calls every
+declaration changed. Its test is the round trip over the committed
+fixture, which is the compiler's own output.
 
 **The pretty printer is the default renderer for a stored type, and
 the dumb one on purpose.** Everywhere a page shows a type and is not
@@ -187,12 +200,30 @@ ignores a member it does not read.
 | `common.ui.FormLabel` | the label of a field, in place of its name   |
 | `sys.annotations.Doc` | help text under the field; a `///` docstring |
 
-## What is left out
+## A vector as a table
 
-- **The table view of a vector.** Upstream draws a vector of structs
-  as a table and opens a row in a modal. Here a vector is a list of
-  live editors, which takes every element type instead of the two
-  upstream allows.
+`mappedVectorVEditor` draws a `Vector<A>` as a table: one line per
+element, and the open line's own form under it. A list of live
+editors reads well for three strings and badly for twenty records.
+
+The table shows `B`, a **summary type**, whose fields are the
+columns. The caller gives two maps, `bFromA` to make a row and
+`aFromB` to take the value back, so `B` is free to hold more than `A`
+shows, or to hold `A` whole in one of its fields. Nothing here is a
+new kind of editor: the row's form is `createVEditorFor` over `B`,
+the list is the generic vector's state and its four events, and the
+maps are `mappedVEditor` over the whole vector.
+
+A view layer draws it through `Factory.renderTableEditor`, which is
+**optional**: a factory that does not have it gets the generic list,
+so a view layer that has never met this editor still shows the
+value. `mappedVectorCustomize` is the same editor as a custom hook,
+which answers every `Vector<A>` the walk meets at any depth.
+
+Which row is open is the view's own state, not the editor's: it is
+where the eye is, and not part of the value.
+
+## What is left out
 - **`FormGroupKey`, `FormGroups`, `ValidValues`, `ValidRegex`.**
   Upstream declares them and calls none of them but `FormLabel`.
 - **`TypeToken<T>`**, which reaches the walk as an unimplemented
