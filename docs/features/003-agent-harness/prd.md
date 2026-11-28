@@ -20,7 +20,10 @@ section 2 over the IDE service's drafts, with the release operation
 apart and denied by default (`--allow-release` opens it; the builder
 page's own publish door is separate and unaffected). Question 1 below
 is attempted and recorded (attempted in the 010 run; scripted).
-Questions 2 to 4 stay open; the MCP wrapper is 010's phase 6.
+The MCP wrapper landed 2026-11-28, as 010's phase 6: `/mcp` on the
+IDE service, streamable HTTP through the official Go SDK, each tool
+one route's handler in-process. Question 3 is measured and recorded
+below (measured in the 010 run). Questions 2 and 4 stay open.
 
 ## Decisions at a glance
 
@@ -160,6 +163,26 @@ Each goes to the host PRD's section 13 when built, named here first:
    the loop stall without a screenshot?
 3. What does the MCP wrapper cost in the binary, in bytes and in
    dependency surface?
+
+   **Measured 2026-11-28 (measured in the 010 run).** The transport is
+   the official Go SDK, `github.com/modelcontextprotocol/go-sdk`
+   v1.8.0, speaking streamable HTTP at `/mcp` on the IDE service's own
+   port. `uireg-ide` was built before and after the wrapper, same
+   tree, same Go (1.27.3):
+
+   - **Bytes**: 25,578,118 before, 28,720,401 after — the wrapper
+     costs 3,142,283 bytes, about 3.0 MiB, +12.3%.
+   - **Dependencies**: one direct module,
+     `github.com/modelcontextprotocol/go-sdk` v1.8.0, and six new
+     indirect ones — `google/jsonschema-go`, `segmentio/encoding`,
+     `segmentio/asm`, `yosida95/uritemplate/v3`, `golang.org/x/oauth2`,
+     `golang.org/x/time` — with `golang.org/x/sys` upgraded from a
+     2022 pseudo-version to v0.41.0.
+
+   The wrapper itself holds no logic: each tool is one route's handler
+   called in-process (`go/idecmd/mcp.go`), so the cost above is the
+   whole cost — the transport and its schema machinery, and no second
+   implementation of the surface.
 4. Where does the draft's concurrency model land when a page and an
    agent edit the same draft?
 

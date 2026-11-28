@@ -371,6 +371,15 @@ func (s *site) mux() *http.ServeMux {
 	mux.HandleFunc("POST /v1/drafts/{id}/release", s.withDrafts(s.serveDraftRelease))
 	mux.HandleFunc("GET "+contextPath, s.serveContext)
 	mux.HandleFunc("GET "+rulesPath, s.serveRules)
+	// The MCP endpoint, 010 prd section 3: the streamable HTTP
+	// transport, every tool one route's handler in-process; mcp.go
+	// holds it. The transport speaks three methods — POST carries the
+	// calls, GET the server's stream, DELETE the session's end — and
+	// each is named here, so the pattern does not fight "GET /".
+	var mcpHandler = s.mcpHandler()
+	mux.Handle("POST "+mcpPath, mcpHandler)
+	mux.Handle("GET "+mcpPath, mcpHandler)
+	mux.Handle("DELETE "+mcpPath, mcpHandler)
 	mux.HandleFunc("GET /", s.page)
 	return mux
 }

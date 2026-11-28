@@ -47,7 +47,12 @@ default and opened by `--allow-release`; the page's publish door is
 unchanged. 003's question 1 is attempted and recorded there
 (scripted, not model-driven), and 001's tests-in-the-loop open
 settled in 001: no test runner in the loop, the checks route is the
-stance. The decisions below are defaults to
+stance. Phase 6 (the MCP transport) landed 2026-11-28: `/mcp` on the
+service's port, streamable HTTP through the official Go SDK, eleven
+tools that are the agent surface's own handlers called in-process,
+with release behind `--allow-release` exactly as the route holds it;
+003's question 3 — the transport's cost in bytes and dependencies —
+is measured and recorded there. The decisions below are defaults to
 review, not settled. Two open decisions it inherited settled where
 they are argued, each in the phase that met it: the Solid JSX
 transform (001 section 3.2, settled in the 010 run — its first rung

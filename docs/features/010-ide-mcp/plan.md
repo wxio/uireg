@@ -155,14 +155,25 @@ that lands it. Each phase names the PRD that argues it: 001, 002 and
 
 ## Phase 6 — the MCP transport [prd 3]
 
-- [ ] `/mcp`, streamable HTTP, each tool one route's handler
-      in-process.
-- [ ] The cost recorded: 003's question 3, bytes and dependencies.
+- [x] `/mcp`, streamable HTTP, each tool one route's handler
+      in-process. Landed 2026-11-28 in `go/idecmd/mcp.go`, over the
+      official Go SDK (`modelcontextprotocol/go-sdk` v1.8.0): eleven
+      tools — the agent surface, plus the separated release — each
+      tool the route's own handler, called through an in-process
+      recorder. The release tool reads the same `--allow-release`
+      gate the route reads, because it is the route.
+- [x] The cost recorded: 003's question 3, bytes and dependencies.
+      Recorded 2026-11-28 under that question: +3,142,283 bytes
+      (+12.3%), one direct module and six new indirect ones.
 
 **Done when**
 
-- [ ] An MCP client lists the tools, edits a draft, builds, and is
-      refused release by default.
+- [x] An MCP client lists the tools, edits a draft, builds, and is
+      refused release by default. Proven in `go/idecmd/mcp_test.go`,
+      with the SDK's own client over the streamable HTTP transport
+      against httptest: the eleven tools listed, create from the
+      scaffold's blank, write, build, errors clean — release refused
+      without the flag, and with it, landed in a real registry.
 
 ## Phase 7 — the close
 
