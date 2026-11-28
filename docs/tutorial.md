@@ -129,8 +129,14 @@ listens. Everything this tutorial publishes lands there.
 `/v1/` routes, asked where the local store misses. This tutorial
 needs no upstream.
 
-On a compose stack the registry is a service, reached at the stack's
-own name and port; the stack's own page says which.
+**The registry you deploy is another binary.** `uireg-registry`
+serves the same store over HTTPS, and `uireg-playground` and
+`uireg-ide` stand beside it as their own services. The commands below
+speak to any of them: `--registry` names the base, and `--ca` or
+`UIREG_CA` trusts a self-signed pair. On a compose stack the registry
+is reached at the stack's own name and port; the stack's own page
+says which. This tutorial needs none of that: `task serve` is the
+whole stack.
 
 ## 2. Make the binary a command
 
@@ -142,6 +148,12 @@ export UIREG_URL=http://127.0.0.1:8099
 
 `UIREG_URL` saves you a `--registry` on every command. On a stack,
 export the node's URL instead.
+
+**`uireg` is the CLI, and the CLI is a deliverable of its own**
+(feature 011). Every subcommand that speaks to a registry goes
+through one client, so the commands of this page work unchanged
+against this local registry, a deployed `uireg-registry`, or a host's
+embedded one.
 
 ## 3. Start the repository
 
@@ -310,6 +322,12 @@ done
 file each. `pnpm test` runs the contract over the editor: a value
 becomes a state and the state becomes the value again, an event moves
 the state, and text that is not a colour is invalid.
+
+**There is no `uireg test`, and that is a decision.** The test loop
+belongs to the component's directory: the scaffold writes the Vitest
+suite, `pnpm test` runs it, and the directory's own flake pins the
+toolchain. A wrapper in the CLI would pin a second copy of that
+toolchain, or break when the directory's one moves.
 
 **There is no `typecheck` script**, and that is on purpose: the import
 of `@host/adl-ui` is erased at build, and this repository publishes

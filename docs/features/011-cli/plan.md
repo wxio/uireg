@@ -36,23 +36,31 @@ small on purpose, and the audit is its spine.
 
 ## Phase 2 — the docs [1, 3]
 
-- [ ] `docs/tutorial.md` and `README.md` name the CLI as the
+- [x] `docs/tutorial.md` and `README.md` name the CLI as the
       deliverable and `serve` as the local registry beside the
       deployed services.
-- [ ] The tests stance of PRD section 3 is stated where the scaffold
-      documents its loop.
+- [x] The tests stance of PRD section 3 is stated where the scaffold
+      documents its loop: the tutorial's "Build and test each one",
+      the step that runs `pnpm test`.
 
 **Done when**
 
-- [ ] The pages read true against the built binary; the feature's
-      line in `docs/features/README.md` is still right.
+- [x] The pages read true against the built binary; the feature's
+      line in `docs/features/README.md` is still right. The
+      spot-check found two stale claims in `README.md` and fixed
+      both: the CLI has eleven subcommands, not ten (`feedback` was
+      missing from the table), and `feedback render` takes no
+      `--json`.
 
 ## Phase 3 — follows other features
 
-- [ ] `--ca` and `UIREG_CA` land with 007 phase 2, in `go/client`;
-      this plan only records that they arrived.
-- [ ] A second template lands with the second shape that needs one,
-      as its own task.
+- [x] `--ca` and `UIREG_CA` land with 007 phase 2, in `go/client`;
+      this plan only records that they arrived. They did, in commit
+      `9e78f95`: `--ca` on every registry subcommand, `UIREG_CA`
+      where the flag is absent.
+- [x] A second template lands with the second shape that needs one,
+      as its own task. Recorded as policy: no second shape exists
+      today, so no task is open.
 
 ## Not in any phase
 

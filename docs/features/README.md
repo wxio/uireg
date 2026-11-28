@@ -15,9 +15,12 @@ check. 010, the IDE and the MCP server, is built too: all seven
 phases landed 2026-11-28 — phases 1 to 6 the work, phase 7 the close
 — and it carried 001, 002 and 003 with it, so those three are built
 as its phases and each PRD records what settled; the browser hand
-pass of its preview is its one open check. The work now moves to the
-host repository, whose page embeds the wasm module; 011 and 012
-follow on demand, in no set order. The
+pass of its preview is its one open check. 011, the CLI, is built
+too: all three phases landed 2026-11-28 — phase 1 the audit that
+holds the CLI packages client-only, phase 2 the docs, phase 3 a
+record of what other features delivered. The work now moves to the
+host repository, whose page embeds the wasm module; 012 follows on
+demand. The
 features are flat — no feature is an umbrella over others. 006 was the one
 proof-of-concept host — an HTTPS server, an adl-ui editor and
 playground, four store gestures in one binary — split on 2026-11-27

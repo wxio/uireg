@@ -12,13 +12,16 @@ tests and ships a component with it.
 **Status.** Reserved 2026-11-27, as a stub, in the breakup of the
 proof-of-concept host; the host-package decision below moved in from
 the host repository's feature docs the same day, already landed. The
-PRD and [plan.md](plan.md) were written later that day. Not started,
-and not scheduled: the implementation order is 005, then 009, then
-the host repository's embedding work; this feature follows on
-demand — and most of it holds today, so the plan is mainly the audit
-that keeps it true. The decisions below are defaults to review, not
-settled. Phase 1, the audit, landed 2026-11-28: the CLI packages are
-client-only, and an import test holds them to it.
+PRD and [plan.md](plan.md) were written later that day. **Built: all
+three phases landed 2026-11-28.** Phase 1, the audit: the CLI
+packages are client-only, and an import test holds them to it. Phase
+2, the docs: `README.md` and the tutorial name the CLI as the
+deliverable and `serve` as the local registry beside the deployed
+services, and the tests stance of section 3 stands where the tutorial
+documents the component's loop. Phase 3 is a record of what arrived
+from elsewhere: `--ca` and `UIREG_CA` landed with
+[007](../007-registry-service/prd.md) phase 2, in `go/client`, and a
+second template waits for a second shape.
 
 ## Decisions at a glance
 

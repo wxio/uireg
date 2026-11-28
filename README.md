@@ -371,7 +371,21 @@ own `README.md` opens with it.
 
 ## The CLI
 
-One binary, `uireg`, with ten subcommands. PRD section 7 is the list:
+**The CLI is its own deliverable.**
+[`docs/features/011-cli/prd.md`](docs/features/011-cli/prd.md) is the
+argument: a person who never runs a service still scaffolds, tests
+and ships a component with it. Every subcommand that speaks to a
+registry speaks `/v1/` through `go/client` and nothing else, so one
+`--registry` points the same commands at `serve`'s local registry, a
+deployed `uireg-registry`, or a host's embedded adapter; an import
+test, `go/cmd/uireg/imports_test.go`, refuses a disk dependency. The
+deployed services — `uireg-registry` (007), `uireg-playground` (008),
+`uireg-ide` (010) — are other binaries and take nothing from the
+table below. `serve` stays on board on purpose: it is the registry a
+person gets by typing one word, the dev loop's one process.
+
+One binary, `uireg`, with eleven subcommands. PRD section 7 is the
+list, and `feedback` arrived with the feedback feature:
 
 | subcommand | what it does                                        |
 |------------|-----------------------------------------------------|
@@ -385,6 +399,7 @@ One binary, `uireg`, with ten subcommands. PRD section 7 is the list:
 | `show`     | one version's manifest                              |
 | `fetch`    | unpack one version into a directory                 |
 | `resolve`  | ask as the page asks, and print what matched        |
+| `feedback` | `feedback render`: a recording into its report      |
 
 ```sh
 uireg serve --addr 127.0.0.1:8099 --root ./registry
@@ -398,11 +413,14 @@ uireg fetch ui_cust_comp.Geoloc@1.0.0 --dir ./fetched
 **Every subcommand that speaks to a registry takes `--registry`**, and
 reads `UIREG_URL` where the flag is absent; the last source is
 `http://127.0.0.1:8099`. `go/client/` holds that order, and every
-subcommand goes through it.
+subcommand goes through it. `--ca` rides beside it, reading `UIREG_CA`
+the same way: the PEM that trusts a self-signed `uireg-registry`,
+which landed with feature 007.
 
-**Every subcommand but `serve` takes `--json`**, which prints what it
-did and nothing else, so the programmatic reader scrapes nothing. The
-document is the ADL JSON of the protocol type the command is about:
+**Every subcommand but `serve` and `feedback render` takes `--json`**,
+which prints what it did and nothing else, so the programmatic reader
+scrapes nothing. The document is the ADL JSON of the protocol type the
+command is about:
 
 | subcommand     | what `--json` prints                            |
 |----------------|-------------------------------------------------|
@@ -416,8 +434,9 @@ document is the ADL JSON of the protocol type the command is about:
 | `new`          | the directory and the files it wrote            |
 
 `serve` has no `--json`: it does not end, and it has no one answer to
-print. `new` is the one whose document is not a protocol type — a
-scaffold writes files, and no ADL type describes a directory.
+print. `feedback render` has none either: its one answer is the
+Markdown itself. `new` is the one whose document is not a protocol
+type — a scaffold writes files, and no ADL type describes a directory.
 
 **A key is written one way.** `bind` and `unbind` take a key in the
 four forms of PRD section 4, and `go/keys/` is the one parser of it.
