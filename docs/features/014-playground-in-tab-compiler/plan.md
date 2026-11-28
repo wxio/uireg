@@ -52,13 +52,13 @@ source pane.
 Build the syntax front end under `web/adl-ui/src/compiler/` with zero
 external dependencies.
 
-- [ ] `web/adl-ui/src/compiler/lexer.ts`: tokenize ADL text with
+- [x] `web/adl-ui/src/compiler/lexer.ts`: tokenize ADL text with
       1-based `line` and `col` tracking. Support `//` comments, `///`
       docstrings, identifiers, scoped names, punctuation
       (`{ } < > ; , = @ :: * . : [ ]`), string escapes, numbers,
       booleans and `null`. Report unterminated strings and unexpected
       characters with `line:col`.
-- [ ] `web/adl-ui/src/compiler/parser.ts`: recursive-descent parser
+- [x] `web/adl-ui/src/compiler/parser.ts`: recursive-descent parser
       for one or more `module <name> { ... };` blocks, `import a.b.*;`
       and `import a.b.T;`, `struct`, `union`, `type` and `newtype`
       declarations with optional `<T1, T2>` type parameters, fields
@@ -66,15 +66,15 @@ external dependencies.
       docstrings, `@Name` and `@Name <json>` annotations on modules,
       declarations and fields, and external `annotation ...;`
       statements.
-- [ ] `web/adl-ui/src/compiler/json.ts` (or in parser): parse ADL JSON
+- [x] `web/adl-ui/src/compiler/json.ts` (or in parser): parse ADL JSON
       literals (strings, numbers, booleans, `null`, arrays, objects)
       with exact `line:col` errors on malformed input.
-- [ ] Unit tests in `web/adl-ui/test/compilerParser.test.ts` covering
+- [x] Unit tests in `web/adl-ui/test/compilerParser.test.ts` covering
       every grammar form and malformed inputs with line/column checks.
 
 **Done when**
 
-- [ ] `task web:test` and `task web:typecheck` pass for the lexer and
+- [x] `task web:test` and `task web:typecheck` pass for the lexer and
       parser tests.
 
 ## Phase 3 — resolver, bundled stdlib and `adlc` parity [2, 5]
