@@ -65,15 +65,15 @@ is the operator's.
 
 ## Phase 4 — the page [5]
 
-- [ ] `deploy/README.md`: the service table's port column becomes
+- [x] `deploy/README.md`: the service table's port column becomes
       the Serve ports on the tailnet origin; the run commands gain
       the variables; the volume section gains `ts-state`.
-- [ ] "This is not a sandbox" rewritten to PRD section 5: what the
+- [x] "This is not a sandbox" rewritten to PRD section 5: what the
       tailnet buys, what it does not, both halves in full.
 
 **Done when**
 
-- [ ] The page reads true against the new compose file, and
+- [x] The page reads true against the new compose file, and
       `md-table-fmt -n` reports nothing.
 
 ## Phase 5 — the close

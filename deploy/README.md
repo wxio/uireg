@@ -1,19 +1,28 @@
 # The registry in a container
 
-One image, two services, one volume each. The image holds both
-binaries, the bundled components and the pages; which binary runs is
-the compose service's command. `Dockerfile` beside this file builds
-it, and `compose.yaml` beside it runs it.
+One image, two services, one volume each — behind **one tailnet
+node**. The image holds both binaries, the bundled components and the
+pages; which binary runs is the compose service's command. A `ts`
+service joins the tailnet and owns the stack's network namespace;
+both registry services listen on its loopback, and Tailscale Serve
+routes the tailnet to each port, ending TLS with the tailnet's own
+certificates. No port is published on any host interface.
+`Dockerfile` beside this file builds the image, `compose.yaml` runs
+the stack, and `serve.json` is the Serve config.
 
-| service          | binary           | port                     | TLS              |
-|------------------|------------------|--------------------------|------------------|
-| `uireg`          | `uireg serve`    | `http://127.0.0.1:8099`  | none             |
-| `uireg-registry` | `uireg-registry` | `https://127.0.0.1:8448` | a generated pair |
+| service          | binary           | tailnet origin                         | TLS                     |
+|------------------|------------------|----------------------------------------|-------------------------|
+| `uireg`          | `uireg serve`    | `https://<node>.<tailnet-domain>/`     | the tailnet's, by Serve |
+| `uireg-registry` | `uireg-registry` | `https://<node>.<tailnet-domain>:8448` | the tailnet's, by Serve |
 
 `uireg` is the local assembly, with the tutorial on board.
-`uireg-registry` is the registry service: HTTPS by default, no
-tutorial, and otherwise the same registry — the CLI and the page speak
-to either one the same way.
+`uireg-registry` is the registry service: no tutorial, its own store,
+and otherwise the same registry — the CLI and the page speak to
+either one the same way.
+
+The variables come first. Copy `.envrc.local.example` at the
+repository root to `.envrc.local`, fill `TS_AUTHKEY` and `TS_DOMAIN`,
+and run `direnv allow`. Then:
 
 ```sh
 docker compose -f deploy/compose.yaml up --build -d
@@ -21,80 +30,83 @@ docker compose -f deploy/compose.yaml logs -f
 docker compose -f deploy/compose.yaml down
 ```
 
-The `uireg` service is then at `http://127.0.0.1:8099/`: the landing
-page at `/`, the admin page at `/registry/`, the tutorial at
-`/tutorial/` and the JSON routes under `/v1/`. Publish to it as to any
-registry:
+`TS_AUTHKEY` is read at the first `up` only — the node's identity
+then lives in the `ts-state` volume, so a restart needs no key. A
+reader without a tailnet runs `task serve` instead.
+
+The `uireg` service is then at `https://<node>.<tailnet-domain>/`,
+from any device on the tailnet: the landing page at `/`, the admin
+page at `/registry/`, the tutorial at `/tutorial/` and the JSON
+routes under `/v1/`. Publish to it as to any registry, from any
+member device:
 
 ```sh
 task build
-bin/uireg publish --dir example/geoloc --registry http://127.0.0.1:8099
+bin/uireg publish --dir example/geoloc \
+  --registry https://<node>.<tailnet-domain>
 ```
+
+No `--ca` is needed: the tailnet certificate is publicly trusted, so
+every member device trusts it already.
 
 ## This is not a sandbox
 
 **A component runs with the page's full authority, and the service
 has no auth.** Read the "This is not a sandbox" section of the
-repository's `README.md` before you run this. Anyone who reaches a
-port may publish a component and bind a key, and a binding is
-mutable: a published `1.0.1` reaches every reader of a `^1.0.0`
-binding at the next resolve.
+repository's `README.md` before you run this. The tailnet changes
+where the boundary sits, and this page says both halves.
 
-**Each container listens on `0.0.0.0`, and `compose.yaml` gives it
-`--insecure-anyone-may-publish`.** It has to: a service that listens
-on the container's own loopback answers no published port. **The
-guard is the publish, not the flag.** `ports` names the host's
-loopback — `127.0.0.1:8099:8099` and `127.0.0.1:8448:8448` — so
-nothing off this machine reaches either port.
+**What the tailnet buys.** No port on any host interface, loopback
+included. The wire to every caller is TLS under the tailnet's
+certificates. The reachable set is the tailnet's member devices,
+which Tailscale authenticates, and ACLs can narrow it further — that
+is real, device-level authentication in front of the registry for
+the first time.
 
-**Do not take that `127.0.0.1` out.** A publish of `8099:8099` puts
-the registry on every interface of the host, with no auth in front of
-it. TLS does not change that: the generated pair keeps the wire
-private and authenticates no caller. A proxy that ends TLS in front
-of a container is the same hole, unless the proxy asks for a
-credential.
+**What it does not buy.** The registry still has no auth of its own.
+**Every device the tailnet admits may publish a component and bind a
+key**, and a component still runs with the page's full authority on
+every page that resolves it. A binding is mutable: a published
+`1.0.1` reaches every reader of a `^1.0.0` binding at the next
+resolve. A tailnet shared with anyone you would not hand publish
+rights to is the same hole as a published port.
+`--insecure-anyone-may-publish` stays in the compose command as the
+record of this, where it happens.
+
+**A shared node is a shared fate.** `ts` owns the stack's network
+namespace, so it carries no memory limit and must not be killed: a
+dead `ts` leaves both services with a dead network.
 
 ## The registry service and its pair
 
-`uireg-registry` serves HTTPS from the first start: it writes a
-self-signed pair under its root, `/registry/tls/cert.pem` and
-`/registry/tls/key.pem`, logs the certificate's fingerprint, and
-reuses the pair after that. The root is the named volume, so a
-restart keeps the certificate. Delete the volume to regenerate it.
+Behind Serve, `uireg-registry` runs `--http`: Serve ends TLS with
+the tailnet certificate, the adapter reads `X-Forwarded-Proto` for
+the scheme, and no pair is generated under the root.
 
-A caller trusts the pair by its certificate. Copy it out of the
-volume, then give it to curl or to the CLI:
+The pair path remains for a deploy without a tailnet. Left alone,
+the service writes a self-signed pair under its root and logs the
+certificate's fingerprint; `--cert`/`--key` take a real pair; and
+`--ca`, or `UIREG_CA`, names the certificate a caller trusts.
+Feature 007's [prd](../docs/features/007-registry-service/prd.md),
+section 2, owns that path.
 
-```sh
-docker compose -f deploy/compose.yaml cp \
-  uireg-registry:/registry/tls/cert.pem /tmp/uireg-ca.pem
+## The variables
 
-curl --cacert /tmp/uireg-ca.pem https://127.0.0.1:8448/v1/index.json
-bin/uireg publish --dir example/geoloc \
-  --registry https://127.0.0.1:8448 --ca /tmp/uireg-ca.pem
-```
+| variable             | required | what it is                         |
+|----------------------|----------|------------------------------------|
+| `TS_AUTHKEY`         | first up | the auth key that enrols the node  |
+| `TS_DOMAIN`          | yes      | the tailnet domain, `*.ts.net`     |
+| `UIREG_NODE`         | no       | the node's name; default `uireg`   |
+| `UIREG_HOST_PACKAGE` | no       | the import map key for a component |
 
-`UIREG_CA` names the same file where the flag is absent. A real pair
-goes in with `--cert`/`--key`, and `--http` serves plain, for a proxy
-that ends the TLS and sends `X-Forwarded-Proto`.
-
-## The one thing to set
-
-| variable             | what it does                                          |
-|----------------------|-------------------------------------------------------|
-| `UIREG_HOST_PACKAGE` | the import map key a component imports its types from |
+`.envrc.local.example` at the repository root is the form: copy it to
+`.envrc.local`, fill the values, run `direnv allow`.
 
 The host package defaults to the placeholder, `@host/adl-ui`, because
 the specifier belongs to the host page and not to this project. Set
-it to the page this registry serves:
-
-```sh
-UIREG_HOST_PACKAGE=@acme/adl-ui \
-  docker compose -f deploy/compose.yaml up --build -d
-```
-
-It is the `uireg` service's alone: `uireg-registry` carries no
-scaffold, so it has no flag for the variable to fill.
+it in `.envrc.local` to the page this registry serves. It is the
+`uireg` service's alone: `uireg-registry` carries no scaffold, so it
+has no flag for the variable to fill.
 
 ## One Dockerfile, two repositories
 
@@ -128,13 +140,17 @@ serves no tutorial at all.
 
 ## The volumes
 
+`ts-state` holds the node's identity and the Serve state. A `down`
+keeps it, so a restart rejoins the tailnet without a new auth key.
+`down --volumes` forgets the node too, and the next `up` needs a
+fresh `TS_AUTHKEY`.
+
 `uireg-serve` and `uireg-registry` each hold one store: the blobs,
-one directory per version, and `bindings.json` — and, under
-`uireg-registry`, the `tls/` pair beside them. One store each: a
+one directory per version, and `bindings.json`. One store each: a
 shared root would be one database under two writers, which the store
-does not arbitrate. A `down` keeps both volumes, so a published
-version and a bound key come back at the next `up`. Delete them to
-start from empty registries:
+does not arbitrate. A `down` keeps both, so a published version and
+a bound key come back at the next `up`. Delete every volume to start
+from an empty node and empty registries:
 
 ```sh
 docker compose -f deploy/compose.yaml down --volumes
