@@ -25,10 +25,17 @@ repository root to `.envrc.local`, fill `TS_AUTHKEY` and `TS_DOMAIN`,
 and run `direnv allow`. Then:
 
 ```sh
-docker compose -f deploy/compose.yaml up --build -d
+task deploy:up
 docker compose -f deploy/compose.yaml logs -f
 docker compose -f deploy/compose.yaml down
 ```
+
+`task deploy:up` is `docker compose -f deploy/compose.yaml up --build
+-d`, with one check in front of it: on the first `up`, where the
+`ts-state` volume is absent, it refuses an unset `TS_AUTHKEY` and
+names this page's form. Compose cannot make that check itself,
+because a restart needs no key. Flags after `--` reach compose, so
+`task deploy:up -- --force-recreate` works.
 
 `TS_AUTHKEY` is read at the first `up` only — the node's identity
 then lives in the `ts-state` volume, so a restart needs no key. A

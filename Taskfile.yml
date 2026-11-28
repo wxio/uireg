@@ -78,6 +78,15 @@ vars:
   # the second component's own name.
   BETA_KEY: flag:beta-map/ui_cust_comp.Geoloc
   BETA_BINDING: ui_cust_comp.Geoloc.leaflet@^2.0.0
+  # The compose stack of feature 013, and the volume that holds the
+  # tailnet node's identity. The project name is the compose file's
+  # directory, `deploy`, so the volume is `deploy_ts-state`.
+  #
+  # **This path is from the repository root, not from go/.** The
+  # deploy tasks are the ones that run at the root beside the site
+  # tasks, because the build context is the root.
+  COMPOSE: deploy/compose.yaml
+  TS_STATE_VOLUME: deploy_ts-state
 
 tasks:
 
@@ -402,3 +411,55 @@ tasks:
       - go run ./cmd/uireg bind {{.BETA_KEY}} {{.BETA_BINDING}} --registry {{.REGISTRY}}
       - go run ./cmd/uireg list --registry {{.REGISTRY}}
       - go run ./cmd/uireg list --bindings --registry {{.REGISTRY}}
+
+  deploy:up:
+    desc: Build and start the tailnet compose stack, deploy/compose.yaml
+    # Feature 013: one tailnet node, two registry services in its
+    # network namespace, no published port. deploy/README.md is the
+    # page.
+    #
+    # **This task is the clone's stack, not a host repository's.** A
+    # host repository that holds this directory runs the registry in
+    # its own compose file, with its own node and its own flags, and
+    # does not read deploy/compose.yaml.
+    #
+    # The variables come from .envrc.local at the repository root, by
+    # direnv. TS_DOMAIN is checked by compose itself, with `:?` in the
+    # file. TS_AUTHKEY is checked here, because compose cannot: the
+    # key is read at the first start only, so the file gives it a `:-`
+    # default and an unset key would start a node that never joins.
+    #
+    # The check is skipped when the ts-state volume exists. The node's
+    # identity lives there, so a restart rejoins the tailnet with no
+    # key, and a required key would refuse the plain restart.
+    #
+    # It runs at the repository root: the build context is the root,
+    # one directory above the compose file.
+    cmds:
+      - |
+        if ! docker volume inspect {{.TS_STATE_VOLUME}} >/dev/null 2>&1; then
+          if [ -z "${TS_AUTHKEY:-}" ]; then
+            echo "deploy:up: TS_AUTHKEY is not set, and this is the first up." >&2
+            echo "  The node has no identity yet, so it needs the key that enrols it." >&2
+            echo "  Copy .envrc.local.example to .envrc.local, fill TS_AUTHKEY and" >&2
+            echo "  TS_DOMAIN, then run direnv allow." >&2
+            exit 1
+          fi
+        fi
+      - docker compose -f {{.COMPOSE}} up --build -d {{.CLI_ARGS}}
+      # The two origins the stack answers at, from any device on the
+      # tailnet. They are built from the same variables and the same
+      # defaults the compose file uses, so the lines cannot name an
+      # address the services do not carry in --public-url.
+      - |
+        origin="https://${UIREG_NODE:-uireg}.${TS_DOMAIN}"
+        echo "deploy:up: the stack is up, on the tailnet and nowhere else."
+        echo "  uireg          $origin/"
+        echo "  uireg-registry $origin:8448/"
+        echo "The landing page is $origin/, the admin page is $origin/registry/,"
+        echo "the tutorial is $origin/tutorial/, and the JSON routes are under"
+        echo "$origin/v1/. The node takes a moment to come up on the tailnet;"
+        echo "follow it with"
+        echo "  docker compose -f {{.COMPOSE}} logs -f"
+        echo "and stop it with"
+        echo "  docker compose -f {{.COMPOSE}} down"
