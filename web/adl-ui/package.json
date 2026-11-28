@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./compiler": "./src/compiler/index.ts",
     "./model": "./src/model/index.ts",
     "./solid": "./src/solid/index.ts",
     "./theme.css": "./src/solid/theme.css"

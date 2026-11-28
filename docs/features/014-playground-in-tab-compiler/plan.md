@@ -81,11 +81,11 @@ external dependencies.
 
 Turn parsed modules into `sys.adlast.Module` maps that match `adlc`.
 
-- [ ] `web/adl-ui/src/compiler/stdlib.ts`: build the bundled
+- [x] `web/adl-ui/src/compiler/stdlib.ts`: build the bundled
       `sys.types`, `sys.annotations` (from `@uireg/adl-runtime`'s
       generated `_AST_MAP` values) and `common.ui` (`CustomRenderer`,
       `FormLabel`) modules.
-- [ ] `web/adl-ui/src/compiler/resolve.ts`: resolve primitives (all 19
+- [x] `web/adl-ui/src/compiler/resolve.ts`: resolve primitives (all 19
       with arity checks), type parameters in scope, bare and qualified
       type references, imports (explicit and wildcard), annotation
       names, `///` docstrings to `sys.annotations.Doc`, and
@@ -93,16 +93,16 @@ Turn parsed modules into `sys.adlast.Module` maps that match `adlc`.
       module/declaration/field names, unknown imports, unresolved
       names and generic arity mismatches. Emit only transitively
       referenced modules plus `sys.annotations`, matching `adlc`.
-- [ ] `web/adl-ui/src/compiler/index.ts`: export `compileAdl`
+- [x] `web/adl-ui/src/compiler/index.ts`: export `compileAdl`
       (synchronous), `makeCompileFn` (`CompileFn`-compatible async
       wrapper returning `CompileAnswer` for `AdlSourceEditor`), and
       bundled module options. Expose `./compiler` in
       `web/adl-ui/package.json`.
-- [ ] Golden parity tests in `web/adl-ui/test/compilerParity.test.ts`:
+- [x] Golden parity tests in `web/adl-ui/test/compilerParity.test.ts`:
       compile `web/playground/samples/adl/{ui_cust_comp,ui_date,demo}.adl`
       and compare the resulting `ModuleMap` structurally against the
       committed `*-ast.json` fixtures.
-- [ ] Live `adlc` parity tests (`describe.runIf(ADLC)`): compare
+- [x] Live `adlc` parity tests (`describe.runIf(ADLC)`): compare
       `compileAdl` against `adlc ast --combined-output` over the three
       samples, `adl/uireg.adl`, `prettyPrint.test.ts`'s `SOURCE`, and
       edge cases (enums, generics, newtype defaults, `@SerializedName`,
@@ -111,7 +111,7 @@ Turn parsed modules into `sys.adlast.Module` maps that match `adlc`.
 
 **Done when**
 
-- [ ] `task web:test` and `task web:typecheck` pass; golden parity is
+- [x] `task web:test` and `task web:typecheck` pass; golden parity is
       green offline; live `adlc` parity is green where `adlc` is on
       `PATH` and reports an explicit skip where absent.
 
