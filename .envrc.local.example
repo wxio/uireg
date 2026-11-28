@@ -1,0 +1,15 @@
+# Copy this file to .envrc.local, fill the values, then run
+# `direnv allow`. .gitignore already holds .envrc.local.
+
+# The auth key that enrols the node on the tailnet; read at the first `up` only.
+export TS_AUTHKEY=tskey-auth-XXXXXXXXXXXX
+
+# The tailnet domain.
+export TS_DOMAIN=tail1234.ts.net
+
+# The node's name on the tailnet; optional, default `uireg`.
+export UIREG_NODE=uireg
+
+# The import map key a scaffolded component imports its types from;
+# optional, see deploy/README.md.
+export UIREG_HOST_PACKAGE=@host/adl-ui

@@ -13,17 +13,19 @@ is the operator's.
 
 ## Phase 1 — the variables [4]
 
-- [ ] `.envrc.local.example` at the repository root: `TS_AUTHKEY`,
+- [x] `.envrc.local.example` at the repository root: `TS_AUTHKEY`,
       `TS_DOMAIN`, `UIREG_NODE`, `UIREG_HOST_PACKAGE`, each exported
       with a one-line comment. The required two carry placeholders.
-- [ ] A line in the file says: copy to `.envrc.local`, then
+- [x] A line in the file says: copy to `.envrc.local`, then
       `direnv allow`. `.gitignore` holds `.envrc.local` already;
       confirm, change nothing.
 
 **Done when**
 
-- [ ] A copy of the example to `.envrc.local` loads under direnv and
-      exports the four names.
+- [x] A copy of the example to `.envrc.local` loads under direnv and
+      exports the four names. Checked with a `sh` subshell for the
+      four exports, and `direnv exec . true` for the chain; the copy
+      is deleted after the check.
 
 ## Phase 2 — `serve.json` [3]
 
