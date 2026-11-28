@@ -104,6 +104,10 @@ is the operator's.
 ## Not in any phase
 
 - Auth on the mutating routes: 007 section 4, still deferred.
-- A Serve port for the playground or the IDE: theirs when they join
-  the stack.
+- A Serve port for the playground: its own, when it joins the stack.
+  **The IDE joined on 2026-11-29**, asked for by hand: the image
+  builds `uireg-ide` and its page, the `uireg-ide` service runs it on
+  the namespace's 8101, Serve routes `:8449` to it, and
+  `uireg-ide-drafts` holds the drafts. `deploy/README.md` carries the
+  stake it raises — that service runs code a caller sends.
 - Funnel or any exposure beyond the tailnet: PRD section 7.

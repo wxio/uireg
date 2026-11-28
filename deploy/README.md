@@ -1,12 +1,12 @@
 # The registry in a container
 
-One image, two services, one volume each — behind **one tailnet
-node**. The image holds both binaries, the bundled components and the
-pages; which binary runs is the compose service's command. A `ts`
-service joins the tailnet and owns the stack's network namespace;
-both registry services listen on its loopback, and Tailscale Serve
-routes the tailnet to each port, ending TLS with the tailnet's own
-certificates. No port is published on any host interface.
+One image, three services, one volume each — behind **one tailnet
+node**. The image holds all three binaries, the bundled components
+and the pages; which binary runs is the compose service's command. A
+`ts` service joins the tailnet and owns the stack's network
+namespace; the three services listen on its loopback, and Tailscale
+Serve routes the tailnet to each port, ending TLS with the tailnet's
+own certificates. No port is published on any host interface.
 `Dockerfile` beside this file builds the image, `compose.yaml` runs
 the stack, and `serve.json` is the Serve config.
 
@@ -14,11 +14,26 @@ the stack, and `serve.json` is the Serve config.
 |------------------|------------------|----------------------------------------|-------------------------|
 | `uireg`          | `uireg serve`    | `https://<node>.<tailnet-domain>/`     | the tailnet's, by Serve |
 | `uireg-registry` | `uireg-registry` | `https://<node>.<tailnet-domain>:8448` | the tailnet's, by Serve |
+| `uireg-ide`      | `uireg-ide`      | `https://<node>.<tailnet-domain>:8449` | the tailnet's, by Serve |
 
 `uireg` is the local assembly, with the tutorial on board.
 `uireg-registry` is the registry service: no tutorial, its own store,
 and otherwise the same registry — the CLI and the page speak to
 either one the same way.
+
+`uireg-ide` is the web IDE and the MCP server, feature 010. It is the
+one service that is a **client** of a registry: it publishes to
+`uireg-registry` and resolves against it, and its page never asks a
+registry itself. `/mcp` on the same origin is that surface as eleven
+MCP tools over streamable HTTP, so an agent develops a component
+through the doors a person uses. Its drafts sit on the
+`uireg-ide-drafts` volume, which is not a store: no blob and no
+binding lives there.
+
+**The IDE builds and runs code a caller sends.** Read "This is not a
+sandbox" below before you start it. `--allow-release` is not in its
+command, so the agent surface's release door answers 403; the page's
+own publish button does not read that flag and works.
 
 The variables come first. Copy `.envrc.local.example` at the
 repository root to `.envrc.local`, fill `TS_AUTHKEY` and `TS_DOMAIN`,
@@ -73,9 +88,18 @@ rights to is the same hole as a published port.
 `--insecure-anyone-may-publish` stays in the compose command as the
 record of this, where it happens.
 
+**The IDE raises the stake.** `uireg-ide` compiles and runs what a
+caller sends it, on the stack's own origin, with no auth of its own.
+Every device the tailnet admits may therefore run code in this stack.
+The registries' hole is publish rights; the IDE's is code execution,
+which is larger. A tailnet shared with anyone you would not hand a
+shell to does not hold this service. Leave `uireg-ide` out of
+`compose.yaml` on such a tailnet, or take its `:8449` entry out of
+`serve.json`, which closes the only door to it.
+
 **A shared node is a shared fate.** `ts` owns the stack's network
 namespace, so it carries no memory limit and must not be killed: a
-dead `ts` leaves both services with a dead network.
+dead `ts` leaves all three services with a dead network.
 
 ## The registry service and its pair
 

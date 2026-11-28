@@ -2,9 +2,9 @@
 # repository.
 #
 # One service, `ts`, joins the tailnet and owns the stack's network
-# namespace. The two registry services share that namespace and
-# listen on its loopback. No port is published on any host
-# interface. Tailscale Serve routes the tailnet to each loopback
+# namespace. The two registry services and the IDE share that
+# namespace and listen on its loopback. No port is published on any
+# host interface. Tailscale Serve routes the tailnet to each loopback
 # port and ends TLS with the tailnet's certificates; serve.json
 # beside this file is its config. The variables — TS_AUTHKEY,
 # TS_DOMAIN, UIREG_NODE — come from .envrc.local at the repository
@@ -12,10 +12,10 @@
 #
 #   docker compose -f deploy/compose.yaml up --build -d
 #
-# The stack answers at https://<node>.<tailnet-domain>/ (uireg) and
-# at the same origin with :8448 (uireg-registry), from any device on
-# the tailnet, and at nothing else. A reader without a tailnet runs
-# `task serve` instead. README.md beside this file says what the
+# The stack answers at https://<node>.<tailnet-domain>/ (uireg), at
+# the same origin with :8448 (uireg-registry) and with :8449
+# (uireg-ide), from any device on the tailnet, and at nothing else. A
+# reader without a tailnet runs `task serve` instead. README.md beside this file says what the
 # tailnet guards and what it does not; read "This is not a sandbox"
 # there before you run anything.
 #
@@ -25,8 +25,8 @@
 # Dockerfile; it does not read this file.
 
 services:
-  # The tailnet node. It owns the stack's network namespace; the two
-  # registry services below join it with network_mode.
+  # The tailnet node. It owns the stack's network namespace; the
+  # three services below join it with network_mode.
   ts:
     image: tailscale/tailscale:v1.104.1
     environment:
@@ -59,8 +59,9 @@ services:
       context: ..
       dockerfile: deploy/Dockerfile
       target: uireg
-    # One image, two services. The tag lets uireg-registry below run
-    # the same build rather than describing a second one.
+    # One image, three services. The tag lets uireg-registry and
+    # uireg-ide below run the same build rather than describing it
+    # again.
     image: uireg:deploy
     # ts's namespace: the service listens on ts's loopback, and only
     # Serve's routes reach it.
@@ -150,6 +151,59 @@ services:
       # there is no flag for the variable to fill.
     restart: unless-stopped
 
+  # The web IDE and the MCP server, 010 prd section 1. It is a
+  # **client** of a registry, not a registry: --registry names the
+  # /v1/ base its server-side client publishes to and resolves
+  # against, which is uireg-registry above, at the origin the browser
+  # reaches it by. A member URL of the wrong origin is one the
+  # preview cannot fetch.
+  #
+  # **This service builds and runs code a caller sends.** Every device
+  # the tailnet admits may edit, build and run here. The loopback
+  # listen does not trip the binary's refusal, so the tailnet is the
+  # whole guard; README.md beside this file says what that buys and
+  # what it does not. --allow-release is **not** given, so the agent
+  # surface's release door answers 403 and an agent's edit loop cannot
+  # publish. The page's own publish button does not read that flag,
+  # and it works.
+  uireg-ide:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      target: uireg
+    image: uireg:deploy
+    network_mode: service:ts
+    depends_on:
+      - ts
+      - uireg-registry
+    command:
+      - /app/uireg-ide
+      # The namespace's loopback, the port the binary defaults to.
+      # Serve proxies the tailnet's :8449 to it.
+      - --addr
+      - 127.0.0.1:8101
+      - --registry
+      - https://${UIREG_NODE:-uireg}.${TS_DOMAIN:?set TS_DOMAIN in .envrc.local; .envrc.local.example is the form}:8448
+      # The drafts: one sub-directory per draft, its file set and its
+      # last build. On a named volume, so a draft survives a stop and
+      # a start.
+      - --root
+      - /drafts
+    volumes:
+      - uireg-ide-drafts:/drafts
+    # esbuild runs in this process, over a draft's file set. 512m is
+    # the budget the two registries carry, and one component's bundle
+    # is small.
+    mem_limit: 512m
+    mem_reservation: 128m
+    memswap_limit: 512m
+    environment:
+      GOMEMLIMIT: 400MiB
+      # The import map key a scaffolded component imports its types
+      # from. The blank door renders its sample against it.
+      UIREG_HOST_PACKAGE: ${UIREG_HOST_PACKAGE:-@host/adl-ui}
+    restart: unless-stopped
+
 volumes:
   # The node's identity and Serve state. It is what lets a restart
   # rejoin the tailnet without a new auth key.
@@ -158,3 +212,6 @@ volumes:
   # writers, which the store does not arbitrate.
   uireg-serve:
   uireg-registry:
+  # The IDE's drafts. It is not a store: no blob and no binding lives
+  # here, and the registry it publishes to is uireg-registry's.
+  uireg-ide-drafts:

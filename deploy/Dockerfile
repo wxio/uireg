@@ -1,9 +1,11 @@
 # syntax=docker/dockerfile:1.7
 #
-# The registry's image: two static binaries, the bundled components
-# and the rendered tutorial. `uireg serve` is the local assembly, with
-# the tutorial on board; `uireg-registry` is the deployed one, HTTPS by
-# default and no tutorial (007 prd section 5). compose.yaml beside this
+# The registry's image: three static binaries, the bundled
+# components, the rendered tutorial and the IDE's page. `uireg serve`
+# is the local assembly, with the tutorial on board; `uireg-registry`
+# is the deployed one, HTTPS by default and no tutorial (007 prd
+# section 5); `uireg-ide` is the web IDE and the MCP server (010), a
+# client of a registry and not a registry. compose.yaml beside this
 # file runs them, and README.md beside it is the page.
 #
 # **One Dockerfile, two repositories.** This project is published as a
@@ -46,7 +48,10 @@ COPY ${SRC}/go /src/go
 COPY ${SRC}/adl /src/adl
 COPY ${SRC}/docs /src/docs
 COPY ${SRC}/example /src/example
-# Three steps, in this order.
+# The page workspace. `task ide:site` builds web/ide from it, and
+# uireg-ide embeds the output, as uireg embeds the tutorial.
+COPY ${SRC}/web /src/web
+# Four steps, in this order.
 #
 # 1. The site. `task site` renders the pages of pages.txt with
 #    `repo-tools artifacts`. **It must run before `go build`**:
@@ -54,8 +59,13 @@ COPY ${SRC}/example /src/example
 #    repo-tools without the artifacts command leaves the route at its
 #    committed placeholder, which answers 503 and names the task; the
 #    registry serves everything else. The build does not fail on it.
-# 2. The two binaries, static, so the last stage can be FROM scratch.
-# 3. The bundled components, one unpacked package per sub-directory,
+# 2. The IDE's page. `task ide:site` builds web/ide with pnpm and
+#    copies it beside the committed placeholder. The same embed rule
+#    holds: it runs before `go build`, and a build without it leaves
+#    the route at 503 and the placeholder.
+# 3. The three binaries, static, so the last stage can be FROM
+#    scratch.
+# 4. The bundled components, one unpacked package per sub-directory,
 #    which `uireg serve --components` publishes at start-up. Each is a
 #    pnpm project with its own lock file, so pnpm runs in the
 #    component's directory.
@@ -73,9 +83,11 @@ RUN --mount=type=cache,target=/root/go/pkg/mod \
         echo "site: this repo-tools has no artifacts command;" \
              "/tutorial/ answers the placeholder" >&2; \
       fi; \
+      task ide:site; \
       cd go; \
       go build -ldflags="-s -w" -o /out/uireg ./cmd/uireg; \
       go build -ldflags="-s -w" -o /out/uireg-registry ./cmd/uireg-registry; \
+      go build -ldflags="-s -w" -o /out/uireg-ide ./cmd/uireg-ide; \
       for c in geoloc datepicker; do \
         pnpm --dir ../example/$c install --silent; \
         pnpm --dir ../example/$c build; \
@@ -94,7 +106,7 @@ RUN --mount=type=cache,target=/root/go/pkg/mod \
 # lives in the store too, at /registry/tls, so a restart keeps the
 # certificate.
 #
-# The image carries both binaries, and which one runs is the compose
+# The image carries all three binaries, and which one runs is the compose
 # service's command (007 prd section 5). So it is CMD and not
 # ENTRYPOINT: a compose `command:` then replaces the whole line, the
 # binary included. The default, with no command, is `uireg serve`, and
@@ -103,5 +115,6 @@ RUN --mount=type=cache,target=/root/go/pkg/mod \
 FROM scratch AS uireg
 COPY --from=build /out/uireg /app/uireg
 COPY --from=build /out/uireg-registry /app/uireg-registry
+COPY --from=build /out/uireg-ide /app/uireg-ide
 COPY --from=build /out/components/ /components/
 CMD ["/app/uireg", "serve"]
