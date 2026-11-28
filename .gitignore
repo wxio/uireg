@@ -26,6 +26,11 @@
 # compiling on a fresh checkout.
 /go/playgroundcmd/site/page/
 
+# The IDE binary's embedded page, written by task ide:site from
+# web/ide's build (010 prd section 1). The same pattern again:
+# placeholder.html beside it **is** committed.
+/go/idecmd/site/page/
+
 # The page workspace's installs and builds. A clone of this
 # repository runs `task web:install`, which writes them, and a host
 # repository's own .gitignore does not reach here.

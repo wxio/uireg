@@ -12,22 +12,27 @@ that lands it. Each phase names the PRD that argues it: 001, 002 and
 
 ## Before starting
 
-- [ ] Read 001, 002 and 003 whole: their decisions are this plan's
-      inputs, and two of 001's are open.
+- [x] Read 001, 002 and 003 whole: their decisions are this plan's
+      inputs, and two of 001's are open. Read whole 2026-11-28, before
+      phase 1; their ticks stand as written.
 - [ ] 001's Solid-transform open (its section 3.2) is settled inside
       phase 2, in its order to try. Tests-in-the-loop is settled
       before phase 4 ships a publish door.
 
 ## Phase 1 — the skeleton [prd 1]
 
-- [ ] `go/cmd/uireg-ide`: flags, the loopback refusal, the embedded
+- [x] `go/cmd/uireg-ide`: flags, the loopback refusal, the embedded
       page shell from `web/ide`, the registry client wired.
-- [ ] The type picker reads the registry's bindings, so the page
-      knows what a component could answer.
+      `go/idecmd` is the package; `--host-package` waits for the
+      phase that scaffolds the blank door.
+- [x] The type picker reads the registry's bindings, so the page
+      knows what a component could answer. The page asks the
+      service's own `GET /v1/bindings.json`, which reads through the
+      registry client — the page never asks the registry (prd 4).
 
 **Done when**
 
-- [ ] `task test` and the web checks pass; the shell serves and names
+- [x] `task test` and the web checks pass; the shell serves and names
       its registry.
 
 ## Phase 2 — the harness [001]

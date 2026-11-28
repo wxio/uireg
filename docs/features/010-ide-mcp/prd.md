@@ -18,9 +18,12 @@ here; their work lands here, as this plan's phases.
 
 **Status.** Reserved 2026-11-27, as a stub, in the breakup of the
 proof-of-concept host; the PRD and [plan.md](plan.md) written later
-the same day. Not started, and not scheduled: the implementation
+the same day. The implementation
 order is 005, then 009, then the host repository's embedding work;
-this service follows on demand. The decisions below are defaults to
+this service follows on demand. Phase 1 (the skeleton) landed
+2026-11-28: `uireg-ide` serves the embedded shell from `web/ide`,
+names its registry, and answers the binding table through its own
+client. The decisions below are defaults to
 review, not settled. Two open decisions it inherits stay where they
 are argued: the Solid JSX transform (001 section 3.2) and tests in
 the loop (001, open), each settled in the phase that meets it. One

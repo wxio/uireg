@@ -24,6 +24,9 @@ vars:
   BIN_REGISTRY: ../bin/uireg-registry
   # The playground service of feature 008: one page, embedded; no /v1/.
   BIN_PLAYGROUND: ../bin/uireg-playground
+  # The IDE service of feature 010: the page shell, embedded, and the
+  # registry client behind it.
+  BIN_IDE: ../bin/uireg-ide
   # 8099 is free: a host repository's own services take the ports below
   # it (prd section 7).
   # `default` makes it overridable, as HOST_PACKAGE below is: a var of
@@ -52,6 +55,10 @@ vars:
   # sub-directory is built by the playground:site task, and .gitignore
   # holds it. This path is from the repository root too.
   PLAYGROUND_SITE: go/playgroundcmd/site
+  # The IDE binary's embedded page, 010 prd section 1: the same
+  # pattern as PLAYGROUND_SITE, built by the ide:site task. This path
+  # is from the repository root too.
+  IDE_SITE: go/idecmd/site
   # The pages the site task renders, one path per line. 072 prd
   # section 8 is the design.
   PAGES: pages.txt
@@ -247,8 +254,27 @@ tasks:
       - |
         echo "playground:site: the page is in {{.PLAYGROUND_SITE}}/page; the build task puts it in the binary"
 
+  ide:site:
+    desc: Build web/ide into the IDE binary's embedded site
+    # 010 prd section 1, as playground:site is for the playground. The
+    # page is built by Vite with base './', so the copied files do not
+    # care which path serves them. The copy lands beside the committed
+    # placeholder.html; .gitignore holds the page/ sub-directory, as it
+    # holds the playground's.
+    #
+    # This task runs at the repository root: IDE_SITE is named from
+    # the root, as PLAYGROUND_SITE is.
+    cmds:
+      - pnpm --dir web install --silent
+      - pnpm --dir web/ide build
+      - rm -rf {{.IDE_SITE}}/page
+      - mkdir -p {{.IDE_SITE}}/page
+      - cp -R web/ide/dist/. {{.IDE_SITE}}/page/
+      - |
+        echo "ide:site: the page is in {{.IDE_SITE}}/page; the build task puts it in the binary"
+
   build:
-    desc: Build the uireg, uireg-registry and uireg-playground binaries into uireg/bin
+    desc: Build the uireg, uireg-registry, uireg-playground and uireg-ide binaries into uireg/bin
     # **The site is the site task's, not this task's.** A binary built
     # with no site answers 503 and the placeholder at /tutorial/,
     # which names the task to run (prd section 25.1). The dependency
@@ -262,11 +288,16 @@ tasks:
     # page, no /v1/. The same rule holds: its page is the
     # playground:site task's, and a binary built without it answers 503
     # and the placeholder, which names the task to run.
+    #
+    # uireg-ide is the IDE of feature 010: the page shell, embedded,
+    # and the registry client behind it. Its page is the ide:site
+    # task's, under the same rule.
     dir: go
     cmds:
       - go build -o {{.BIN}} ./cmd/uireg
       - go build -o {{.BIN_REGISTRY}} ./cmd/uireg-registry
       - go build -o {{.BIN_PLAYGROUND}} ./cmd/uireg-playground
+      - go build -o {{.BIN_IDE}} ./cmd/uireg-ide
 
   components:
     desc: Build the bundled components into uireg/components, which serve registers at start-up
