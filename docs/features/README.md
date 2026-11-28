@@ -18,9 +18,11 @@ as its phases and each PRD records what settled; the browser hand
 pass of its preview is its one open check. 011, the CLI, is built
 too: all three phases landed 2026-11-28 — phase 1 the audit that
 holds the CLI packages client-only, phase 2 the docs, phase 3 a
-record of what other features delivered. The work now moves to the
-host repository, whose page embeds the wasm module; 012 follows on
-demand. The
+record of what other features delivered. 013, the tailnet stack, is
+built too: all five phases landed 2026-11-28, and the operator's
+hand pass on a real tailnet is its one open check. The work now
+moves to the host repository, whose page embeds the wasm module; 012
+follows on demand. The
 features are flat — no feature is an umbrella over others. 006 was the one
 proof-of-concept host — an HTTPS server, an adl-ui editor and
 playground, four store gestures in one binary — split on 2026-11-27

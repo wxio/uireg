@@ -15,9 +15,13 @@ port on the host's loopback and leans on that as its whole guard
 that guard with the tailnet's membership, and says plainly what that
 buys and what it does not.
 
-**Status.** Reserved 2026-11-28; the PRD and [plan.md](plan.md)
-written the same day. Not started. It touches the deploy alone — no
-Go change, no wire change; 007 owns the service it fronts.
+**Status.** Built: all five phases of [plan.md](plan.md) — the
+variables (section 4), `serve.json` (section 3), the compose edit
+(sections 1 and 2), the page (section 5) and the close — landed
+2026-11-28. Reserved the same day, with the PRD and the plan. The
+one open check is the operator's hand pass on a real tailnet
+(section 6). It touches the deploy alone — no Go change, no wire
+change; 007 owns the service it fronts.
 
 ## Decisions at a glance
 

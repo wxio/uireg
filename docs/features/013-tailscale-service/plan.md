@@ -78,17 +78,19 @@ is the operator's.
 
 ## Phase 5 — the close
 
-- [ ] `docs/overview.md`: the deploy's sentence follows the stack.
-- [ ] Root `README.md` and `AGENTS.md`: the `deploy/` line still
-      reads true.
-- [ ] The feature's line in `docs/features/README.md` stands from
-      the reservation; confirm it still reads true.
+- [x] `docs/overview.md`: the deploy's sentence follows the stack.
+      Section 5's table gains 013's row.
+- [x] Root `README.md` and `AGENTS.md`: the `deploy/` line still
+      reads true. Checked; neither file changed.
+- [x] The feature's line in `docs/features/README.md` stands from
+      the reservation; confirm it still reads true. It does; the
+      paragraph above the table now counts 013 as built.
 
 **Done when**
 
-- [ ] `git grep -n '0\.0\.0\.0\|ports:' deploy/compose.yaml` returns
+- [x] `git grep -n '0\.0\.0\.0\|ports:' deploy/compose.yaml` returns
       nothing, and the public-repo grep of the root `AGENTS.md`
-      returns nothing.
+      returns nothing. Both checked over the working tree too.
 
 ## The hand pass — the operator's, on a real tailnet
 
