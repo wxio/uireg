@@ -23,10 +23,13 @@ Every origin carries the tailnet's own certificate, ended by Serve.
 `uireg-registry` is the registry service: no tutorial, its own store,
 and otherwise the same registry — the CLI and the page speak to
 either one the same way. `uireg-playground` is the page of
-[008](../docs/features/008-playground/prd.md): the ADL source, the
-form `adl-ui` draws from it, the value pane, and the registry bar
-that names the component and the store that answered. It is the one
-service with no store and no volume.
+[008](../docs/features/008-playground/prd.md),
+[014](../docs/features/014-playground-in-tab-compiler/prd.md), and
+[015](../docs/features/015-new-and-improved_source/prd.md): a live
+CodeMirror 6 ADL source editor, the form `adl-ui` draws from it, the
+value pane, the registry bar, and state-change + screenshot feedback
+recording. It holds no registry store; its feedback reports land in
+the host bind mount `../.bugreports:/bugreports`.
 
 `uireg-ide` is the web IDE and the MCP server, feature 010. It is the
 one service that is a **client** of a registry: it publishes to
@@ -112,11 +115,13 @@ routes answer `Access-Control-Allow-Origin: *`. The two mutating
 routes answer no CORS header, so no page publishes or binds — the
 playground does neither.
 
-**The source pane is read-only.** The samples are compiled by `adlc`
-at build time, and the in-tab compiler waits on the adl-go port of
-`adlc` ([005](../docs/features/005-embeddable-library/prd.md),
-blocker 0.1). You pick a type; you do not yet write one. The page
-says so on its own face.
+**The source pane is live.** Features
+[014](../docs/features/014-playground-in-tab-compiler/prd.md) and
+[015](../docs/features/015-new-and-improved_source/prd.md) compile ADL
+in the browser tab with `@uireg/adl-ui/compiler` inside a CodeMirror 6
+editor with custom modules and a declaration picker. Feedback reports
+from the playground are written through `--feedback-dir /bugreports`
+into `<repo-root>/.bugreports/` on the host via the compose bind mount.
 
 **A component the page loads runs on the playground's origin with the
 page's full authority.** The section below is this page's too.
@@ -242,9 +247,11 @@ a bound key come back at the next `up`.
 `uireg-ide-drafts` holds the IDE's drafts: one directory per draft,
 its files and its last build. It is not a store: no blob and no
 binding lives there. A `down` keeps it too, so drafts survive a
-restart. The playground has no volume: it holds no store and writes
-nothing. Delete every volume to start from an empty node, empty
-registries and no drafts:
+restart. The playground holds no named volume; it bind-mounts
+`<repo-root>/.bugreports` at `/bugreports` so feedback reports land
+directly in the repository working tree (and `.gitignore` keeps
+`/.bugreports/` out of git). Delete every named volume to start from
+an empty node, empty registries and no drafts:
 
 ```sh
 task deploy:down -- --volumes

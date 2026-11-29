@@ -527,4 +527,121 @@ describe('playground feedback UI', () => {
     expect(submittedRecording).toContain('boom while recording');
     expect(submittedRecording).not.toContain('ignored while paused');
   });
+
+  it('preserves drawn marks on pointer release and keeps tool selection sticky with a real 2D canvas context', async () => {
+    const editedBlob = new Blob([PNG_HEADER], { type: 'image/png' });
+    let keptEdit: { crop?: { x: number; y: number; w: number; h: number }; marks: readonly unknown[] } | null = null;
+    const renderEdit = vi.fn(async (_shot, edit) => {
+      keptEdit = edit;
+      return editedBlob;
+    });
+    const takeShot = vi.fn(async () => makeFakeShot(400, 300));
+
+    // Provide a stub 2D canvas context so ShotEditor's redraw() executes past
+    // `getContext('2d')` and reads `draft()`, matching real browser execution.
+    const ctxStub = {
+      clearRect: vi.fn(),
+      drawImage: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      strokeRect: vi.fn(),
+      fillRect: vi.fn(),
+      beginPath: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      arc: vi.fn(),
+      closePath: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      setLineDash: vi.fn(),
+      strokeText: vi.fn(),
+      fillText: vi.fn(),
+    } as unknown as CanvasRenderingContext2D;
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockReturnValue(ctxStub);
+
+    try {
+      const { container } = render(() => (
+        <App feedbackDeps={{ takeShot, renderEdit }} />
+      ));
+
+      fireEvent.click(container.querySelector('[data-part="feedback-record"]')!);
+      const shotBtn = container.querySelector<HTMLButtonElement>('[data-part="feedback-shot"]')!;
+      fireEvent.click(shotBtn);
+      await waitFor(() => {
+        expect(takeShot).toHaveBeenCalledTimes(1);
+        expect(shotBtn.disabled).toBe(false);
+      });
+      fireEvent.click(container.querySelector('[data-part="feedback-finish"]')!);
+      await waitFor(() => {
+        expect(container.querySelector('[data-part="shot-edit"]')).not.toBeNull();
+      });
+      fireEvent.click(container.querySelector('[data-part="shot-edit"]')!);
+
+      const canvas = container.querySelector<HTMLCanvasElement>('[data-part="shot-editor-canvas"]')!;
+      const arrowBtn = container.querySelector<HTMLButtonElement>('[data-part="shot-editor-tool"][data-tool="arrow"]')!;
+      const rectBtn = container.querySelector<HTMLButtonElement>('[data-part="shot-editor-tool"][data-tool="rect"]')!;
+      const penBtn = container.querySelector<HTMLButtonElement>('[data-part="shot-editor-tool"][data-tool="pen"]')!;
+      const cropBtn = container.querySelector<HTMLButtonElement>('[data-part="shot-editor-tool"][data-tool="crop"]')!;
+      const undoBtn = container.querySelector<HTMLButtonElement>('[data-part="shot-editor-undo"]')!;
+
+      const dispatchPointer = (
+        type: 'pointerdown' | 'pointermove' | 'pointerup',
+        clientX: number,
+        clientY: number,
+        pointerId: number,
+      ): void => {
+        const ev = new MouseEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          clientX,
+          clientY,
+        });
+        Object.defineProperty(ev, 'pointerId', { value: pointerId });
+        canvas.dispatchEvent(ev);
+      };
+
+      // Pick Arrow, drag and release: tool must stay Arrow and Undo must enable.
+      fireEvent.click(arrowBtn);
+      expect(arrowBtn.getAttribute('aria-pressed')).toBe('true');
+      dispatchPointer('pointerdown', 20, 20, 1);
+      dispatchPointer('pointermove', 120, 80, 1);
+      dispatchPointer('pointerup', 120, 80, 1);
+
+      expect(arrowBtn.getAttribute('aria-pressed')).toBe('true');
+      expect(rectBtn.getAttribute('aria-pressed')).toBe('false');
+      expect(undoBtn.disabled).toBe(false);
+
+      // Draw a second stroke with Pen: tool stays Pen.
+      fireEvent.click(penBtn);
+      dispatchPointer('pointerdown', 30, 30, 2);
+      dispatchPointer('pointermove', 60, 50, 2);
+      dispatchPointer('pointerup', 60, 50, 2);
+      expect(penBtn.getAttribute('aria-pressed')).toBe('true');
+
+      // Drag a Crop rectangle: tool stays Crop.
+      fireEvent.click(cropBtn);
+      dispatchPointer('pointerdown', 10, 10, 3);
+      dispatchPointer('pointermove', 200, 150, 3);
+      dispatchPointer('pointerup', 200, 150, 3);
+      expect(cropBtn.getAttribute('aria-pressed')).toBe('true');
+
+      // Keep and verify all marks plus the crop survived into renderEdit.
+      fireEvent.click(container.querySelector('[data-part="shot-editor-keep"]')!);
+      await waitFor(() => {
+        expect(renderEdit).toHaveBeenCalledTimes(1);
+      });
+      expect(keptEdit).not.toBeNull();
+      expect(keptEdit!.crop).toEqual({ x: 10, y: 10, w: 190, h: 140 });
+      expect(keptEdit!.marks.length).toBe(2);
+
+      // Reopen ShotEditor: the last chosen tool (Crop) stays sticky.
+      fireEvent.click(container.querySelector('[data-part="shot-edit"]')!);
+      expect(cropBtn.getAttribute('aria-pressed')).toBe('true');
+      expect(rectBtn.getAttribute('aria-pressed')).toBe('false');
+    } finally {
+      getContextSpy.mockRestore();
+    }
+  });
 });

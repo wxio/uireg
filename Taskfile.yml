@@ -445,6 +445,7 @@ tasks:
             exit 1
           fi
         fi
+      - mkdir -p .bugreports
       - docker compose -f {{.COMPOSE}} up --build -d {{.CLI_ARGS}}
       # The four origins the stack answers at, from any device on the
       # tailnet. They are built from the same variables and the same

@@ -152,10 +152,10 @@ services:
       # there is no flag for the variable to fill.
     restart: unless-stopped
 
-  # The playground, 008 prd section 3: one page — the ADL source, the
-  # form adl-ui draws from it, the value pane and the registry bar.
-  # It serves no /v1/, holds no store and writes nothing, so it has no
-  # volume and no publish flag.
+  # The playground, 008 / 014 / 015: live CodeMirror ADL source, the
+  # form adl-ui draws from it, the value pane, the registry bar, and
+  # feedback recording. It serves no /v1/ and holds no registry store;
+  # feedback reports land in the host bind mount below.
   uireg-playground:
     build:
       context: ..
@@ -176,8 +176,14 @@ services:
       # machine. The page may point elsewhere with `?registry=<url>`.
       - --registry
       - https://${UIREG_NODE:-uireg}.${TS_DOMAIN:?set TS_DOMAIN in .envrc.local; .envrc.local.example is the form}
-    # One page and three sample ASTs. It holds no store and serves
-    # from an embed.FS, so it needs less than the registries.
+      # Feedback reports (015): written to the bind mount at
+      # <repo-root>/.bugreports on the host.
+      - --feedback-dir
+      - /bugreports
+    volumes:
+      - ../.bugreports:/bugreports
+    # One embedded page with an in-tab ADL compiler and a feedback
+    # writer. It holds no store, so it needs less than the registries.
     mem_limit: 256m
     mem_reservation: 64m
     memswap_limit: 256m

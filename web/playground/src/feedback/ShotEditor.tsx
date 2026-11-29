@@ -4,7 +4,7 @@
 // clear, and caption editing. Keeps the original PNG intact and renders
 // an edited PNG only when the user clicks Keep with active edits.
 
-import { For, Show, createEffect, createSignal, onCleanup, type JSX } from 'solid-js';
+import { For, Show, createEffect, createSignal, on, onCleanup, type JSX } from 'solid-js';
 import styles from '../playground.module.css';
 import type { CapturedShot } from './reportSink';
 import {
@@ -164,55 +164,60 @@ export function ShotEditor(props: ShotEditorProps): JSX.Element {
     }
   };
 
-  // Sync dialog open state, draft state, and image preview URL with props.shot.
-  createEffect(() => {
-    const shot = props.shot;
-    gesture = null;
-    loadedImg = null;
-    setError(null);
-    setSaving(false);
-
-    if (shot === null) {
-      if (dialogEl !== undefined) {
-        closeDialog(dialogEl);
-      }
-      return;
-    }
-
-    setTool('rect');
-    setDraft(cloneEdit(shot.edit));
-    setHistory([]);
-    setStampText('');
-    setCaption(shot.caption);
-
-    if (dialogEl !== undefined) {
-      openDialog(dialogEl);
-    }
-
-    if (typeof URL.createObjectURL === 'function') {
-      const url = URL.createObjectURL(shot.png);
-      let cancelled = false;
-      const img = new Image();
-      img.onload = () => {
-        if (cancelled) return;
-        loadedImg = img;
-        redraw();
-      };
-      img.onerror = () => {
-        if (cancelled) return;
+  // Sync dialog open state, draft state, and image preview URL with props.shot alone.
+  // Using `on` prevents `redraw()`'s read of `draft()` from subscribing this effect
+  // to mark updates, and keeps the user's selected tool sticky across edits.
+  createEffect(
+    on(
+      () => props.shot,
+      (shot) => {
+        gesture = null;
         loadedImg = null;
-      };
-      img.src = url;
-      onCleanup(() => {
-        cancelled = true;
-        loadedImg = null;
-        if (typeof URL.revokeObjectURL === 'function') {
-          URL.revokeObjectURL(url);
+        setError(null);
+        setSaving(false);
+
+        if (shot === null) {
+          if (dialogEl !== undefined) {
+            closeDialog(dialogEl);
+          }
+          return;
         }
-      });
-    }
-    redraw();
-  });
+
+        setDraft(cloneEdit(shot.edit));
+        setHistory([]);
+        setStampText('');
+        setCaption(shot.caption);
+
+        if (dialogEl !== undefined) {
+          openDialog(dialogEl);
+        }
+
+        if (typeof URL.createObjectURL === 'function') {
+          const url = URL.createObjectURL(shot.png);
+          let cancelled = false;
+          const img = new Image();
+          img.onload = () => {
+            if (cancelled) return;
+            loadedImg = img;
+            redraw();
+          };
+          img.onerror = () => {
+            if (cancelled) return;
+            loadedImg = null;
+          };
+          img.src = url;
+          onCleanup(() => {
+            cancelled = true;
+            loadedImg = null;
+            if (typeof URL.revokeObjectURL === 'function') {
+              URL.revokeObjectURL(url);
+            }
+          });
+        }
+        redraw();
+      },
+    ),
+  );
 
   // Redraw whenever the committed draft changes.
   createEffect(() => {

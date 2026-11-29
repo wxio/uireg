@@ -248,6 +248,11 @@ the playground into an agent-ready report:
   **Edit** on any thumbnail in the feedback dialog opens a native
   `<dialog>` canvas editor supporting crop, rectangle, arrow,
   freehand pen, text stamp, undo (`Ctrl+Z`), and caption editing.
+  The selected tool is **sticky**: switching to `Crop`, `Arrow`,
+  `Pen`, or `Text` stays active after mouse release and across
+  re-opening the editor on later screenshots. The shot initialization
+  effect tracks `props.shot` alone (`on(() => props.shot, ...)`) so
+  committing a mark never resets the draft, history, or active tool.
   Keeping an edit renders `shot-N-edited.png` while preserving the
   original `shot-N.png`.
 - **Feedback toolbar & dialog.** The header toolbar holds **Record
@@ -265,9 +270,20 @@ the playground into an agent-ready report:
 `go/playgroundcmd/feedback.go` adds feedback storage routes to
 `uireg-playground`:
 
-- **Flag.** `--feedback-dir` (env `UIREG_PLAYGROUND_FEEDBACK_DIR`,
-  default `.bugreports`; empty string disables all feedback routes).
-  `GET /config.json` includes `"feedback": true|false`.
+- **Flag and host path.** `--feedback-dir` (env
+  `UIREG_PLAYGROUND_FEEDBACK_DIR`, default `.bugreports`; empty string
+  disables all feedback routes). `GET /config.json` includes
+  `"feedback": true|false`.
+  - When `./bin/uireg-playground` runs directly from the repository
+    root, `.bugreports` resolves to `<repo-root>/.bugreports/` (which
+    `.gitignore`'s `/.bugreports/` ignores).
+  - Under `deploy/compose.yaml`, `uireg-playground` passes
+    `--feedback-dir /bugreports` and bind-mounts
+    `../.bugreports:/bugreports`, so reports land directly in
+    `<repo-root>/.bugreports/` on the host instead of the container's
+    ephemeral `/.bugreports/` layer. `task deploy:up` runs
+    `mkdir -p .bugreports` before starting compose so the directory
+    is created under the user's ownership.
 - **Routes** (registered only when `FeedbackDir != ""`):
   - `POST /api/feedback`: JSON `{ title, kind?, markdown, partNames? }`
     (8 MiB body cap). Validates non-empty `markdown`, validates every
@@ -299,15 +315,15 @@ the playground into an agent-ready report:
 Every non-trivial assumption or trade-off made while building offline
 is logged here for review:
 
-| id  | topic                    | decision taken                                            | what to review                                           |
-|-----|--------------------------|-----------------------------------------------------------|----------------------------------------------------------|
-| D1  | `tree-sitter-adl` / `hx` | offline `StreamLanguage` mapped to Helix capture groups   | check against `tree-sitter-adl` `highlights.scm` online  |
-| D2  | DOM screenshot engine    | SVG `<foreignObject>` via `data:image/svg+xml` (no taint) | check fidelity in Chrome/Firefox vs `modern-screenshot`  |
-| D3  | `--feedback-dir` default | defaults to `.bugreports`; empty returns 405 on `POST`    | confirm default-on vs opt-in for deployed compose stack  |
-| D4  | download fallback format | flat files; report shot links prefixed with `<base>.`     | confirm flat download is fine without a JS ZIP library   |
-| D5  | multi-module compile     | compiles active buffer (may hold multiple module blocks)  | confirm if separate custom modules should cross-import   |
-| D6  | decl picker visibility   | always shown when >= 1 renderable decl exists             | confirm always-shown vs only when > 1 decl (014 default) |
-| D7  | feedback modal dialogs   | sibling native `<dialog>`s; explicit dark-mode surfaces   | verify top-layer stacking and contrast in real browser   |
+| id  | topic                    | decision taken                                             | what to review                                           |
+|-----|--------------------------|------------------------------------------------------------|----------------------------------------------------------|
+| D1  | `tree-sitter-adl` / `hx` | offline `StreamLanguage` mapped to Helix capture groups    | check against `tree-sitter-adl` `highlights.scm` online  |
+| D2  | DOM screenshot engine    | SVG `<foreignObject>` via `data:image/svg+xml` (no taint)  | check fidelity in Chrome/Firefox vs `modern-screenshot`  |
+| D3  | `--feedback-dir` default | defaults to `.bugreports`; compose mounts `../.bugreports` | confirm default-on vs opt-in for deployed compose stack  |
+| D4  | download fallback format | flat files; report shot links prefixed with `<base>.`      | confirm flat download is fine without a JS ZIP library   |
+| D5  | multi-module compile     | compiles active buffer (may hold multiple module blocks)   | confirm if separate custom modules should cross-import   |
+| D6  | decl picker visibility   | always shown when >= 1 renderable decl exists              | confirm always-shown vs only when > 1 decl (014 default) |
+| D7  | feedback modal dialogs   | sibling native `<dialog>`s; explicit dark-mode surfaces    | verify top-layer stacking and contrast in real browser   |
 
 ## 8. Security
 

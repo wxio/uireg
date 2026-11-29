@@ -193,6 +193,31 @@ suite.
       `task web:build`, `task playground:site`, and `task build` all
       pass.
 
+## Phase 7 — hand-pass fixes: sticky ShotEditor and compose `.bugreports` mount [5, 6]
+
+Fix the `ShotEditor` draft/tool reset found during browser testing and
+bind-mount `<repo-root>/.bugreports` in `deploy/compose.yaml`.
+
+- [x] Fix `web/playground/src/feedback/ShotEditor.tsx`: wrap the
+      `props.shot` initialization effect in `on(() => props.shot, ...)`
+      so `redraw()`'s read of `draft()` never subscribes the init
+      effect to mark updates, and remove `setTool('rect')` so the
+      selected annotation tool stays sticky across strokes and opens.
+- [x] Add a regression test in `web/playground/test/feedbackUi.test.tsx`
+      with a mocked 2D canvas context so `redraw()` executes through
+      `draft()` and `drawMark`, proving marks survive pointer release
+      and tool selection stays sticky across strokes and reopens.
+- [x] Update `deploy/compose.yaml` (`--feedback-dir /bugreports` and
+      `../.bugreports:/bugreports`), `Taskfile.yml` (`mkdir -p
+      .bugreports` in `deploy:up`), and `deploy/README.md`.
+- [x] Update `docs/features/015-new-and-improved_source/prd.md` and
+      `plan.md`.
+
+**Done when**
+
+- [x] `task web:typecheck`, `task web:test`, `task playground:site`,
+      `task test`, `task build`, and `repo-tools md-table-fmt -n` pass.
+
 ## The hand pass — in a real browser
 
 - [ ] Start `task serve` and `./bin/uireg-playground`.
