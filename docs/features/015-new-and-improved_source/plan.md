@@ -15,31 +15,31 @@ npm package.
 Replace the plain source textarea foundation with a CodeMirror 6
 editor component and ADL syntax highlighting.
 
-- [ ] Add already-locked CodeMirror 6 packages (`codemirror`,
+- [x] Add already-locked CodeMirror 6 packages (`codemirror`,
       `@codemirror/state`, `@codemirror/view`, `@codemirror/lint`,
       `@codemirror/language`, `@lezer/highlight`) to
       `web/playground/package.json` and link offline with
       `pnpm --dir web install --offline`.
-- [ ] Add `web/playground/test/setup.ts` (jsdom `Range` rect stubs,
+- [x] Add `web/playground/test/setup.ts` (jsdom `Range` rect stubs,
       `requestAnimationFrame`, and `crypto.subtle`) and wire it in
       `web/playground/vitest.config.ts`.
-- [ ] Build `web/playground/src/adlLang.ts`: CodeMirror 6
+- [x] Build `web/playground/src/adlLang.ts`: CodeMirror 6
       `StreamLanguage` for ADL covering keywords, all 19 primitives,
       user types, `@Annotation` attributes, `///` doc comments, `//`
       line comments, JSON strings/numbers/booleans/`null`, field names,
       and punctuation, paired with a light/dark CSS-variable
       `HighlightStyle` mapped to Helix capture categories, plus
       `diagnosticsFromCompileError`.
-- [ ] Build `web/playground/src/SourceEditor.tsx`: CodeMirror 6
+- [x] Build `web/playground/src/SourceEditor.tsx`: CodeMirror 6
       component matching `web/ide/src/Editor.tsx`, keeping one
       `EditorState` per module id, inline lint squiggles, and clean
       external document sync.
-- [ ] Add unit tests in `web/playground/test/adlLang.test.ts` and
+- [x] Add unit tests in `web/playground/test/adlLang.test.ts` and
       `web/playground/test/sourceEditor.test.tsx`.
 
 **Done when**
 
-- [ ] `task web:typecheck`, `task web:test`, and `task web:build` pass
+- [x] `task web:typecheck`, `task web:test`, and `task web:build` pass
       offline.
 
 ## Phase 2 — custom modules, source pane upgrade, and declaration picker [1, 3]

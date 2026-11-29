@@ -10,6 +10,8 @@ export default defineConfig({
     name: 'playground',
     environment: 'jsdom',
     include: ['test/**/*.test.ts', 'test/**/*.test.tsx'],
+    // jsdom has no layout; setup supplies zero rects and WebCrypto.
+    setupFiles: ['./test/setup.ts'],
     css: { modules: { classNameStrategy: 'non-scoped' } },
     server: {
       deps: {
