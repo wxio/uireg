@@ -1,5 +1,49 @@
-/* The page's own layout. The form's look is adl-ui's theme, which
-   its package imports for itself. */
+/* The page's own layout and Helix-inspired ADL syntax token palette.
+   The form's look is adl-ui's theme, which its package imports for itself. */
+
+:root {
+  color-scheme: light dark;
+
+  --adl-keyword: #6d28d9;
+  --adl-keyword-import: #7c3aed;
+  --adl-keyword-type: #7e22ce;
+  --adl-type: #1d4ed8;
+  --adl-type-builtin: #0f766e;
+  --adl-attribute: #b45309;
+  --adl-comment: #64748b;
+  --adl-doc-comment: #475569;
+  --adl-string: #15803d;
+  --adl-number: #c2410c;
+  --adl-bool: #be185d;
+  --adl-null: #be185d;
+  --adl-property: #1e293b;
+  --adl-operator: #0369a1;
+  --adl-bracket: #475569;
+  --adl-punctuation: #64748b;
+  --adl-invalid: #dc2626;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --adl-keyword: #cba6f7;
+    --adl-keyword-import: #cba6f7;
+    --adl-keyword-type: #d8b4fe;
+    --adl-type: #89b4fa;
+    --adl-type-builtin: #94e2d5;
+    --adl-attribute: #f9e2af;
+    --adl-comment: #9399b2;
+    --adl-doc-comment: #a6adc8;
+    --adl-string: #a6e3a1;
+    --adl-number: #fab387;
+    --adl-bool: #f38ba8;
+    --adl-null: #f38ba8;
+    --adl-property: #cdd6f4;
+    --adl-operator: #89dceb;
+    --adl-bracket: #bac2de;
+    --adl-punctuation: #9399b2;
+    --adl-invalid: #f38ba8;
+  }
+}
 
 .page {
   margin: 0 auto;
@@ -73,31 +117,80 @@
   font: inherit;
 }
 
-.source {
-  display: block;
-  box-sizing: border-box;
-  width: 100%;
+.sourceActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.actionBtn {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid #c5c5d4;
+  border-radius: 4px;
+  background: #f5f5fa;
+  color: inherit;
+  cursor: pointer;
+}
+
+.actionBtn:hover {
+  background: #e9e9f4;
+}
+
+.newModuleForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.5rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #d8d8e0;
+  border-radius: 4px;
+  background: #f9f9fc;
+}
+
+.newModuleRow {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.newModuleInput {
+  flex: 1;
+  min-width: 0;
+  font: 0.85rem ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  padding: 0.22rem 0.45rem;
+  border: 1px solid #c5c5d4;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+}
+
+.newModuleError {
   margin: 0;
-  padding: 0.6rem;
+  font-size: 0.8rem;
+  color: #a0243a;
+}
+
+.sourceEditor {
   border: 1px solid #d0d0dc;
   border-radius: 4px;
   background: #fcfcfd;
-  color: inherit;
+  min-height: 16rem;
+  overflow: hidden;
+}
+
+.sourceEditor :global(.cm-editor) {
+  min-height: 16rem;
+  height: 22rem;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 0.82rem;
   line-height: 1.45;
-  tab-size: 2;
-  min-height: 16rem;
-  max-height: 32rem;
-  overflow: auto;
-  resize: vertical;
-  white-space: pre;
 }
 
-.source:focus {
-  outline: 2px solid #4a6cf7;
-  outline-offset: -1px;
-  border-color: #4a6cf7;
+.sourceEditor :global(.cm-scroller) {
+  overflow: auto;
 }
 
 .note {
@@ -177,4 +270,98 @@
   background: #fdeef0;
   color: #a0243a;
   font-size: 0.85rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  .page {
+    color: #e6e8f2;
+  }
+
+  .sub,
+  .registryLine,
+  .note,
+  .status,
+  .barTable th {
+    color: #a6adc8;
+  }
+
+  .warning {
+    border-color: #8f6b29;
+    background: #2f2614;
+    color: #f9e2af;
+  }
+
+  .pane,
+  .bar {
+    border-color: #35374a;
+    background: #1e1e2e;
+  }
+
+  .actionBtn {
+    border-color: #45475a;
+    background: #2b2d42;
+  }
+
+  .actionBtn:hover {
+    background: #363952;
+  }
+
+  .newModuleForm {
+    border-color: #35374a;
+    background: #181825;
+  }
+
+  .newModuleInput {
+    border-color: #45475a;
+    background: #1e1e2e;
+  }
+
+  .newModuleError,
+  .status[data-state='failed'],
+  .value[data-state='invalid'] {
+    color: #f38ba8;
+  }
+
+  .sourceEditor {
+    border-color: #3b3d52;
+    background: #181825;
+  }
+
+  .sourceEditor :global(.cm-editor) {
+    background: #181825;
+    color: #cdd6f4;
+  }
+
+  .sourceEditor :global(.cm-gutters) {
+    background: #1e1e2e;
+    color: #7f849c;
+    border-right-color: #313244;
+  }
+
+  .sourceEditor :global(.cm-activeLine) {
+    background: rgba(137, 180, 250, 0.08);
+  }
+
+  .sourceEditor :global(.cm-activeLineGutter) {
+    background: rgba(137, 180, 250, 0.14);
+  }
+
+  .sourceEditor :global(.cm-cursor) {
+    border-left-color: #f5e0dc;
+  }
+
+  .sourceEditor :global(.cm-selectionBackground) {
+    background: rgba(137, 180, 250, 0.25);
+  }
+
+  .value {
+    border-color: #35374a;
+    background: #181825;
+  }
+
+  .refusal {
+    border-color: #7d3646;
+    background: #2e1920;
+    color: #f38ba8;
+  }
 }

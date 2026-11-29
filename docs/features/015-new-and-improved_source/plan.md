@@ -47,12 +47,12 @@ editor component and ADL syntax highlighting.
 Wire `SourceEditor` into the playground and let the user create new
 modules and pick any renderable declaration.
 
-- [ ] Add `web/playground/src/modules.ts`: module workspace state
+- [x] Add `web/playground/src/modules.ts`: module workspace state
       holding the three built-in samples plus user-created modules,
       valid module name helper, starter ADL skeleton generator,
       sample reset, custom module delete, and per-module chosen
       declaration.
-- [ ] Update `web/playground/src/App.tsx` and
+- [x] Update `web/playground/src/App.tsx` and
       `web/playground/src/playground.module.css`:
       - mount `SourceEditor` in `the source` pane with ADL syntax
         highlighting and live compile error squiggles;
@@ -65,7 +65,7 @@ modules and pick any renderable declaration.
         one renderable declaration exists, remembering the chosen
         declaration per module;
       - add light/dark CSS custom properties for ADL syntax tokens.
-- [ ] Update `web/playground/test/playground.test.tsx` and add
+- [x] Update `web/playground/test/playground.test.tsx` and add
       `web/playground/test/modules.test.ts` covering CodeMirror live
       edits, creating new modules, switching between modules without
       losing edits, resetting samples, deleting custom modules, and
@@ -73,7 +73,7 @@ modules and pick any renderable declaration.
 
 **Done when**
 
-- [ ] `task web:typecheck`, `task web:test`, `task web:build`,
+- [x] `task web:typecheck`, `task web:test`, `task web:build`,
       `task playground:site`, and `task build` pass.
 
 ## Phase 3 — feedback backend in `uireg-playground` [6]

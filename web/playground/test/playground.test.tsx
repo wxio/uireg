@@ -1,16 +1,19 @@
 // The page, in jsdom.
 //
-// Proves the in-tab compiler loop: samples compile directly from raw
-// `.adl` source; the source pane is an editable `<textarea>` with no
-// read-only notice; typing hits `waiting`, then `failed` or live
-// `form`; the value pane stays bound to the active form across swaps
-// and edits; the declaration picker switches and survives edits; and
-// live registry resolution loads components for bound types and
-// `@CustomRenderer` annotations without re-fetching on field-only
-// edits.
+// Proves the in-tab compiler loop and multi-module CodeMirror 6 editor:
+// samples compile directly from raw `.adl` source; the source pane
+// mounts CodeMirror 6 with ADL highlighting and inline lint squiggles;
+// typing hits `waiting`, then `failed` or live `form`; the value pane
+// stays bound to the active form across swaps and edits; users can
+// create custom modules, switch modules without losing edits or
+// declaration choices, reset modified samples, and delete custom
+// modules; and live registry resolution loads components for bound
+// types and `@CustomRenderer` annotations without re-fetching on
+// field-only edits.
 
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, waitFor } from '@solidjs/testing-library';
+import { EditorView } from '@codemirror/view';
 import type { JSX } from 'solid-js';
 import { compileAdl } from '@uireg/adl-ui/compiler';
 import type { ModuleMap, RemoteComponent } from '@uireg/adl-ui/model';
@@ -38,6 +41,33 @@ function compileOrThrow(source: string): { modules: ModuleMap; requested: string
   const result = compileAdl(source);
   if (!result.ok) throw new Error(`sample failed to compile: ${result.error}`);
   return { modules: result.modules, requested: result.requested };
+}
+
+function editorViewOf(container: HTMLElement): EditorView {
+  const cm = container.querySelector('[data-part="source"] .cm-editor');
+  if (cm === null) {
+    throw new Error('CodeMirror .cm-editor element not found');
+  }
+  const view = EditorView.findFromDOM(cm as HTMLElement);
+  if (view === null) {
+    throw new Error('EditorView instance not found on .cm-editor');
+  }
+  return view;
+}
+
+function editSource(container: HTMLElement, nextText: string): void {
+  const view = editorViewOf(container);
+  view.dispatch({
+    changes: {
+      from: 0,
+      to: view.state.doc.length,
+      insert: nextText,
+    },
+  });
+}
+
+function sourceText(container: HTMLElement): string {
+  return editorViewOf(container).state.doc.toString();
 }
 
 function makeGeolocComponent(tag = 'geoloc'): RemoteComponent<JSX.Element> {
@@ -318,7 +348,7 @@ describe('the value pane follows the form', () => {
     expect(JSON.parse(pre()?.textContent ?? '')).toEqual({ lat: 12.5, long: 99 });
 
     // Switch to demo.Order: ValuePane must immediately show Order's errors.
-    fireEvent.change(picker as HTMLSelectElement, { target: { value: '2' } });
+    fireEvent.change(picker as HTMLSelectElement, { target: { value: 'sample:2' } });
     expect(pre()?.getAttribute('data-state')).toBe('invalid');
     expect(pre()?.textContent).toContain('choose a branch');
 
@@ -380,7 +410,7 @@ describe('the value pane follows the form', () => {
     });
 
     // Switch back to Geoloc and verify it updates cleanly.
-    fireEvent.change(picker as HTMLSelectElement, { target: { value: '0' } });
+    fireEvent.change(picker as HTMLSelectElement, { target: { value: 'sample:0' } });
     expect(pre()?.getAttribute('data-state')).toBe('invalid');
     fireEvent.input(container.querySelector('[data-field="lat"] input') as HTMLInputElement, {
       target: { value: '-37.8' },
@@ -392,7 +422,7 @@ describe('the value pane follows the form', () => {
     expect(JSON.parse(pre()?.textContent ?? '')).toEqual({ lat: -37.8, long: 144.9 });
 
     // Switch to Date and verify it updates cleanly.
-    fireEvent.change(picker as HTMLSelectElement, { target: { value: '1' } });
+    fireEvent.change(picker as HTMLSelectElement, { target: { value: 'sample:1' } });
     expect(pre()?.getAttribute('data-state')).toBe('invalid');
     fireEvent.input(container.querySelector('[data-field="year"] input') as HTMLInputElement, {
       target: { value: '2026' },
@@ -422,7 +452,7 @@ describe('the value pane follows the form', () => {
     });
 
     // Switch to demo.Order and verify ValuePane updates immediately and on every edit.
-    fireEvent.change(picker as HTMLSelectElement, { target: { value: '2' } });
+    fireEvent.change(picker as HTMLSelectElement, { target: { value: 'sample:2' } });
     expect(pre()?.getAttribute('data-state')).toBe('invalid');
     expect(pre()?.textContent).toContain('choose a branch');
 
@@ -469,14 +499,14 @@ describe('the value pane follows the form', () => {
     });
 
     // Switch back to Geoloc and Date and confirm both update cleanly.
-    fireEvent.change(picker as HTMLSelectElement, { target: { value: '0' } });
+    fireEvent.change(picker as HTMLSelectElement, { target: { value: 'sample:0' } });
     await waitFor(() => {
       expect(container.querySelector('[data-remote-component="geoloc"]')).not.toBeNull();
       expect(pre()?.getAttribute('data-state')).toBe('value');
       expect(JSON.parse(pre()?.textContent ?? '')).toEqual({ lat: 0, long: 0 });
     });
 
-    fireEvent.change(picker as HTMLSelectElement, { target: { value: '1' } });
+    fireEvent.change(picker as HTMLSelectElement, { target: { value: 'sample:1' } });
     expect(pre()?.getAttribute('data-state')).toBe('invalid');
     fireEvent.input(container.querySelector('[data-field="year"] input') as HTMLInputElement, {
       target: { value: '2026' },
@@ -509,27 +539,30 @@ describe('the face of the page', () => {
     expect(line?.textContent).toContain('?registry=');
   });
 
-  it('renders an editable textarea with no read-only notice', () => {
+  it('renders an editable CodeMirror source editor with ADL highlighting and no read-only notice', () => {
     const { container } = render(() => <App />);
     const source = container.querySelector('[data-part="source"]');
-    expect(source?.tagName).toBe('TEXTAREA');
-    expect(source?.getAttribute('spellcheck')).toBe('false');
+    const content = container.querySelector('[data-part="source"] .cm-content');
+    expect(source).not.toBeNull();
+    expect(content).not.toBeNull();
+    expect(content?.getAttribute('aria-label')).toBe('the ADL source');
+    expect(content?.getAttribute('spellcheck')).toBe('false');
+    expect(content?.getAttribute('data-language')).toBe('adl');
+    expect(container.querySelectorAll('.cm-line span[class]').length).toBeGreaterThan(2);
     expect(container.querySelector('[data-part="source-note"]')).toBeNull();
     expect(container.textContent).not.toMatch(/read-only/i);
   });
 });
 
 describe('the picker', () => {
-  it('changes the source textarea and compiles the form immediately', () => {
+  it('changes the source editor and compiles the form immediately', () => {
     const { container } = render(() => <App />);
     const picker = container.querySelector<HTMLSelectElement>('[data-part="picker"]');
-    const source = container.querySelector<HTMLTextAreaElement>('[data-part="source"]');
     expect(picker).not.toBeNull();
-    expect(source).not.toBeNull();
 
-    fireEvent.change(picker as HTMLSelectElement, { target: { value: '2' } });
+    fireEvent.change(picker as HTMLSelectElement, { target: { value: 'sample:2' } });
 
-    expect((source as HTMLTextAreaElement).value).toContain('module demo');
+    expect(sourceText(container)).toContain('module demo');
     expect(container.querySelector('[data-part="form-status"]')?.textContent).toBe(
       'drawn from the ADL source',
     );
@@ -538,13 +571,11 @@ describe('the picker', () => {
 });
 
 describe('live editing in the source pane', () => {
-  it('enters waiting on keystroke, draws edited fields, reports syntax errors, and recovers', async () => {
+  it('enters waiting on keystroke, draws edited fields, reports syntax errors with lint squiggles, and recovers', async () => {
     const { container } = render(() => <App quietMs={15} />);
-    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
     const status = (): Element | null => container.querySelector('[data-part="form-status"]');
     const val = (): Element | null => container.querySelector('[data-part="value"]');
 
-    // Edit source to add a `label` field.
     const edited = `
 module notes {
   struct Note {
@@ -553,7 +584,7 @@ module notes {
   };
 };
 `;
-    fireEvent.input(textarea, { target: { value: edited } });
+    editSource(container, edited);
 
     // Immediately enters `waiting` and clears ValuePane.
     expect(status()?.getAttribute('data-state')).toBe('waiting');
@@ -572,22 +603,24 @@ module notes {
     expect(val()?.getAttribute('data-state')).toBe('value');
     expect(JSON.parse(val()?.textContent ?? '')).toEqual({ title: 'hello', priority: 1 });
 
-    // Break syntax: enters `waiting`, then `failed` with line:col message and clears ValuePane.
-    fireEvent.input(textarea, { target: { value: 'module notes { struct Broken { String }; };' } });
+    // Break syntax: enters `waiting`, then `failed` with line:col message and inline lint squiggle.
+    editSource(container, 'module notes { struct Broken { String }; };');
     expect(status()?.getAttribute('data-state')).toBe('waiting');
 
     await waitFor(() => {
       expect(status()?.getAttribute('data-state')).toBe('failed');
       expect(status()?.textContent).toBe('the source does not compile');
       expect(container.querySelector('[data-part="form-line"]')?.textContent).toMatch(/^\d+:\d+:/);
+      expect(container.querySelector('[data-part="source"] .cm-lintRange-error')).not.toBeNull();
       expect(val()?.getAttribute('data-state')).toBe('empty');
       expect(val()?.textContent).toBe('');
     });
 
-    // Fix syntax: restores `form` and live ValuePane.
-    fireEvent.input(textarea, { target: { value: edited } });
+    // Fix syntax: restores `form`, clears lint squiggle, and restores live ValuePane.
+    editSource(container, edited);
     await waitFor(() => {
       expect(status()?.getAttribute('data-state')).toBe('form');
+      expect(container.querySelector('[data-part="source"] .cm-lintRange-error')).toBeNull();
       expect(container.querySelector('[data-field="title"]')).not.toBeNull();
     });
     expect(val()?.getAttribute('data-state')).toBe('value');
@@ -596,42 +629,40 @@ module notes {
 
   it('enters failed with a clear message when there are zero renderable declarations', async () => {
     const { container } = render(() => <App quietMs={15} />);
-    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
     const status = (): Element | null => container.querySelector('[data-part="form-status"]');
     const line = (): Element | null => container.querySelector('[data-part="form-line"]');
     const val = (): Element | null => container.querySelector('[data-part="value"]');
 
     // Empty module.
-    fireEvent.input(textarea, { target: { value: 'module empty {};' } });
+    editSource(container, 'module empty {};');
     await waitFor(() => {
       expect(status()?.getAttribute('data-state')).toBe('failed');
       expect(line()?.textContent).toContain('no type');
       expect(val()?.getAttribute('data-state')).toBe('empty');
+      expect(container.querySelector('[data-part="decl-picker"]')).toBeNull();
     });
 
     // Generic-only module.
-    fireEvent.input(textarea, {
-      target: { value: 'module gen { struct Box<T> { T value; }; };' },
-    });
+    editSource(container, 'module gen { struct Box<T> { T value; }; };');
     await waitFor(() => {
       expect(status()?.getAttribute('data-state')).toBe('failed');
       expect(line()?.textContent).toContain('type parameters');
       expect(val()?.getAttribute('data-state')).toBe('empty');
+      expect(container.querySelector('[data-part="decl-picker"]')).toBeNull();
     });
   });
 
-  it('switches sample immediately even while a debounce timer is pending', async () => {
+  it('switches sample immediately even while a debounce timer is pending', () => {
     const { container } = render(() => <App quietMs={200} />);
-    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
     const picker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
 
-    fireEvent.input(textarea, { target: { value: 'module broken {' } });
+    editSource(container, 'module broken {');
     expect(container.querySelector('[data-part="form-status"]')?.getAttribute('data-state')).toBe(
       'waiting',
     );
 
-    // Switching samples cancels the timer and compiles `demo.Order` synchronously.
-    fireEvent.change(picker, { target: { value: '2' } });
+    // Switching modules cancels the timer and compiles `demo.Order` synchronously.
+    fireEvent.change(picker, { target: { value: 'sample:2' } });
     expect(container.querySelector('[data-part="form-status"]')?.getAttribute('data-state')).toBe(
       'form',
     );
@@ -640,15 +671,20 @@ module notes {
 });
 
 describe('the declaration picker', () => {
-  it('hides on a single-declaration sample and switches between demo declarations', () => {
+  it('shows whenever at least one renderable declaration exists and switches between demo declarations', () => {
     const { container } = render(() => <App />);
     const samplePicker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
 
-    // ui_cust_comp.Geoloc has one declaration: no decl-picker.
-    expect(container.querySelector('[data-part="decl-picker"]')).toBeNull();
+    // Single-declaration sample shows decl-picker with its one renderable type.
+    const initialDeclPicker = container.querySelector<HTMLSelectElement>('[data-part="decl-picker"]');
+    expect(initialDeclPicker).not.toBeNull();
+    expect([...(initialDeclPicker?.querySelectorAll('option') ?? [])].map((o) => o.value)).toEqual([
+      'ui_cust_comp.Geoloc',
+    ]);
+    expect(initialDeclPicker?.value).toBe('ui_cust_comp.Geoloc');
 
     // Switch to demo.Order: decl-picker lists Address, Dispatch, Line, Order.
-    fireEvent.change(samplePicker, { target: { value: '2' } });
+    fireEvent.change(samplePicker, { target: { value: 'sample:2' } });
     const declPicker = container.querySelector<HTMLSelectElement>('[data-part="decl-picker"]');
     expect(declPicker).not.toBeNull();
     const values = [...(declPicker?.querySelectorAll('option') ?? [])].map((o) => o.value);
@@ -686,9 +722,8 @@ describe('the declaration picker', () => {
   it('preserves the chosen declaration across edits and falls back when renamed', async () => {
     const { container } = render(() => <App quietMs={15} />);
     const samplePicker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
-    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
 
-    fireEvent.change(samplePicker, { target: { value: '2' } });
+    fireEvent.change(samplePicker, { target: { value: 'sample:2' } });
     const declPicker = (): HTMLSelectElement | null =>
       container.querySelector<HTMLSelectElement>('[data-part="decl-picker"]');
 
@@ -698,7 +733,7 @@ describe('the declaration picker', () => {
       'Word32 count = 1;',
       'Word32 count = 1;\n  String unit = "each";',
     );
-    fireEvent.input(textarea, { target: { value: withUnit } });
+    editSource(container, withUnit);
 
     await waitFor(() => {
       expect(declPicker()?.value).toBe('demo.Line');
@@ -716,7 +751,7 @@ module custom {
   };
 };
 `;
-    fireEvent.input(textarea, { target: { value: renamed } });
+    editSource(container, renamed);
     await waitFor(() => {
       expect(declPicker()?.value).toBe('custom.ItemLine');
       expect(container.querySelector('[data-field="sku"]')).not.toBeNull();
@@ -724,11 +759,167 @@ module custom {
   });
 });
 
+describe('custom modules, reset, and delete', () => {
+  it('creates custom modules with default and typed names, rejecting invalid names', () => {
+    const { container } = render(() => <App />);
+    const picker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
+
+    // Open creation form and create with blank input -> defaults to `custom`.
+    fireEvent.click(container.querySelector('[data-part="new-module"]')!);
+    expect(container.querySelector('[data-part="new-module-form"]')).not.toBeNull();
+    fireEvent.click(container.querySelector('[data-part="new-module-create"]')!);
+
+    expect(container.querySelector('[data-part="new-module-form"]')).toBeNull();
+    expect(picker.value).toBe('custom:custom');
+    expect(sourceText(container)).toContain('module custom');
+    expect(container.querySelector<HTMLSelectElement>('[data-part="decl-picker"]')?.value).toBe(
+      'custom.Item',
+    );
+    expect(container.querySelector('[data-field="name"]')).not.toBeNull();
+    expect(container.querySelector('[data-field="count"]')).not.toBeNull();
+    expect(JSON.parse(container.querySelector('[data-part="value"]')?.textContent ?? '')).toEqual({
+      name: '',
+      count: 0,
+    });
+
+    // Cancel closes form without adding a module.
+    fireEvent.click(container.querySelector('[data-part="new-module"]')!);
+    fireEvent.click(container.querySelector('[data-part="new-module-cancel"]')!);
+    expect(container.querySelector('[data-part="new-module-form"]')).toBeNull();
+    expect(picker.options.length).toBe(samples.length + 1);
+
+    // Invalid names display inline error and keep the form open.
+    fireEvent.click(container.querySelector('[data-part="new-module"]')!);
+    const nameInput = container.querySelector<HTMLInputElement>('[data-part="new-module-name"]')!;
+    fireEvent.input(nameInput, { target: { value: 'bad-name' } });
+    fireEvent.click(container.querySelector('[data-part="new-module-create"]')!);
+    expect(container.querySelector('[data-part="new-module-error"]')?.textContent).toContain(
+      'bad-name',
+    );
+    expect(picker.options.length).toBe(samples.length + 1);
+
+    // Keyword segment is also rejected.
+    fireEvent.input(nameInput, { target: { value: 'acme.struct' } });
+    fireEvent.click(container.querySelector('[data-part="new-module-create"]')!);
+    expect(container.querySelector('[data-part="new-module-error"]')?.textContent).toContain(
+      'acme.struct',
+    );
+
+    // Valid scoped name creates the module and compiles immediately.
+    fireEvent.input(nameInput, { target: { value: 'acme.orders' } });
+    fireEvent.click(container.querySelector('[data-part="new-module-create"]')!);
+    expect(container.querySelector('[data-part="new-module-form"]')).toBeNull();
+    expect(picker.value).toBe('custom:acme.orders');
+    expect(sourceText(container)).toContain('module acme.orders');
+    expect(container.querySelector<HTMLSelectElement>('[data-part="decl-picker"]')?.value).toBe(
+      'acme.orders.Item',
+    );
+  });
+
+  it('adds a second declaration in a custom module, switches away and back preserving edits and decl', async () => {
+    const { container } = render(() => <App quietMs={15} />);
+    const picker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
+
+    fireEvent.click(container.querySelector('[data-part="new-module"]')!);
+    const nameInput = container.querySelector<HTMLInputElement>('[data-part="new-module-name"]')!;
+    fireEvent.input(nameInput, { target: { value: 'notes' } });
+    fireEvent.click(container.querySelector('[data-part="new-module-create"]')!);
+
+    const twoDecls = `module notes {
+  struct Note {
+    String title;
+  };
+  struct Tag {
+    String label = "general";
+  };
+};
+`;
+    editSource(container, twoDecls);
+
+    await waitFor(() => {
+      const declPicker = container.querySelector<HTMLSelectElement>('[data-part="decl-picker"]');
+      const opts = [...(declPicker?.querySelectorAll('option') ?? [])].map((o) => o.value);
+      expect(opts).toEqual(['notes.Note', 'notes.Tag']);
+    });
+
+    // Pick notes.Tag and verify its form renders.
+    const declPicker = container.querySelector<HTMLSelectElement>('[data-part="decl-picker"]')!;
+    fireEvent.change(declPicker, { target: { value: 'notes.Tag' } });
+    expect(container.querySelector('[data-field="label"]')).not.toBeNull();
+    expect(JSON.parse(container.querySelector('[data-part="value"]')?.textContent ?? '')).toEqual({
+      label: 'general',
+    });
+
+    // Switch away to a built-in sample.
+    fireEvent.change(picker, { target: { value: 'sample:0' } });
+    expect(sourceText(container)).toContain('module ui_cust_comp');
+    expect(container.querySelector('[data-field="lat"]')).not.toBeNull();
+
+    // Switch back to the custom module: edits and chosen declaration persist.
+    fireEvent.change(picker, { target: { value: 'custom:notes' } });
+    expect(sourceText(container)).toBe(twoDecls);
+    expect(container.querySelector<HTMLSelectElement>('[data-part="decl-picker"]')?.value).toBe(
+      'notes.Tag',
+    );
+    expect(container.querySelector('[data-field="label"]')).not.toBeNull();
+    expect(JSON.parse(container.querySelector('[data-part="value"]')?.textContent ?? '')).toEqual({
+      label: 'general',
+    });
+  });
+
+  it('resets a modified built-in sample back to its seeded source and declaration', async () => {
+    const { container } = render(() => <App quietMs={15} />);
+
+    // Reset button is hidden while unmodified.
+    expect(container.querySelector('[data-part="reset-module"]')).toBeNull();
+
+    const edited = samples[0].source.replace('Double long;', 'Double long;\n  String label = "hq";');
+    editSource(container, edited);
+
+    // Reset button appears as soon as the sample differs from original.
+    expect(container.querySelector('[data-part="reset-module"]')).not.toBeNull();
+
+    await waitFor(() => {
+      expect(container.querySelector('[data-field="label"]')).not.toBeNull();
+    });
+
+    // Clicking Reset restores the seeded source immediately and hides Reset.
+    fireEvent.click(container.querySelector('[data-part="reset-module"]')!);
+    expect(sourceText(container)).toBe(samples[0].source);
+    expect(container.querySelector('[data-field="label"]')).toBeNull();
+    expect(container.querySelector('[data-field="lat"]')).not.toBeNull();
+    expect(container.querySelector('[data-part="reset-module"]')).toBeNull();
+  });
+
+  it('deletes a custom module and switches to an adjacent module immediately', () => {
+    const { container } = render(() => <App />);
+    const picker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
+
+    // Delete button is absent on built-in samples.
+    expect(container.querySelector('[data-part="delete-module"]')).toBeNull();
+
+    // Create a custom module: Delete button appears.
+    fireEvent.click(container.querySelector('[data-part="new-module"]')!);
+    fireEvent.input(container.querySelector<HTMLInputElement>('[data-part="new-module-name"]')!, {
+      target: { value: 'temp_mod' },
+    });
+    fireEvent.click(container.querySelector('[data-part="new-module-create"]')!);
+    expect(picker.value).toBe('custom:temp_mod');
+    expect(container.querySelector('[data-part="delete-module"]')).not.toBeNull();
+
+    // Delete removes the module and switches to adjacent demo.Order immediately.
+    fireEvent.click(container.querySelector('[data-part="delete-module"]')!);
+    expect([...picker.options].map((o) => o.value)).not.toContain('custom:temp_mod');
+    expect(picker.value).toBe('sample:2');
+    expect(container.querySelector('[data-part="delete-module"]')).toBeNull();
+    expect(container.querySelector('[data-field="reference"]')).not.toBeNull();
+  });
+});
+
 describe('live registry resolution on edit', () => {
   it('does not re-fetch /v1/resolve when only fields inside an existing struct change', async () => {
     const { deps, resolveCalls } = await makeMockGeolocRegistry('geoloc');
     const { container } = render(() => <App loaderDeps={deps} quietMs={15} />);
-    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
 
     await waitFor(() => {
       expect(container.querySelector('[data-remote-component="geoloc"]')).not.toBeNull();
@@ -738,7 +929,7 @@ describe('live registry resolution on edit', () => {
 
     // Edit fields of ui_cust_comp.Geoloc without changing type names or @CustomRenderer keys.
     const edited = samples[0].source.replace('Double long;', 'Double long;\n  String label;');
-    fireEvent.input(textarea, { target: { value: edited } });
+    editSource(container, edited);
 
     await waitFor(() => {
       expect(container.querySelector('[data-part="form-status"]')?.getAttribute('data-state')).toBe(
@@ -753,10 +944,9 @@ describe('live registry resolution on edit', () => {
     const { deps } = await makeMockGeolocRegistry('geoloc');
     const { container } = render(() => <App loaderDeps={deps} quietMs={15} />);
     const samplePicker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
-    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
 
     // Start on demo.Order: no component bound.
-    fireEvent.change(samplePicker, { target: { value: '2' } });
+    fireEvent.change(samplePicker, { target: { value: 'sample:2' } });
     await waitFor(() => {
       expect(container.querySelector('[data-part="no-loaded"]')).not.toBeNull();
       expect(container.querySelector('[data-remote-component="geoloc"]')).toBeNull();
@@ -770,7 +960,7 @@ describe('live registry resolution on edit', () => {
       )
       .replace('Maybe<String> note;', 'Maybe<String> note;\n  Geoloc dropoff;');
 
-    fireEvent.input(textarea, { target: { value: withGeoloc } });
+    editSource(container, withGeoloc);
 
     await waitFor(() => {
       expect(container.querySelector('[data-remote-component="geoloc"]')).not.toBeNull();
@@ -784,10 +974,9 @@ describe('live registry resolution on edit', () => {
     const { deps } = await makeMockGeolocRegistry('geoloc');
     const { container } = render(() => <App loaderDeps={deps} quietMs={15} />);
     const samplePicker = container.querySelector<HTMLSelectElement>('[data-part="picker"]')!;
-    const textarea = container.querySelector<HTMLTextAreaElement>('[data-part="source"]')!;
 
     // Start on demo.Order: no component bound.
-    fireEvent.change(samplePicker, { target: { value: '2' } });
+    fireEvent.change(samplePicker, { target: { value: 'sample:2' } });
     await waitFor(() => {
       expect(container.querySelector('[data-part="no-loaded"]')).not.toBeNull();
     });
@@ -804,7 +993,7 @@ module custom {
   };
 };
 `;
-    fireEvent.input(textarea, { target: { value: annotated } });
+    editSource(container, annotated);
 
     await waitFor(() => {
       expect(container.querySelector('[data-remote-component="geoloc"]')).not.toBeNull();

@@ -1,9 +1,9 @@
 // The page: the three panes and the bar, controls that stay put.
 //
-//   - the source: editable ADL text, seeded by the sample picker and
-//     compiled in the tab by `@uireg/adl-ui/compiler`, with a
-//     declaration picker when the source declares more than one
-//     renderable type.
+//   - the source: multi-module CodeMirror 6 ADL editor, seeded with
+//     the bundled samples plus user-created modules, compiled in the
+//     tab by `@uireg/adl-ui/compiler`, with a declaration picker
+//     whenever at least one renderable declaration exists.
 //   - the form: what adl-ui's walk builds from the compiled AST,
 //     with each type or `@CustomRenderer` key a registry binds drawn
 //     by that registry's component (src/loader.ts).
@@ -35,10 +35,22 @@ import {
   type FormState,
 } from './form';
 import { loadComponents, type LoaderDeps } from './loader';
+import {
+  createCustomModule,
+  deleteCustomModule,
+  initialModules,
+  isModifiedSample,
+  isValidModuleName,
+  nextModuleName,
+  resetBuiltInModule,
+  updateModuleDecl,
+  updateModuleSource,
+  type SourceModule,
+} from './modules';
 import { configuredRegistry, registryBase } from './registry';
-import { samples } from './samples';
 import { FormPane } from './FormPane';
 import { RegistryBar } from './RegistryBar';
+import { SourceEditor } from './SourceEditor';
 import { ValuePane } from './ValuePane';
 import styles from './playground.module.css';
 
@@ -87,83 +99,180 @@ function targetOf(modules: ModuleMap, requested: string[]): ResolveTarget {
 }
 
 export function App(props: AppProps): JSX.Element {
-  const initialSample = samples[0];
-  const initialCompiled = runCompile(initialSample.source);
+  const seeded = initialModules();
+  const initialFirst = seeded[0];
+  const initialCompiled = runCompile(initialFirst.source);
   const initialDecl =
     initialCompiled.kind === 'compiled'
       ? pickDecl(
           renderableDecls(initialCompiled.modules, initialCompiled.requested),
-          initialSample.decl,
+          initialFirst.decl,
         )
-      : null;
+      : initialFirst.decl;
+  const initialList =
+    initialDecl !== initialFirst.decl
+      ? updateModuleDecl(seeded, initialFirst.id, initialDecl)
+      : seeded;
   const initialTarget: ResolveTarget =
     initialCompiled.kind === 'compiled'
       ? targetOf(initialCompiled.modules, initialCompiled.requested)
       : { types: [], rendererKeys: [], signature: '|' };
 
-  const [pickedSample, setPickedSample] = createSignal(0);
-  const [source, setSource] = createSignal(initialSample.source);
+  const [modules, setModules] = createSignal<SourceModule[]>(initialList);
+  const [activeId, setActiveId] = createSignal<string>(initialFirst.id);
   const [compileState, setCompileState] = createSignal<CompileState>(initialCompiled);
-  const [pickedDecl, setPickedDecl] = createSignal<string | null>(initialDecl);
   const [resolveTarget, setResolveTarget] = createSignal<ResolveTarget>(initialTarget);
   const [emitted, setEmitted] = createSignal<TaggedValue | null>(null);
+
+  const [showNewForm, setShowNewForm] = createSignal(false);
+  const [newModuleName, setNewModuleName] = createSignal('');
+  const [newModuleError, setNewModuleError] = createSignal<string | null>(null);
 
   let timer: ReturnType<typeof setTimeout> | undefined;
   onCleanup(() => clearTimeout(timer));
 
-  const updateResolveTarget = (modules: ModuleMap, requested: string[]): void => {
-    const next = targetOf(modules, requested);
+  const activeModule = createMemo<SourceModule>(() => {
+    const list = modules();
+    const id = activeId();
+    return list.find((m) => m.id === id) ?? list[0];
+  });
+
+  const liveIds = createMemo<string[]>(() => modules().map((m) => m.id));
+
+  const compileError = createMemo<string | null>(() => {
+    const c = compileState();
+    return c.kind === 'failed' ? c.message : null;
+  });
+
+  const updateResolveTarget = (compiledModules: ModuleMap, requested: string[]): void => {
+    const next = targetOf(compiledModules, requested);
     if (next.signature !== untrack(resolveTarget).signature) {
       setResolveTarget(next);
     }
   };
 
-  // Sample picker: replace source text and compile immediately with no debounce.
-  const onSelectSample = (index: number): void => {
+  // Switch active module atomically and compile immediately with no debounce.
+  const activateModule = (
+    nextList: SourceModule[],
+    targetId: string,
+    extra?: () => void,
+  ): void => {
     clearTimeout(timer);
     timer = undefined;
-    const next = samples[index];
-    if (next === undefined) return;
-    const compiled = runCompile(next.source);
+    const target = nextList.find((m) => m.id === targetId);
+    if (target === undefined) return;
+    const compiled = runCompile(target.source);
+    let finalList = nextList;
+    if (compiled.kind === 'compiled') {
+      const nextChoices = renderableDecls(compiled.modules, compiled.requested);
+      const chosen = pickDecl(nextChoices, target.decl);
+      if (chosen !== target.decl) {
+        finalList = updateModuleDecl(nextList, target.id, chosen);
+      }
+    }
     batch(() => {
-      setPickedSample(index);
-      setSource(next.source);
+      setModules(finalList);
+      setActiveId(target.id);
       setCompileState(compiled);
       if (compiled.kind === 'compiled') {
-        const nextChoices = renderableDecls(compiled.modules, compiled.requested);
-        setPickedDecl(pickDecl(nextChoices, next.decl));
         updateResolveTarget(compiled.modules, compiled.requested);
-      } else {
-        setPickedDecl(null);
       }
+      extra?.();
     });
   };
 
-  // Source textarea: enter `waiting` immediately and debounce the compile.
+  const onSelectModule = (id: string): void => {
+    activateModule(untrack(modules), id);
+  };
+
+  // Source editor: enter `waiting` immediately and debounce the compile.
   const onSourceInput = (nextText: string): void => {
     clearTimeout(timer);
+    const editedId = untrack(activeId);
     batch(() => {
-      setSource(nextText);
+      setModules((prev) => updateModuleSource(prev, editedId, nextText));
       setCompileState({ kind: 'waiting' });
     });
     const delay = props.quietMs ?? QUIET_MS;
     timer = setTimeout(() => {
       timer = undefined;
+      if (untrack(activeId) !== editedId) return;
       const compiled = runCompile(nextText);
       batch(() => {
         setCompileState(compiled);
         if (compiled.kind === 'compiled') {
           const nextChoices = renderableDecls(compiled.modules, compiled.requested);
-          setPickedDecl(pickDecl(nextChoices, untrack(pickedDecl)));
+          const currentDecl = untrack(activeModule).decl;
+          const chosen = pickDecl(nextChoices, currentDecl);
+          if (chosen !== currentDecl) {
+            setModules((prev) => updateModuleDecl(prev, editedId, chosen));
+          }
           updateResolveTarget(compiled.modules, compiled.requested);
         }
       });
     }, delay);
   };
 
+  const onSelectDecl = (decl: string | null): void => {
+    const id = untrack(activeId);
+    setModules((prev) => updateModuleDecl(prev, id, decl));
+  };
+
+  const onToggleNewForm = (): void => {
+    batch(() => {
+      setShowNewForm((open) => !open);
+      setNewModuleName('');
+      setNewModuleError(null);
+    });
+  };
+
+  const onCancelNewModule = (): void => {
+    batch(() => {
+      setShowNewForm(false);
+      setNewModuleName('');
+      setNewModuleError(null);
+    });
+  };
+
+  const onCreateModule = (ev: Event): void => {
+    ev.preventDefault();
+    const list = untrack(modules);
+    const candidate = nextModuleName(list, untrack(newModuleName));
+    if (!isValidModuleName(candidate)) {
+      setNewModuleError(`"${candidate}" is not a valid ADL module name`);
+      return;
+    }
+    const { modules: nextList, created } = createCustomModule(list, candidate);
+    activateModule(nextList, created.id, () => {
+      setShowNewForm(false);
+      setNewModuleName('');
+      setNewModuleError(null);
+    });
+  };
+
+  const onResetModule = (): void => {
+    const id = untrack(activeId);
+    const nextList = resetBuiltInModule(untrack(modules), id);
+    activateModule(nextList, id);
+  };
+
+  const onDeleteModule = (): void => {
+    const id = untrack(activeId);
+    const { modules: nextList, nextActiveId } = deleteCustomModule(untrack(modules), id);
+    if (nextActiveId === null) return;
+    activateModule(nextList, nextActiveId);
+  };
+
   const choices = createMemo<DeclChoice[]>(() => {
     const c = compileState();
     return c.kind === 'compiled' ? renderableDecls(c.modules, c.requested) : [];
+  });
+
+  const activeDecl = createMemo<string | null>(() => {
+    const c = compileState();
+    const current = activeModule().decl;
+    if (c.kind !== 'compiled') return current;
+    return pickDecl(renderableDecls(c.modules, c.requested), current);
   });
 
   // The registry base: `?registry=` in the page's URL first, then the
@@ -204,7 +313,7 @@ export function App(props: AppProps): JSX.Element {
             : 'no renderable declaration: every declared type takes type parameters',
       };
     }
-    const decl = pickDecl(available, pickedDecl());
+    const decl = pickDecl(available, activeModule().decl);
     if (decl === null) {
       return { kind: 'failed', message: 'the source declares no type to draw a form for' };
     }
@@ -249,19 +358,97 @@ export function App(props: AppProps): JSX.Element {
         <section class={styles.pane} data-pane="source">
           <h2 class={styles.paneHead}>the source</h2>
           <label class={styles.pickerRow}>
-            <span>the sample</span>
+            <span>the module</span>
             <select
               class={styles.picker}
               data-part="picker"
-              value={pickedSample()}
-              onChange={(e) => onSelectSample(Number(e.currentTarget.value))}
+              ref={(el) => {
+                // Keep the selected option synced after module list changes.
+                createEffect(() => {
+                  modules();
+                  el.value = activeId();
+                });
+              }}
+              onChange={(e) => onSelectModule(e.currentTarget.value)}
             >
-              <For each={samples}>
-                {(s, i) => <option value={i()}>{s.title}</option>}
+              <For each={modules()}>
+                {(m) => <option value={m.id}>{m.title}</option>}
               </For>
             </select>
           </label>
-          <Show when={choices().length > 1}>
+          <div class={styles.sourceActions}>
+            <button
+              type="button"
+              class={styles.actionBtn}
+              data-part="new-module"
+              onClick={onToggleNewForm}
+            >
+              New module
+            </button>
+            <Show when={isModifiedSample(activeModule())}>
+              <button
+                type="button"
+                class={styles.actionBtn}
+                data-part="reset-module"
+                onClick={onResetModule}
+              >
+                Reset
+              </button>
+            </Show>
+            <Show when={!activeModule().builtIn}>
+              <button
+                type="button"
+                class={styles.actionBtn}
+                data-part="delete-module"
+                onClick={onDeleteModule}
+              >
+                Delete
+              </button>
+            </Show>
+          </div>
+          <Show when={showNewForm()}>
+            <form
+              class={styles.newModuleForm}
+              data-part="new-module-form"
+              onSubmit={onCreateModule}
+            >
+              <div class={styles.newModuleRow}>
+                <input
+                  class={styles.newModuleInput}
+                  data-part="new-module-name"
+                  type="text"
+                  aria-label="new module name"
+                  placeholder="custom"
+                  value={newModuleName()}
+                  onInput={(e) => {
+                    setNewModuleName(e.currentTarget.value);
+                    setNewModuleError(null);
+                  }}
+                />
+                <button
+                  type="submit"
+                  class={styles.actionBtn}
+                  data-part="new-module-create"
+                >
+                  Create
+                </button>
+                <button
+                  type="button"
+                  class={styles.actionBtn}
+                  data-part="new-module-cancel"
+                  onClick={onCancelNewModule}
+                >
+                  Cancel
+                </button>
+              </div>
+              <Show when={newModuleError() !== null}>
+                <p class={styles.newModuleError} data-part="new-module-error">
+                  {newModuleError()}
+                </p>
+              </Show>
+            </form>
+          </Show>
+          <Show when={choices().length >= 1}>
             <label class={styles.pickerRow}>
               <span>the declaration</span>
               <select
@@ -273,10 +460,10 @@ export function App(props: AppProps): JSX.Element {
                   // value back after each change.
                   createEffect(() => {
                     choices();
-                    el.value = pickedDecl() ?? '';
+                    el.value = activeDecl() ?? '';
                   });
                 }}
-                onChange={(e) => setPickedDecl(e.currentTarget.value || null)}
+                onChange={(e) => onSelectDecl(e.currentTarget.value || null)}
               >
                 <For each={choices()}>
                   {(c) => (
@@ -288,14 +475,14 @@ export function App(props: AppProps): JSX.Element {
               </select>
             </label>
           </Show>
-          <textarea
-            class={styles.source}
-            data-part="source"
-            aria-label="the ADL source"
-            spellcheck={false}
-            rows={14}
-            value={source()}
-            onInput={(e) => onSourceInput(e.currentTarget.value)}
+          <SourceEditor
+            moduleId={activeModule().id}
+            value={activeModule().source}
+            error={compileError()}
+            onChange={onSourceInput}
+            liveIds={liveIds()}
+            class={styles.sourceEditor}
+            ariaLabel="the ADL source"
           />
         </section>
         <section class={styles.pane} data-pane="form">
