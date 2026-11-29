@@ -57,6 +57,59 @@
   margin-bottom: 1rem;
 }
 
+.headTop {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.headText {
+  min-width: 0;
+}
+
+.feedbackBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.recordBtn {
+  font-weight: 500;
+}
+
+.finishBtn {
+  border-color: #d98090;
+  background: #fdeef0;
+  color: #8f1d32;
+  font-weight: 500;
+}
+
+.finishBtn:hover {
+  background: #f9dce0;
+}
+
+.recordDot {
+  color: #dc2626;
+}
+
+.shotModeSelect {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0.22rem 0.45rem;
+  border: 1px solid #c5c5d4;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+}
+
+.feedbackNotice {
+  font-size: 0.8rem;
+  color: #475569;
+}
+
 .title {
   margin: 0;
   font-size: 1.4rem;
@@ -272,6 +325,256 @@
   font-size: 0.85rem;
 }
 
+.feedbackDialog,
+.shotEditorDialog {
+  box-sizing: border-box;
+  width: min(94vw, 44rem);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 1rem 1.15rem;
+  border: 1px solid #c5c5d4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a24;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+}
+
+.shotEditorDialog {
+  width: min(96vw, 56rem);
+}
+
+.feedbackDialog::backdrop,
+.shotEditorDialog::backdrop {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.dialogHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.dialogTitle {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.dialogRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.dialogField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.84rem;
+}
+
+.dialogFieldGrow {
+  flex: 1;
+  min-width: 12rem;
+}
+
+.dialogInput,
+.dialogSelect,
+.dialogTextarea {
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.86rem;
+  padding: 0.32rem 0.5rem;
+  border: 1px solid #c5c5d4;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+}
+
+.dialogTextarea {
+  resize: vertical;
+  min-height: 4.5rem;
+}
+
+.shotList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.shotRow {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem;
+  border: 1px solid #d8d8e0;
+  border-radius: 5px;
+  background: #f9f9fc;
+}
+
+.shotThumb {
+  width: 96px;
+  height: 60px;
+  object-fit: cover;
+  border: 1px solid #c5c5d4;
+  border-radius: 3px;
+  background: #e9e9f4;
+  flex-shrink: 0;
+}
+
+.shotMeta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.shotModeTag {
+  font-size: 0.76rem;
+  color: #555;
+}
+
+.shotActions {
+  display: flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.dialogFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.dialogFooterGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.primaryBtn {
+  border-color: #3b5bdb;
+  background: #3b5bdb;
+  color: #fff;
+}
+
+.primaryBtn:hover {
+  background: #364fc7;
+}
+
+.dangerBtn {
+  border-color: #d99;
+  color: #a0243a;
+}
+
+.dangerBtn:hover {
+  background: #fdeef0;
+}
+
+.feedbackResult {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #b2d8b8;
+  border-radius: 5px;
+  background: #f1faf3;
+  color: #1c5c2d;
+}
+
+.feedbackResultError {
+  border-color: #d99;
+  background: #fdeef0;
+  color: #a0243a;
+}
+
+.feedbackResultPath {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.82rem;
+  word-break: break-all;
+}
+
+.feedbackNotSent {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.82rem;
+}
+
+.shotEditorTools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+}
+
+.toolBtn {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0.22rem 0.6rem;
+  border: 1px solid #c5c5d4;
+  border-radius: 4px;
+  background: #f5f5fa;
+  color: inherit;
+  cursor: pointer;
+}
+
+.toolBtn:hover {
+  background: #e9e9f4;
+}
+
+.toolBtnActive {
+  border-color: #3b5bdb;
+  background: #dbe4ff;
+  color: #1c2e6b;
+  font-weight: 600;
+}
+
+.shotEditorTextInput {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0.22rem 0.45rem;
+  border: 1px solid #c5c5d4;
+  border-radius: 4px;
+  background: #fff;
+  color: inherit;
+  min-width: 10rem;
+}
+
+.shotEditorStage {
+  margin-bottom: 0.65rem;
+  border: 1px solid #c5c5d4;
+  border-radius: 4px;
+  background: #e9e9f0;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+}
+
+.shotEditorCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: 60vh;
+  height: auto;
+  cursor: crosshair;
+  touch-action: none;
+}
+
 @media (prefers-color-scheme: dark) {
   .page {
     color: #e6e8f2;
@@ -363,5 +666,102 @@
     border-color: #7d3646;
     background: #2e1920;
     color: #f38ba8;
+  }
+
+  .finishBtn {
+    border-color: #7d3646;
+    background: #2e1920;
+    color: #f38ba8;
+  }
+
+  .finishBtn:hover {
+    background: #3d212a;
+  }
+
+  .recordDot {
+    color: #f38ba8;
+  }
+
+  .shotModeSelect,
+  .dialogInput,
+  .dialogSelect,
+  .dialogTextarea,
+  .shotEditorTextInput {
+    border-color: #45475a;
+    background: #181825;
+    color: #e6e8f2;
+  }
+
+  .feedbackNotice,
+  .shotModeTag {
+    color: #a6adc8;
+  }
+
+  .feedbackDialog,
+  .shotEditorDialog {
+    border-color: #45475a;
+    background: #1e1e2e;
+    color: #e6e8f2;
+  }
+
+  .shotRow {
+    border-color: #35374a;
+    background: #181825;
+  }
+
+  .shotThumb {
+    border-color: #45475a;
+    background: #2b2d42;
+  }
+
+  .primaryBtn {
+    border-color: #74c7ec;
+    background: #3b5bdb;
+    color: #fff;
+  }
+
+  .primaryBtn:hover {
+    background: #4c6ef5;
+  }
+
+  .dangerBtn {
+    border-color: #7d3646;
+    color: #f38ba8;
+  }
+
+  .dangerBtn:hover {
+    background: #2e1920;
+  }
+
+  .feedbackResult {
+    border-color: #3d7a4f;
+    background: #182b1e;
+    color: #a6e3a1;
+  }
+
+  .feedbackResultError {
+    border-color: #7d3646;
+    background: #2e1920;
+    color: #f38ba8;
+  }
+
+  .toolBtn {
+    border-color: #45475a;
+    background: #2b2d42;
+  }
+
+  .toolBtn:hover {
+    background: #363952;
+  }
+
+  .toolBtnActive {
+    border-color: #89b4fa;
+    background: #2a3a5e;
+    color: #cdd6f4;
+  }
+
+  .shotEditorStage {
+    border-color: #45475a;
+    background: #11111b;
   }
 }

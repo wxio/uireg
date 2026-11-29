@@ -144,21 +144,21 @@ rendering, and upload/download modules under
 Wire state-change recording, screenshots, annotation editor, and
 submission dialog into the playground UI.
 
-- [ ] Build `web/playground/src/feedback/ShotEditor.tsx`: native
+- [x] Build `web/playground/src/feedback/ShotEditor.tsx`: native
       `<dialog>` canvas editor for crop, rect, arrow, pen, text,
       `Ctrl+Z` undo, and caption editing.
-- [ ] Build `web/playground/src/feedback/FeedbackDialog.tsx`: native
+- [x] Build `web/playground/src/feedback/FeedbackDialog.tsx`: native
       `<dialog>` with kind (`bug`, `idea`, `question`), title,
       description, screenshot thumbnails with captions/edit/remove,
       **Keep recording**, **Discard**, **Download**, **Submit**, saved
       path, and **Copy prompt**. No voice controls.
-- [ ] Build `web/playground/src/feedback/FeedbackBar.tsx`: header
+- [x] Build `web/playground/src/feedback/FeedbackBar.tsx`: header
       controls for **Record Feedback** / live `● MM:SS · N changes ·
       Finish`, **Screenshot** button, and capture mode selector.
-- [ ] Wire recording hooks, `Alt+Shift+S` window listener, `window`
+- [x] Wire recording hooks, `Alt+Shift+S` window listener, `window`
       fault listeners, and `pagehide` stream cleanup into
       `web/playground/src/App.tsx` and `playground.module.css`.
-- [ ] Add end-to-end UI tests in
+- [x] Add end-to-end UI tests in
       `web/playground/test/feedbackUi.test.tsx` covering recording
       state changes, taking and editing screenshots, submitting to
       mock `/api/feedback` + `/api/feedback/part`, download fallback,
@@ -166,7 +166,7 @@ submission dialog into the playground UI.
 
 **Done when**
 
-- [ ] `task web:typecheck`, `task web:test`, `task web:build`,
+- [x] `task web:typecheck`, `task web:test`, `task web:build`,
       `task playground:site`, and `task build` pass.
 
 ## Phase 6 — the close
