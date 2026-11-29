@@ -50,3 +50,4 @@ number is retired.
 | 012 | [source-modules](012-source-modules/prd.md)                         | register by source pointer, on the Go module model |
 | 013 | [tailscale-service](013-tailscale-service/prd.md)                   | the compose stack behind one tailnet node          |
 | 014 | [playground-in-tab-compiler](014-playground-in-tab-compiler/prd.md) | in-tab ADL compiler for the playground, value fix  |
+| 015 | [new-and-improved_source](015-new-and-improved_source/prd.md)       | CodeMirror ADL editor, custom modules, feedback    |
