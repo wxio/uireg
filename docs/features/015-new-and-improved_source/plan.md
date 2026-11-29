@@ -111,33 +111,33 @@ Build the pure TypeScript recording, screenshot, annotation, report
 rendering, and upload/download modules under
 `web/playground/src/feedback/`.
 
-- [ ] `web/playground/src/feedback/recording.ts`: opening/ending
+- [x] `web/playground/src/feedback/recording.ts`: opening/ending
       playground snapshots and capped (2,000) chronological
       state-change log (`module-create`, `module-select`,
       `module-reset`, `module-delete`, `source-edit`, `compile`,
       `decl-select`, `form-value`, `registry-load`, `screenshot`,
       `fault`) with `gaps`. No voice/audio types.
-- [ ] `web/playground/src/feedback/report.ts`: agent-ready Markdown
+- [x] `web/playground/src/feedback/report.ts`: agent-ready Markdown
       renderer with aligned tables, screenshots, state changes,
       opening/ending sources and form values, faults, gaps, and
       reading list, plus `recording.json` serialization.
-- [ ] `web/playground/src/feedback/screenshot.ts`: zero-dependency DOM
+- [x] `web/playground/src/feedback/screenshot.ts`: zero-dependency DOM
       capture via SVG `<foreignObject>` + `<canvas>` PNG export and
       `isScreenshotKey` (`Alt+Shift+S`).
-- [ ] `web/playground/src/feedback/windowShot.ts`: `getDisplayMedia`
+- [x] `web/playground/src/feedback/windowShot.ts`: `getDisplayMedia`
       capture (`dom`, `window`, `window-sticky`), `canCapture`, stream
       lifecycle, and frame capture.
-- [ ] `web/playground/src/feedback/shotEdit.ts`: pure crop + mark
+- [x] `web/playground/src/feedback/shotEdit.ts`: pure crop + mark
       model (rect, arrow, pen, text) and canvas renderer.
-- [ ] `web/playground/src/feedback/reportSink.ts`: posts `report.md`
+- [x] `web/playground/src/feedback/reportSink.ts`: posts `report.md`
       to `/api/feedback` and parts to `/api/feedback/part`, with
       `NotSavedError` and local file download fallback.
-- [ ] Add unit tests in `web/playground/test/feedback.test.ts` and
+- [x] Add unit tests in `web/playground/test/feedback.test.ts` and
       `web/playground/test/screenshot.test.ts`.
 
 **Done when**
 
-- [ ] `task web:typecheck` and `task web:test` pass.
+- [x] `task web:typecheck` and `task web:test` pass.
 
 ## Phase 5 — feedback toolbar, dialog, and screenshot editor UI [4, 5]
 
