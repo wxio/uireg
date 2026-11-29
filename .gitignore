@@ -8,6 +8,11 @@
 # draft is work in flight, not a thing to commit.
 /drafts/
 
+# The playground's feedback store, uireg-playground's default
+# --feedback-dir (015 prd section 6): one directory per report, made by
+# the first write. Feedback reports are local captures, not source.
+/.bugreports/
+
 # The bundled components, written by task uireg:components: one
 # unpacked package per sub-directory, which serve registers at
 # start-up (prd section 20.1). It is built from example/, as every

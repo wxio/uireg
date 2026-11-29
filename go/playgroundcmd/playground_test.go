@@ -45,7 +45,7 @@ func get(s *site, path string) *httptest.ResponseRecorder {
 // answers its bytes, and a member that is not there is a 404.
 func TestServesTheBuiltPage(t *testing.T) {
 	var (
-		s   = siteOver(builtSite(), "http://127.0.0.1:8099", nil)
+		s   = siteOver(builtSite(), "http://127.0.0.1:8099", "", nil)
 		rec *httptest.ResponseRecorder
 	)
 	if rec = get(s, "/"); rec.Code != http.StatusOK {
@@ -73,7 +73,7 @@ func TestAnswersThePlaceholderWhereThePageWasNotBuilt(t *testing.T) {
 		fsys = fstest.MapFS{
 			"placeholder.html": builtSite()["placeholder.html"],
 		}
-		s   = siteOver(fsys, "http://127.0.0.1:8099", log.New(io.Discard, "", 0))
+		s   = siteOver(fsys, "http://127.0.0.1:8099", "", log.New(io.Discard, "", 0))
 		rec *httptest.ResponseRecorder
 	)
 	for _, path := range []string{"/", "/assets/index-abc.js"} {
@@ -86,14 +86,16 @@ func TestAnswersThePlaceholderWhereThePageWasNotBuilt(t *testing.T) {
 	}
 }
 
-// TestConfigCarriesTheRegistry: /config.json answers the flag's base,
-// built or not — the body is the flag's, not the build's.
+// TestConfigCarriesTheRegistry: /config.json answers the flag's base
+// and feedback state, built or not — the body is the flag's, not the
+// build's.
 func TestConfigCarriesTheRegistry(t *testing.T) {
 	var (
-		s   = siteOver(fstest.MapFS{}, "https://reg.example:8448", nil)
+		s   = siteOver(fstest.MapFS{}, "https://reg.example:8448", ".bugreports", nil)
 		rec = get(s, "/config.json")
 		got struct {
 			Registry string `json:"registry"`
+			Feedback bool   `json:"feedback"`
 		}
 		err error
 	)
@@ -108,6 +110,9 @@ func TestConfigCarriesTheRegistry(t *testing.T) {
 	}
 	if got.Registry != "https://reg.example:8448" {
 		t.Errorf("the registry is %q", got.Registry)
+	}
+	if !got.Feedback {
+		t.Errorf("feedback is false, want true when feedbackDir is set")
 	}
 }
 

@@ -81,7 +81,7 @@ modules and pick any renderable declaration.
 Add folder-per-report feedback routes to `go/playgroundcmd` with no
 audio/voice support.
 
-- [ ] Add `go/playgroundcmd/feedback.go`:
+- [x] Add `go/playgroundcmd/feedback.go`:
       - `--feedback-dir` flag (`UIREG_PLAYGROUND_FEEDBACK_DIR`,
         default `.bugreports`; empty disables routes);
       - `"feedback": true|false` in `GET /config.json`;
@@ -95,15 +95,15 @@ audio/voice support.
         directory-entry lookup (no path traversal);
       - startup warning when `--feedback-dir` is enabled on a
         non-loopback `--addr`.
-- [ ] Add `.bugreports/` to `.gitignore`.
-- [ ] Add `go/playgroundcmd/feedback_test.go` covering report save,
+- [x] Add `.bugreports/` to `.gitignore`.
+- [x] Add `go/playgroundcmd/feedback_test.go` covering report save,
       part uploads (PNG and JSON), bad slugs/paths, rejected `.wav`,
       bad PNG magic bytes, caps, 409 conflicts, listing, member reads,
       disabled mode, and non-loopback warning.
 
 **Done when**
 
-- [ ] `task test` and `task build` pass.
+- [x] `task test` and `task build` pass.
 
 ## Phase 4 — state-change recorder, screenshots, and sink [4, 5]
 
