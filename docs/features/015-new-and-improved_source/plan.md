@@ -175,21 +175,21 @@ Update documentation, record any additional critical decisions
 encountered during implementation, and run the full verification
 suite.
 
-- [ ] Update `web/playground/README.md`: document CodeMirror 6 ADL
+- [x] Update `web/playground/README.md`: document CodeMirror 6 ADL
       highlighting, creating custom modules, the declaration picker,
       and state-change + screenshot feedback recording and flags.
-- [ ] Update `docs/overview.md` and `docs/features/README.md` with
+- [x] Update `docs/overview.md` and `docs/features/README.md` with
       feature 015's status.
-- [ ] Update `docs/features/015-new-and-improved_source/prd.md` status
+- [x] Update `docs/features/015-new-and-improved_source/prd.md` status
       paragraph and section 7 critical decisions table with any
       findings from implementation.
-- [ ] Run `md-table-fmt -n` over all changed Markdown files and
+- [x] Run `md-table-fmt -n` over all changed Markdown files and
       confirm no file in `uireg` names a closed-source project or a
       path above this repository root.
 
 **Done when**
 
-- [ ] `task test`, `task web:typecheck`, `task web:test`,
+- [x] `task test`, `task web:typecheck`, `task web:test`,
       `task web:build`, `task playground:site`, and `task build` all
       pass.
 

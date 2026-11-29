@@ -60,14 +60,20 @@ the tailnet origin and nowhere else.
 
 **The playground is a service of its own now, beside the two.**
 Feature 008 built the second assembly: `uireg-playground`, a third
-small binary that serves one page and nothing else — no `/v1/`, no
-store, no write route. Feature 014 lifted its read-only source
+small binary that serves one page and nothing else — no `/v1/` and
+no registry store. Feature 014 lifted its read-only source
 restriction with a pure TypeScript in-tab ADL compiler
 (`@uireg/adl-ui/compiler`), removing the wait on an `adlc.wasm`
-release. The page edits ADL live in the tab, compiles it into
-`sys.adlast` on a short debounce, shows the form pane's three states
-and a declaration picker, keeps the value pane live and bound to the
-active form, and loads bound components over compiled types and
+release. Feature 015 upgraded the source pane to a CodeMirror 6
+editor with Helix-style ADL syntax highlighting, inline compile
+diagnostics, in-memory custom modules beside the three samples, and
+an always-visible declaration picker. Feature 015 also added
+state-change and screenshot feedback recording (no voice reporting),
+backed by `uireg-playground`'s optional `/api/feedback` routes under
+`--feedback-dir` (default `.bugreports`; empty disables the routes).
+The page compiles ADL into `sys.adlast` on a short debounce, shows
+the form pane's three states, keeps the value pane live and bound to
+the active form, and loads bound components over compiled types and
 `@CustomRenderer` keys the way every page does: resolve, fetch,
 digest, blob, import, the hash check kept. The registry it asks is
 named by `--registry`, or by `?registry=` in the page's own URL, and
@@ -190,6 +196,7 @@ Four parts, and they stack: each is useful without the ones after it.
 | [010-ide-mcp](features/010-ide-mcp/prd.md)                            | the web IDE over 001 to 003, and the MCP server     |
 | [013-tailscale-service](features/013-tailscale-service/prd.md)        | the compose stack behind one tailnet node           |
 | [014-in-tab-compiler](features/014-playground-in-tab-compiler/prd.md) | in-tab TS ADL compiler for playground, value fix    |
+| [015-improved-source](features/015-new-and-improved_source/prd.md)    | CodeMirror ADL editor, custom modules, feedback     |
 
 The order is the dependency order: 002 stands on 001's choices, and
 003 on 002's surface. **001, 002 and 003 are built**, as the phases
@@ -203,4 +210,6 @@ the rest, features 007 to 012 — are indexed in
 service, 008, the playground, 009, the wasm module, and 010, the IDE
 and the MCP server, are the first four of them built.** Feature 014
 is built too: its in-tab TypeScript compiler lifted 008's read-only
-source restriction.
+source restriction. Feature 015 is built too: it upgraded the
+playground with a CodeMirror 6 ADL editor, custom modules, and
+state-change plus screenshot feedback recording.

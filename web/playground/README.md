@@ -1,14 +1,18 @@
 # @uireg/playground
 
-**The playground page.** Three panes and a bar: editable ADL source,
-seeded by a sample picker and compiled in the browser tab by
-`@uireg/adl-ui/compiler`; the form `@uireg/adl-ui` draws from the
-compiled AST; the value that form holds, as ADL JSON, live; and the
-registry bar, which names the base the page asks and each component
-it loaded. `docs/features/008-playground/prd.md` is the original
-argument (phase 2 wraps this build in `uireg-playground`), and
-`docs/features/014-playground-in-tab-compiler/prd.md` lifted the
-read-only restriction with the in-tab compiler.
+**The playground page.** Three panes and a bar: editable ADL source
+in a CodeMirror 6 editor with Helix-style syntax highlighting,
+seeded by three samples plus custom modules and compiled in the
+browser tab by `@uireg/adl-ui/compiler`; the form `@uireg/adl-ui`
+draws from the compiled AST; the value that form holds, as ADL JSON,
+live; and the registry bar, which names the base the page asks and
+each component it loaded. `docs/features/008-playground/prd.md` is
+the original argument (phase 2 wraps this build in
+`uireg-playground`), `docs/features/014-playground-in-tab-compiler/prd.md`
+lifted the read-only restriction with the in-tab compiler, and
+`docs/features/015-new-and-improved_source/prd.md` added CodeMirror 6
+ADL editing, custom modules, and state-change plus screenshot
+feedback recording.
 
 ## The samples and live editing
 
@@ -28,15 +32,30 @@ examples import; `@uireg/adl-ui/compiler` also bundles `common.ui`,
 `sys.types` and `sys.annotations`, so user edits can import them
 without extra files.
 
-**The source pane is editable, with a declaration picker.** Choosing
-a sample seeds the `<textarea>` and compiles immediately with no
-debounce. Typing in the textarea compiles in the tab after a short
-debounce (`QUIET_MS`, 250 ms). When the compiled source declares more
-than one non-generic type (for example `demo.adl`'s `Address`,
-`Dispatch`, `Line` and `Order`), a declaration picker appears above
-the textarea; it keeps the selected declaration across edits while it
-still exists, and falls back to the first renderable declaration
-otherwise.
+**The source pane runs CodeMirror 6 with ADL syntax highlighting and
+custom modules.** `src/SourceEditor.tsx` mounts CodeMirror 6 with
+`basicSetup`, `lintGutter()`, and `src/adlLang.ts`, a `StreamLanguage`
+mode and light/dark `HighlightStyle` mapped to Helix capture
+categories. Compile errors matching `line:col: message` appear as
+inline lint squiggles and gutter markers. One `EditorState` is kept
+per module id so switching modules preserves undo history and cursor
+position.
+
+Choosing a sample compiles immediately with no debounce. Typing in
+the editor compiles in the tab after a short debounce (`QUIET_MS`,
+250 ms). `src/modules.ts` holds the editable module workspace beside
+the three built-in samples:
+
+- **New module** opens an inline name row (`data-part="new-module-name"`)
+  and appends an editable module with a starter `struct` skeleton,
+  compiled immediately.
+- **Reset** restores a modified built-in sample to its original ADL.
+- **Delete** removes a custom module and switches to an adjacent one.
+- **Declaration picker** (`<select data-part="decl-picker">`) appears
+  whenever the compiled source exposes at least one non-generic
+  declaration; each module remembers its chosen declaration across
+  switches and edits, falling back to the first renderable
+  declaration if the chosen one disappears.
 
 **The committed `samples/*-ast.json` files are golden fixtures.** The
 playground bundle does not import them. `pnpm samples` runs
@@ -110,6 +129,55 @@ It builds the page and the binaries, seeds a fresh registry with the
 bundled examples, runs `test/live.test.ts` against it — the chain
 over the real wire, a flipped digest refused — then starts the
 playground service and reads the page back.
+
+## Feedback recording
+
+`src/feedback/` records playground state changes and screenshots into
+an agent-ready folder report (`report.md`, `recording.json`,
+`shot-N.png`, and `shot-N-edited.png`). Voice and audio reporting are
+not included: no microphone access, no audio UI, and no `.wav` upload.
+
+**Recording and screenshots.** Click **Record Feedback** in the header
+to begin capturing opening and ending snapshots plus chronological
+events (`module-*`, `source-edit`, `compile`, `decl-select`,
+`form-value`, `registry-load`, `screenshot`, and `fault`, capped at
+2,000 events). While recording, the header shows a live counter
+(`● MM:SS · N changes · Finish`), a **Screenshot** button (also bound
+to `Alt+Shift+S`), and a capture-mode selector:
+
+| mode            | how it captures                                             |
+|-----------------|-------------------------------------------------------------|
+| `dom`           | SVG `<foreignObject>` + `<canvas>` PNG; works on plain HTTP |
+| `window`        | `getDisplayMedia` single frame; stops the stream right away |
+| `window-sticky` | reuses one `getDisplayMedia` stream until finish or discard |
+
+**Review and annotation.** Clicking **Finish** pauses recording and
+opens a native `<dialog>` (`FeedbackDialog.tsx`) to pick a kind
+(`bug`, `idea`, `question`), enter a title and description, caption
+or remove screenshots, resume recording, discard, download, or submit.
+Clicking **Edit** on a thumbnail opens `ShotEditor.tsx`, a sibling
+native `<dialog>` canvas editor supporting crop, rectangle, arrow,
+freehand pen, text stamp, and `Ctrl+Z` undo; saving keeps both the
+edited `shot-N-edited.png` and the original `shot-N.png`.
+
+**Backend routes and download fallback.** `uireg-playground` exposes
+feedback storage under `--feedback-dir` (env
+`UIREG_PLAYGROUND_FEEDBACK_DIR`, default `.bugreports`; set empty to
+disable):
+
+- `POST /api/feedback` creates `<dir>/<YYYYMMDD-HHMM>__<slug>/` and
+  writes `report.md` (8 MiB cap).
+- `POST /api/feedback/part?report=<name>&name=<file>` writes one
+  validated part (`recording.json` or PNG, 16 MiB cap, max 64 parts,
+  `O_EXCL`).
+- `GET /api/feedback` and `GET /api/feedback/{name}/{file}` list and
+  serve saved reports.
+
+When the backend is absent or disabled (`--feedback-dir=""`),
+**Download** saves flat local files (`<base>.md`,
+`<base>.recording.json`, `<base>.shot-N.png`, and
+`<base>.shot-N-edited.png`) with matching prefixed links in the
+report.
 
 ## The commands
 

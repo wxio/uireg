@@ -22,10 +22,10 @@ through SVG `<foreignObject>` and `<canvas>` alongside browser-native
 `getDisplayMedia` window capture. Voice / audio narration is
 explicitly excluded.
 
-**Status.** Planned 2026-11-29 with this PRD and [plan.md](plan.md).
-Implementation runs across six phases with zero network access. All
-decisions that warrant a post-build check are collected in section 7,
-**Critical decisions requiring review**.
+**Status.** Built across phases 1–6 (2026-11-29), ready for the
+browser hand pass. Every automated check passes offline with zero new
+external packages. All decisions that warrant a post-build check are
+collected in section 7, **Critical decisions requiring review**.
 
 ## Decisions at a glance
 
@@ -302,11 +302,12 @@ is logged here for review:
 | id  | topic                    | decision taken                                            | what to review                                           |
 |-----|--------------------------|-----------------------------------------------------------|----------------------------------------------------------|
 | D1  | `tree-sitter-adl` / `hx` | offline `StreamLanguage` mapped to Helix capture groups   | check against `tree-sitter-adl` `highlights.scm` online  |
-| D2  | DOM screenshot engine    | zero-dependency SVG `<foreignObject>` + `<canvas>`        | check fidelity in Chrome/Firefox vs `modern-screenshot`  |
-| D3  | `--feedback-dir` default | defaults to `.bugreports`, warns on non-loopback `--addr` | confirm default-on vs opt-in for deployed compose stack  |
-| D4  | download fallback format | downloads flat files (`report.md`, `recording.json`, PNG) | confirm flat download is fine without a JS ZIP library   |
-| D5  | multi-module compile     | compiles active module buffer (may hold multiple blocks)  | confirm if separate custom modules should cross-import   |
+| D2  | DOM screenshot engine    | SVG `<foreignObject>` via `data:image/svg+xml` (no taint) | check fidelity in Chrome/Firefox vs `modern-screenshot`  |
+| D3  | `--feedback-dir` default | defaults to `.bugreports`; empty returns 405 on `POST`    | confirm default-on vs opt-in for deployed compose stack  |
+| D4  | download fallback format | flat files; report shot links prefixed with `<base>.`     | confirm flat download is fine without a JS ZIP library   |
+| D5  | multi-module compile     | compiles active buffer (may hold multiple module blocks)  | confirm if separate custom modules should cross-import   |
 | D6  | decl picker visibility   | always shown when >= 1 renderable decl exists             | confirm always-shown vs only when > 1 decl (014 default) |
+| D7  | feedback modal dialogs   | sibling native `<dialog>`s; explicit dark-mode surfaces   | verify top-layer stacking and contrast in real browser   |
 
 ## 8. Security
 

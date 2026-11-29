@@ -24,7 +24,12 @@ hand pass on a real tailnet is its one open check. 014, the
 playground in-tab compiler and value-pane fix, is built too: all five
 phases landed 2026-11-29, lifting 008's read-only source restriction
 with `@uireg/adl-ui/compiler`; the browser hand pass is its one open
-check. The work now
+check. 015, the CodeMirror ADL editor, custom modules, and playground
+feedback recording, is built too: all six phases landed 2026-11-29
+offline with zero new packages, adding Helix-style ADL highlighting,
+custom modules, an always-visible declaration picker, and
+state-change plus screenshot feedback backed by `uireg-playground`;
+the browser hand pass is its one open check. The work now
 moves to the host repository, whose page embeds the wasm module; 012
 follows on demand. The
 features are flat — no feature is an umbrella over others. 006 was the one
