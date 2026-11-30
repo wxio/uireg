@@ -10,7 +10,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"uireg/scaffold"
+	"github.com/wxio/uireg/go/scaffold"
 )
 
 // draftSet is a small file set in the editor's shape: a source, its

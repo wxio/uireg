@@ -15,7 +15,7 @@ import (
 	"fmt"
 	"strings"
 
-	"uireg/adl/uireg"
+	"github.com/wxio/uireg/go/adl/uireg"
 )
 
 // Class is a selector's class. The four classes are ordered, most

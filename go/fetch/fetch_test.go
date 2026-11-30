@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"uireg/server"
+	"github.com/wxio/uireg/go/server"
 )
 
 // TestWritePutsEveryMemberUnderTheDirectory is the ordinary fetch: the

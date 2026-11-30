@@ -3,7 +3,7 @@ package registry
 import (
 	"fmt"
 
-	"uireg/adl/uireg"
+	"github.com/wxio/uireg/go/adl/uireg"
 )
 
 // CheckMembers is the digest verifier, written once for every store.

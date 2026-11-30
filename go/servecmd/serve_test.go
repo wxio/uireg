@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"uireg/registry"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // TestCheckAddr is prd section 13.1: the address must be loopback

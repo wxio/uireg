@@ -29,13 +29,13 @@ import (
 	"syscall"
 	"time"
 
-	"uireg/client"
-	"uireg/registry"
-	"uireg/registry/upstream"
-	"uireg/scaffold"
-	"uireg/seed"
-	"uireg/server"
-	"uireg/store"
+	"github.com/wxio/uireg/go/client"
+	"github.com/wxio/uireg/go/registry"
+	"github.com/wxio/uireg/go/registry/upstream"
+	"github.com/wxio/uireg/go/scaffold"
+	"github.com/wxio/uireg/go/seed"
+	"github.com/wxio/uireg/go/server"
+	"github.com/wxio/uireg/go/store"
 )
 
 // shutdownGrace is how long an in-flight request has after the signal.

@@ -22,11 +22,11 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/gojson"
 
-	"uireg/adl/uireg"
-	"uireg/client"
-	"uireg/keys"
-	"uireg/pack"
-	"uireg/registry"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/client"
+	"github.com/wxio/uireg/go/keys"
+	"github.com/wxio/uireg/go/pack"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // PublishCmd is the flags of `uireg publish`.

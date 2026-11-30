@@ -23,9 +23,9 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/gojson"
 
-	"uireg/adl/uireg"
-	"uireg/client"
-	"uireg/registry"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/client"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // ListCmd is the flags of `uireg list`.

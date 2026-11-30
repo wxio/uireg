@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"uireg/adl/uireg"
+	"github.com/wxio/uireg/go/adl/uireg"
 )
 
 // Entry is one store in a resolver's order: the store, and the name

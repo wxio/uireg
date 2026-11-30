@@ -10,9 +10,9 @@ import (
 	"strings"
 	"testing"
 
-	"uireg/adl/uireg"
-	"uireg/keys"
-	"uireg/registry"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // errDown is what every read of a downStore answers.

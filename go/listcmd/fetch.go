@@ -7,11 +7,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"uireg/adl/uireg"
-	"uireg/client"
-	"uireg/fetch"
-	"uireg/pack"
-	"uireg/registry"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/client"
+	"github.com/wxio/uireg/go/fetch"
+	"github.com/wxio/uireg/go/pack"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // FetchCmd is the flags of `uireg fetch`: one version, unpacked into a

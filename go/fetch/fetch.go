@@ -16,7 +16,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"uireg/registry"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // Limits is the caps a local package is read with. They are the

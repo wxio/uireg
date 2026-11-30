@@ -49,13 +49,13 @@ import (
 
 	"github.com/jpillora/opts"
 
-	"uireg/bindcmd"
-	"uireg/feedbackcmd"
-	"uireg/listcmd"
-	"uireg/newcmd"
-	"uireg/packcmd"
-	"uireg/publishcmd"
-	"uireg/servecmd"
+	"github.com/wxio/uireg/go/bindcmd"
+	"github.com/wxio/uireg/go/feedbackcmd"
+	"github.com/wxio/uireg/go/listcmd"
+	"github.com/wxio/uireg/go/newcmd"
+	"github.com/wxio/uireg/go/packcmd"
+	"github.com/wxio/uireg/go/publishcmd"
+	"github.com/wxio/uireg/go/servecmd"
 )
 
 // newBuilder is the whole CLI: a root with no flags of its own, and the

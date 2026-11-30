@@ -27,7 +27,7 @@ import (
 
 	"github.com/jpillora/opts"
 
-	"uireg/servecmd"
+	"github.com/wxio/uireg/go/servecmd"
 )
 
 // newBuilder is the whole command: one root, with the shared flags of

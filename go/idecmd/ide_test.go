@@ -12,8 +12,8 @@ import (
 	"testing/fstest"
 	"time"
 
-	"uireg/client"
-	"uireg/scaffold"
+	"github.com/wxio/uireg/go/client"
+	"github.com/wxio/uireg/go/scaffold"
 )
 
 // bindingsFixture is a registry's binding table on the wire: one bare

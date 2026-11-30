@@ -9,11 +9,11 @@ import (
 	"github.com/adl-lang/adl-go/adl/gojson"
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	adlfb "uireg/adl/feedback"
-	"uireg/adl/uireg"
-	"uireg/keys"
-	"uireg/registry"
-	"uireg/store"
+	adlfb "github.com/wxio/uireg/go/adl/feedback"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
+	"github.com/wxio/uireg/go/registry"
+	"github.com/wxio/uireg/go/store"
 )
 
 // Result is what one replay found, prd section 10.

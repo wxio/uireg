@@ -10,8 +10,8 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	adlfb "uireg/adl/feedback"
-	"uireg/adl/uireg"
+	adlfb "github.com/wxio/uireg/go/adl/feedback"
+	"github.com/wxio/uireg/go/adl/uireg"
 )
 
 // update rewrites the golden files instead of comparing with them.

@@ -10,9 +10,9 @@ import (
 	"path/filepath"
 	"time"
 
-	adlfb "uireg/adl/feedback"
-	"uireg/feedback"
-	"uireg/feedbackcmd"
+	adlfb "github.com/wxio/uireg/go/adl/feedback"
+	"github.com/wxio/uireg/go/feedback"
+	"github.com/wxio/uireg/go/feedbackcmd"
 )
 
 // FeedbackCap is the bytes POST /v1/feedback reads from a body, prd

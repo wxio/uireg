@@ -8,9 +8,9 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	"uireg/adl/uireg"
-	"uireg/client"
-	"uireg/keys"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/client"
+	"github.com/wxio/uireg/go/keys"
 )
 
 // ResolveCmd is the flags of `uireg resolve`: the page's own question,

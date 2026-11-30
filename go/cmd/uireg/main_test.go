@@ -10,16 +10,16 @@ import (
 	"strings"
 	"testing"
 
-	"uireg/adl/uireg"
-	"uireg/bindcmd"
-	"uireg/listcmd"
-	"uireg/newcmd"
-	"uireg/pack"
-	"uireg/packcmd"
-	"uireg/publishcmd"
-	"uireg/registry"
-	"uireg/server"
-	"uireg/store"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/bindcmd"
+	"github.com/wxio/uireg/go/listcmd"
+	"github.com/wxio/uireg/go/newcmd"
+	"github.com/wxio/uireg/go/pack"
+	"github.com/wxio/uireg/go/packcmd"
+	"github.com/wxio/uireg/go/publishcmd"
+	"github.com/wxio/uireg/go/registry"
+	"github.com/wxio/uireg/go/server"
+	"github.com/wxio/uireg/go/store"
 )
 
 // theComponent is the component every case here publishes, and theType

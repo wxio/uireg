@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"uireg/client"
+	"github.com/wxio/uireg/go/client"
 )
 
 // TestCAFileOrder is the order of 007 prd section 2: the flag, then

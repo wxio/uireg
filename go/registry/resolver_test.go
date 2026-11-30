@@ -8,8 +8,8 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	"uireg/adl/uireg"
-	"uireg/keys"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
 )
 
 // errDown is what every read of a downStore answers.

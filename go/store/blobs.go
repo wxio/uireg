@@ -5,7 +5,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"uireg/registry"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // checkHash refuses a hash that is not 64 lower-case hex digits. A

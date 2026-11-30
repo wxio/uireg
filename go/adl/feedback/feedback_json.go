@@ -4,7 +4,7 @@ package feedback
 import (
 	"github.com/adl-lang/adl-go/adl/gojson"
 	"github.com/adl-lang/adl-go/adl/sys/types"
-	"uireg/adl/uireg"
+	"github.com/wxio/uireg/go/adl/uireg"
 )
 
 func Encode_Blob(w *gojson.Writer, v *Blob) error {

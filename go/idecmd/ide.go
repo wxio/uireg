@@ -45,9 +45,9 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/gojson"
 
-	"uireg/adl/uireg"
-	"uireg/client"
-	"uireg/scaffold"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/client"
+	"github.com/wxio/uireg/go/scaffold"
 )
 
 // shutdownGrace is how long an in-flight request has after the signal.

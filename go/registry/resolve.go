@@ -1,8 +1,8 @@
 package registry
 
 import (
-	"uireg/adl/uireg"
-	"uireg/keys"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
 )
 
 // VersionsOf answers the versions one component has: the manifest of

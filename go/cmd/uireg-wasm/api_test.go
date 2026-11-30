@@ -25,9 +25,9 @@ import (
 	"github.com/adl-lang/adl-go/adl/gojson"
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	"uireg/adl/uireg"
-	"uireg/keys"
-	"uireg/registry"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // theWidget is the one type the test packages answer.

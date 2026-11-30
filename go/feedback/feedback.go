@@ -19,7 +19,7 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/gojson"
 
-	adlfb "uireg/adl/feedback"
+	adlfb "github.com/wxio/uireg/go/adl/feedback"
 )
 
 // Format is the one format this package reads and writes. A reader

@@ -49,7 +49,7 @@ func AST_Answer() adlast.ScopedDecl {
 								adlast.MakeAll_TypeExpr(
 									adlast.Make_TypeRef_reference(
 										adlast.MakeAll_ScopedName(
-											"uireg",
+											"github.com/wxio/uireg/go",
 											"Hit",
 										),
 									),
@@ -106,7 +106,7 @@ func AST_Ask() adlast.ScopedDecl {
 								adlast.MakeAll_TypeExpr(
 									adlast.Make_TypeRef_reference(
 										adlast.MakeAll_ScopedName(
-											"uireg",
+											"github.com/wxio/uireg/go",
 											"TypeName",
 										),
 									),
@@ -220,7 +220,7 @@ func AST_Binding() adlast.ScopedDecl {
 						adlast.MakeAll_TypeExpr(
 							adlast.Make_TypeRef_reference(
 								adlast.MakeAll_ScopedName(
-									"uireg",
+									"github.com/wxio/uireg/go",
 									"Selector",
 								),
 							),
@@ -235,7 +235,7 @@ func AST_Binding() adlast.ScopedDecl {
 						adlast.MakeAll_TypeExpr(
 							adlast.Make_TypeRef_reference(
 								adlast.MakeAll_ScopedName(
-									"uireg",
+									"github.com/wxio/uireg/go",
 									"TypeName",
 								),
 							),
@@ -378,7 +378,7 @@ func AST_Hit() adlast.ScopedDecl {
 						adlast.MakeAll_TypeExpr(
 							adlast.Make_TypeRef_reference(
 								adlast.MakeAll_ScopedName(
-									"uireg",
+									"github.com/wxio/uireg/go",
 									"TypeName",
 								),
 							),
@@ -429,7 +429,7 @@ func AST_Hit() adlast.ScopedDecl {
 						adlast.MakeAll_TypeExpr(
 							adlast.Make_TypeRef_reference(
 								adlast.MakeAll_ScopedName(
-									"uireg",
+									"github.com/wxio/uireg/go",
 									"Manifest",
 								),
 							),
@@ -532,7 +532,7 @@ func AST_Manifest() adlast.ScopedDecl {
 								adlast.MakeAll_TypeExpr(
 									adlast.Make_TypeRef_reference(
 										adlast.MakeAll_ScopedName(
-											"uireg",
+											"github.com/wxio/uireg/go",
 											"TypeName",
 										),
 									),
@@ -593,7 +593,7 @@ func AST_Manifest() adlast.ScopedDecl {
 						adlast.MakeAll_TypeExpr(
 							adlast.Make_TypeRef_reference(
 								adlast.MakeAll_ScopedName(
-									"uireg",
+									"github.com/wxio/uireg/go",
 									"FileRef",
 								),
 							),
@@ -616,7 +616,7 @@ func AST_Manifest() adlast.ScopedDecl {
 								adlast.MakeAll_TypeExpr(
 									adlast.Make_TypeRef_reference(
 										adlast.MakeAll_ScopedName(
-											"uireg",
+											"github.com/wxio/uireg/go",
 											"FileRef",
 										),
 									),
@@ -638,7 +638,7 @@ func AST_Manifest() adlast.ScopedDecl {
 								adlast.MakeAll_TypeExpr(
 									adlast.Make_TypeRef_reference(
 										adlast.MakeAll_ScopedName(
-											"uireg",
+											"github.com/wxio/uireg/go",
 											"FileRef",
 										),
 									),

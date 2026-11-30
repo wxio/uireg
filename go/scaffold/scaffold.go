@@ -41,9 +41,9 @@ import (
 	"text/template"
 	"unicode"
 
-	"uireg/adl/uireg"
-	"uireg/keys"
-	"uireg/registry"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // templates holds every source of prd section 8. `all:` is needed

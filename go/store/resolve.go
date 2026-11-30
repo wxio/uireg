@@ -1,8 +1,8 @@
 package store
 
 import (
-	"uireg/adl/uireg"
-	"uireg/registry"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // Resolve answers one Ask through [registry.Resolve], the resolution

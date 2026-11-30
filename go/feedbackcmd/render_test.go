@@ -9,9 +9,9 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	adlfb "uireg/adl/feedback"
-	"uireg/adl/uireg"
-	"uireg/feedback"
+	adlfb "github.com/wxio/uireg/go/adl/feedback"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/feedback"
 )
 
 // TestRenderWritesBesideTheFile is prd section 7.3: the report goes

@@ -7,7 +7,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"uireg/scaffold"
+	"github.com/wxio/uireg/go/scaffold"
 )
 
 // scaffoldSite is a site with one host package and no page: the

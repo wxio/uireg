@@ -3,7 +3,7 @@ package keys_test
 import (
 	"testing"
 
-	"uireg/keys"
+	"github.com/wxio/uireg/go/keys"
 )
 
 // TestParseRoundTrip reads every written form of prd section 4 and

@@ -9,7 +9,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"uireg/scaffold"
+	"github.com/wxio/uireg/go/scaffold"
 )
 
 // mcpSession connects the SDK's own client to one site, over the

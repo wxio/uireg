@@ -10,10 +10,10 @@ import (
 	"github.com/adl-lang/adl-go/adl/gojson"
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	"uireg/adl/uireg"
-	"uireg/keys"
-	"uireg/registry"
-	"uireg/store"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
+	"github.com/wxio/uireg/go/registry"
+	"github.com/wxio/uireg/go/store"
 )
 
 // theJS is one component's module. The bytes are not run here: the

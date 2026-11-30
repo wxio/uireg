@@ -33,8 +33,8 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/gojson"
 
-	"uireg/adl/uireg"
-	"uireg/registry"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // Version is one published version of a component, as the store holds

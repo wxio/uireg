@@ -8,9 +8,9 @@ import (
 	"strings"
 	"testing"
 
-	adlfb "uireg/adl/feedback"
-	"uireg/adl/uireg"
-	"uireg/feedback"
+	adlfb "github.com/wxio/uireg/go/adl/feedback"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/feedback"
 )
 
 // TestFeedbackRecorderServed: GET /feedback/recorder.js answers the

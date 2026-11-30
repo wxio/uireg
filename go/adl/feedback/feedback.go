@@ -4,7 +4,7 @@ package feedback
 import (
 	"fmt"
 	"github.com/adl-lang/adl-go/adl/sys/types"
-	"uireg/adl/uireg"
+	"github.com/wxio/uireg/go/adl/uireg"
 )
 
 type Blob struct {

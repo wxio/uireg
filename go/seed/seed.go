@@ -38,11 +38,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"uireg/adl/uireg"
-	"uireg/keys"
-	"uireg/pack"
-	"uireg/registry"
-	"uireg/store"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
+	"github.com/wxio/uireg/go/pack"
+	"github.com/wxio/uireg/go/registry"
+	"github.com/wxio/uireg/go/store"
 )
 
 // ManifestMember is the member that configures a component for the

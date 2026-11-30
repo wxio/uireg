@@ -17,7 +17,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"uireg/scaffold"
+	"github.com/wxio/uireg/go/scaffold"
 )
 
 // NewCmd is the flags of `uireg new`.

@@ -12,9 +12,9 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	adlfb "uireg/adl/feedback"
-	"uireg/feedback"
-	"uireg/feedbackcmd"
+	adlfb "github.com/wxio/uireg/go/adl/feedback"
+	"github.com/wxio/uireg/go/feedback"
+	"github.com/wxio/uireg/go/feedbackcmd"
 )
 
 // theTitle is the title every case in this file sends. Its slug is

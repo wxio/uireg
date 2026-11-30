@@ -8,8 +8,8 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	adlfb "uireg/adl/feedback"
-	"uireg/adl/uireg"
+	adlfb "github.com/wxio/uireg/go/adl/feedback"
+	"github.com/wxio/uireg/go/adl/uireg"
 )
 
 // recordingGlob finds every committed recording. A feature's

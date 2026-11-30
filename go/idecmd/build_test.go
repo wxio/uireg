@@ -16,7 +16,7 @@ import (
 	"testing/fstest"
 	"time"
 
-	"uireg/scaffold"
+	"github.com/wxio/uireg/go/scaffold"
 )
 
 // tinySet is a virtual file set in the shape the page's Solid

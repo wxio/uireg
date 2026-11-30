@@ -8,7 +8,7 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"uireg/scaffold"
+	"github.com/wxio/uireg/go/scaffold"
 )
 
 // checksAnswer decodes GET /v1/drafts/{id}/checks.json.

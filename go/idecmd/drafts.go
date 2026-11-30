@@ -49,8 +49,8 @@ import (
 	"strings"
 	"sync"
 
-	"uireg/pack"
-	"uireg/registry"
+	"github.com/wxio/uireg/go/pack"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // draftsPath is the collection route: the list, and the create.

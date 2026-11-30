@@ -22,7 +22,7 @@ import (
 
 	"github.com/jpillora/opts"
 
-	"uireg/playgroundcmd"
+	"github.com/wxio/uireg/go/playgroundcmd"
 )
 
 // newBuilder is the whole command: one root, with the two flags of

@@ -23,8 +23,8 @@ import (
 
 	"syscall/js"
 
-	"uireg/adl/uireg"
-	"uireg/registry"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // liveUpstream is the registry the harness started, or a skip.

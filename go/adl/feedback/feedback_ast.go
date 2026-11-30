@@ -686,7 +686,7 @@ func AST_Got() adlast.ScopedDecl {
 						adlast.MakeAll_TypeExpr(
 							adlast.Make_TypeRef_reference(
 								adlast.MakeAll_ScopedName(
-									"uireg",
+									"github.com/wxio/uireg/go",
 									"Answer",
 								),
 							),
@@ -701,7 +701,7 @@ func AST_Got() adlast.ScopedDecl {
 						adlast.MakeAll_TypeExpr(
 							adlast.Make_TypeRef_reference(
 								adlast.MakeAll_ScopedName(
-									"uireg",
+									"github.com/wxio/uireg/go",
 									"Manifest",
 								),
 							),
@@ -721,7 +721,7 @@ func AST_Got() adlast.ScopedDecl {
 								adlast.MakeAll_TypeExpr(
 									adlast.Make_TypeRef_reference(
 										adlast.MakeAll_ScopedName(
-											"uireg",
+											"github.com/wxio/uireg/go",
 											"Binding",
 										),
 									),
@@ -1125,7 +1125,7 @@ func AST_Registry() adlast.ScopedDecl {
 								adlast.MakeAll_TypeExpr(
 									adlast.Make_TypeRef_reference(
 										adlast.MakeAll_ScopedName(
-											"uireg",
+											"github.com/wxio/uireg/go",
 											"Binding",
 										),
 									),
@@ -1189,7 +1189,7 @@ func AST_Sent() adlast.ScopedDecl {
 						adlast.MakeAll_TypeExpr(
 							adlast.Make_TypeRef_reference(
 								adlast.MakeAll_ScopedName(
-									"uireg",
+									"github.com/wxio/uireg/go",
 									"Ask",
 								),
 							),
@@ -1204,7 +1204,7 @@ func AST_Sent() adlast.ScopedDecl {
 						adlast.MakeAll_TypeExpr(
 							adlast.Make_TypeRef_reference(
 								adlast.MakeAll_ScopedName(
-									"uireg",
+									"github.com/wxio/uireg/go",
 									"Binding",
 								),
 							),
@@ -1290,7 +1290,7 @@ func AST_Stage() adlast.ScopedDecl {
 								adlast.MakeAll_TypeExpr(
 									adlast.Make_TypeRef_reference(
 										adlast.MakeAll_ScopedName(
-											"uireg",
+											"github.com/wxio/uireg/go",
 											"TypeName",
 										),
 									),
@@ -1491,7 +1491,7 @@ func AST_Version() adlast.ScopedDecl {
 								adlast.MakeAll_TypeExpr(
 									adlast.Make_TypeRef_reference(
 										adlast.MakeAll_ScopedName(
-											"uireg",
+											"github.com/wxio/uireg/go",
 											"Manifest",
 										),
 									),

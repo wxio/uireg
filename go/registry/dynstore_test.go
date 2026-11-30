@@ -12,8 +12,8 @@ import (
 	"github.com/adl-lang/adl-go/adl/gojson"
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	"uireg/adl/uireg"
-	"uireg/keys"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
 )
 
 // dynManifest is one manifest over the files given, with go/pack's

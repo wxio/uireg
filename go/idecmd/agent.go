@@ -39,10 +39,10 @@ import (
 	"sort"
 	"strings"
 
-	"uireg/adl/uireg"
-	"uireg/keys"
-	"uireg/pack"
-	"uireg/scaffold"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
+	"github.com/wxio/uireg/go/pack"
+	"github.com/wxio/uireg/go/scaffold"
 )
 
 // contextPath is the registry context an agent reads before it writes:

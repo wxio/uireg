@@ -25,7 +25,7 @@ import (
 
 	"github.com/jpillora/opts"
 
-	"uireg/idecmd"
+	"github.com/wxio/uireg/go/idecmd"
 )
 
 // newBuilder is the whole command: one root, with the flags of

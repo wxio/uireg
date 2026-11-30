@@ -8,8 +8,8 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	adlfb "uireg/adl/feedback"
-	"uireg/adl/uireg"
+	adlfb "github.com/wxio/uireg/go/adl/feedback"
+	"github.com/wxio/uireg/go/adl/uireg"
 )
 
 // TestRoundTrip is the test prd section 13 item 1 asks for: a value

@@ -23,10 +23,10 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/gojson"
 
-	"uireg/adl/uireg"
-	"uireg/client"
-	"uireg/registry"
-	"uireg/registry/upstream"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/client"
+	"github.com/wxio/uireg/go/registry"
+	"github.com/wxio/uireg/go/registry/upstream"
 )
 
 // slotOrder is the fixed order of PRD section 3: local, then dynamic,

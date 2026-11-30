@@ -12,11 +12,11 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	"uireg/adl/uireg"
-	"uireg/client"
-	"uireg/registry"
-	"uireg/registry/upstream"
-	"uireg/server"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/client"
+	"github.com/wxio/uireg/go/registry"
+	"github.com/wxio/uireg/go/registry/upstream"
+	"github.com/wxio/uireg/go/server"
 )
 
 // fixtureDir is the fixture package of the built-in store's tests:

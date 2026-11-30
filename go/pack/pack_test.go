@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"uireg/registry"
-	"uireg/server"
+	"github.com/wxio/uireg/go/registry"
+	"github.com/wxio/uireg/go/server"
 )
 
 // theConfig is the uireg.json the scaffold writes, less the note.

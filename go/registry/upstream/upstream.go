@@ -15,9 +15,9 @@ import (
 	"fmt"
 	"net/http"
 
-	"uireg/adl/uireg"
-	"uireg/client"
-	"uireg/registry"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/client"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // Store reads another registry over its /v1/ routes. It is a

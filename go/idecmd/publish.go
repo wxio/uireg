@@ -26,11 +26,11 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/gojson"
 
-	"uireg/adl/uireg"
-	"uireg/client"
-	"uireg/keys"
-	"uireg/pack"
-	"uireg/registry"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/client"
+	"github.com/wxio/uireg/go/keys"
+	"github.com/wxio/uireg/go/pack"
+	"github.com/wxio/uireg/go/registry"
 )
 
 // draftPublishRequest is the route's body, and an empty body is the

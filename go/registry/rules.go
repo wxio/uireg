@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"regexp"
 
-	"uireg/adl/uireg"
-	"uireg/keys"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
 )
 
 // namePattern is the form a component's name takes. The name is a

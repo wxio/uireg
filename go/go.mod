@@ -1,4 +1,4 @@
-module uireg
+module github.com/wxio/uireg/go
 
 go 1.27.1
 

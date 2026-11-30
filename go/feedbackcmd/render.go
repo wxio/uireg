@@ -14,8 +14,8 @@ import (
 	"os"
 	"path/filepath"
 
-	adlfb "uireg/adl/feedback"
-	"uireg/feedback"
+	adlfb "github.com/wxio/uireg/go/adl/feedback"
+	"github.com/wxio/uireg/go/feedback"
 )
 
 // ReportName is the file a render writes beside its input. The save

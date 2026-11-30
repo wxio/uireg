@@ -10,9 +10,9 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/gojson"
 
-	adlfb "uireg/adl/feedback"
-	"uireg/adl/uireg"
-	"uireg/keys"
+	adlfb "github.com/wxio/uireg/go/adl/feedback"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
 )
 
 // cellMax is the number of runes a table cell keeps. A cell cannot

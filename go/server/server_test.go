@@ -16,10 +16,10 @@ import (
 	"github.com/adl-lang/adl-go/adl/gojson"
 	"github.com/adl-lang/adl-go/adl/sys/types"
 
-	"uireg/adl/uireg"
-	"uireg/keys"
-	"uireg/registry"
-	"uireg/store"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
+	"github.com/wxio/uireg/go/registry"
+	"github.com/wxio/uireg/go/store"
 )
 
 // theType is the type every case in this file draws, prd section 12.1.

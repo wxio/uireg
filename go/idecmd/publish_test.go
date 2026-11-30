@@ -12,10 +12,10 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/gojson"
 
-	"uireg/adl/uireg"
-	"uireg/scaffold"
-	"uireg/server"
-	"uireg/store"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/scaffold"
+	"github.com/wxio/uireg/go/server"
+	"github.com/wxio/uireg/go/store"
 )
 
 // testRegistry is a real registry over httptest: the database store

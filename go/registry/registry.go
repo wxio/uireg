@@ -15,8 +15,8 @@ import (
 	"errors"
 	"fmt"
 
-	"uireg/adl/uireg"
-	"uireg/keys"
+	"github.com/wxio/uireg/go/adl/uireg"
+	"github.com/wxio/uireg/go/keys"
 )
 
 // ErrNotFound is the error of a component, a version or a member a

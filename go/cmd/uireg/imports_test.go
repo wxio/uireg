@@ -34,8 +34,8 @@ var cliPackages = []string{
 // the value rules live in `uireg/registry`
 // (docs/features/011-cli prd section 2).
 var forbiddenImports = []string{
-	"uireg/store",
-	"uireg/server",
+	"github.com/wxio/uireg/go/store",
+	"github.com/wxio/uireg/go/server",
 }
 
 // TestCLIPackagesAreClientOnly walks the import block of every

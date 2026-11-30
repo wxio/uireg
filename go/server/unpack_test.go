@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"uireg/registry"
-	"uireg/store"
+	"github.com/wxio/uireg/go/registry"
+	"github.com/wxio/uireg/go/store"
 )
 
 // smallLimits are the caps a case trips on purpose. The numbers are

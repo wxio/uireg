@@ -9,7 +9,7 @@ import (
 
 	"github.com/adl-lang/adl-go/adl/gojson"
 
-	"uireg/adl/uireg"
+	"github.com/wxio/uireg/go/adl/uireg"
 )
 
 // dynFloor is the smallest upload cap [DynStore.Add] derives its

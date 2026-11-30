@@ -12,10 +12,10 @@ import (
 	"testing"
 	"time"
 
-	"uireg/bindcmd"
-	"uireg/listcmd"
-	"uireg/newcmd"
-	"uireg/publishcmd"
+	"github.com/wxio/uireg/go/bindcmd"
+	"github.com/wxio/uireg/go/listcmd"
+	"github.com/wxio/uireg/go/newcmd"
+	"github.com/wxio/uireg/go/publishcmd"
 )
 
 // theBundle stands in for a built dist/component.js. A Go test runs no

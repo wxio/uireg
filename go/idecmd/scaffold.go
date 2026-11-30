@@ -14,7 +14,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"uireg/scaffold"
+	"github.com/wxio/uireg/go/scaffold"
 )
 
 // scaffoldPath is the blank door's route.
