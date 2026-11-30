@@ -45,8 +45,9 @@ RUN nix develop /flake --command true
 FROM shell AS build
 ARG SRC
 WORKDIR /src
-COPY ${SRC}/go.work ${SRC}/go.work.sum ${SRC}/Taskfile.yml ${SRC}/pages.txt /src/
-COPY ${SRC}/go /src/go
+COPY ${SRC}/go.mod ${SRC}/go.sum ${SRC}/go.work ${SRC}/go.work.sum ${SRC}/Taskfile.yml ${SRC}/pages.txt /src/
+COPY ${SRC}/registry /src/registry
+COPY ${SRC}/cmd /src/cmd
 COPY ${SRC}/adl /src/adl
 COPY ${SRC}/docs /src/docs
 COPY ${SRC}/web /src/web
@@ -88,16 +89,15 @@ RUN --mount=type=cache,target=/root/go/pkg/mod \
       fi; \
       task playground:site; \
       task ide:site; \
-      cd go; \
       go build -ldflags="-s -w" -o /out/uireg ./cmd/uireg; \
       go build -ldflags="-s -w" -o /out/uireg-registry ./cmd/uireg-registry; \
       go build -ldflags="-s -w" -o /out/uireg-playground ./cmd/uireg-playground; \
       go build -ldflags="-s -w" -o /out/uireg-ide ./cmd/uireg-ide; \
       for c in geoloc datepicker; do \
-        pnpm --dir ../example/$c install --silent; \
-        pnpm --dir ../example/$c build; \
+        pnpm --dir example/$c install --silent; \
+        pnpm --dir example/$c build; \
         go run ./cmd/uireg pack --unpacked \
-          --dir ../example/$c --out /out/components/$c; \
+          --dir example/$c --out /out/components/$c; \
       done \
     '
 

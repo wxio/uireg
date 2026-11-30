@@ -17,7 +17,7 @@ task wasm:proof
 ```
 
 stages `dist/`: the module, the Go runtime's glue, this feature's
-glue, one bundled archive packed from `go/registry`'s fixture with its
+glue, one bundled archive packed from the library's fixture with its
 bindings beside it, and a tampered copy of the same archive. Then any
 static file server over this directory serves it — wasm needs http,
 not `file://`:

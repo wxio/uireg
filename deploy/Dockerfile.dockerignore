@@ -15,12 +15,9 @@
 **/.bugreports
 # What the tasks of this project write: the store, the binary, the
 # bundled components and the rendered site. The build makes each
-# again.
-**/registry
-# go/registry is the store **package**, not a store a task wrote. The
-# pattern above would drop it from the context and the build would not
-# compile, so it is taken back in by name.
-!**/go/registry
+# again. The store is `.registry` since feature 016; `registry/` is
+# the library's source and stays in the context.
+**/.registry
 **/bin
 **/components
 **/site/tutorial

@@ -1,6 +1,6 @@
 // The doors of 002 section 2, at the logic level: each door produces
 // the editable file set the editor expects. The blank door's service
-// half is tested in Go (go/idecmd/scaffold_test.go); here its page
+// half is tested in Go (cmd/idecmd/scaffold_test.go); here its page
 // half decodes the route's answer through a stubbed fetch.
 
 import { describe, expect, it } from 'vitest';

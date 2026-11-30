@@ -26,15 +26,16 @@ authority, the service has no auth, and this is not a sandbox.
 
 The spike has three parts:
 
-| part            | what it is                                        |
-|-----------------|---------------------------------------------------|
-| `go/`           | the registry, its services, the CLI, the scaffold |
-| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript   |
-| `web/`          | the page half: the runtime, adl-ui, two pages     |
+| part            | what it is                                      |
+|-----------------|-------------------------------------------------|
+| `registry/`     | the registry as a library, and the wasm build   |
+| `cmd/`          | the CLI and the three services                  |
+| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript |
+| `web/`          | the page half: the runtime, adl-ui, two pages   |
 
-**The Go half has a `go.work` of its own, so it is outside any host
-repository's workspace.** `go test ./...` in `go/` is its whole
-check. The page half is `web/`, a pnpm workspace of its own:
+**The Go module sits at the repository root, with a `go.work` of its
+own, so it is outside any host repository's workspace.**
+`go test ./...` at the root is its whole check. The page half is `web/`, a pnpm workspace of its own:
 `adl-runtime`, the generated ADL runtime; `adl-ui`, the library that
 draws a form from a type; `playground`, the page that shows the two;
 and `ide`, the builder page of feature 010, which `uireg-ide`
@@ -110,12 +111,12 @@ repository that nests this directory includes the same file under a
 prefix, so `task serve` there reads `task <prefix>:serve`.
 
 ```sh
-task generate   # go/adl/uireg, from adl/uireg.adl
-task test       # go test ./... and go vet ./... in go/
+task generate   # registry/adl/uireg, from adl/uireg.adl
+task test       # go test ./... and go vet ./... at the root
 task build      # the uireg binary, into bin/
 task new        # a component's directory, with the host package set
 task components # the bundled components, into components/
-task serve      # one registry, on 127.0.0.1:8099 over registry/
+task serve      # one registry, on 127.0.0.1:8099 over .registry/
 task example    # example/geoloc: build, test, publish, bind
 task example:beta  # example/geoloc-leaflet: 2.0.1, on flag:beta-map
 ```
@@ -154,7 +155,7 @@ uireg new ui_cust_comp.Geoloc
 The name is the component's, as `<module>.<Type>`. `--dir` defaults to
 the last part of the name, lower-cased; `--renders` to the name itself,
 and a second implementation of one type gives it the type it draws.
-`go/scaffold/templates/` holds the sixteen files, and
+`registry/scaffold/templates/` holds the sixteen files, and
 PRD section 8 lists each.
 
 **Three of the files carry a rule a person must not undo.** Each rule
@@ -375,10 +376,10 @@ own `README.md` opens with it.
 [`docs/features/011-cli/prd.md`](docs/features/011-cli/prd.md) is the
 argument: a person who never runs a service still scaffolds, tests
 and ships a component with it. Every subcommand that speaks to a
-registry speaks `/v1/` through `go/client` and nothing else, so one
+registry speaks `/v1/` through `registry/client` and nothing else, so one
 `--registry` points the same commands at `serve`'s local registry, a
 deployed `uireg-registry`, or a host's embedded adapter; an import
-test, `go/cmd/uireg/imports_test.go`, refuses a disk dependency. The
+test, `cmd/uireg/imports_test.go`, refuses a disk dependency. The
 deployed services — `uireg-registry` (007), `uireg-playground` (008),
 `uireg-ide` (010) — are other binaries and take nothing from the
 table below. `serve` stays on board on purpose: it is the registry a
@@ -402,7 +403,7 @@ list, and `feedback` arrived with the feedback feature:
 | `feedback` | `feedback render`: a recording into its report      |
 
 ```sh
-uireg serve --addr 127.0.0.1:8099 --root ./registry
+uireg serve --addr 127.0.0.1:8099 --root ./.registry
 uireg new ui_cust_comp.Geoloc --dir ./geoloc
 uireg publish --dir ./geoloc --registry http://127.0.0.1:8099
 uireg bind flag:beta-map/ui_cust_comp.Geoloc ui_cust_comp.Geoloc@^2.0.0
@@ -412,7 +413,7 @@ uireg fetch ui_cust_comp.Geoloc@1.0.0 --dir ./fetched
 
 **Every subcommand that speaks to a registry takes `--registry`**, and
 reads `UIREG_URL` where the flag is absent; the last source is
-`http://127.0.0.1:8099`. `go/client/` holds that order, and every
+`http://127.0.0.1:8099`. `registry/client/` holds that order, and every
 subcommand goes through it. `--ca` rides beside it, reading `UIREG_CA`
 the same way: the PEM that trusts a self-signed `uireg-registry`,
 which landed with feature 007.
@@ -439,7 +440,7 @@ Markdown itself. `new` is the one whose document is not a protocol
 type — a scaffold writes files, and no ADL type describes a directory.
 
 **A key is written one way.** `bind` and `unbind` take a key in the
-four forms of PRD section 4, and `go/keys/` is the one parser of it.
+four forms of PRD section 4, and `registry/keys/` is the one parser of it.
 Either command builds the same key from `--flag`, `--role` or `--user`
 with `--type` instead; `--type` defaults to the component's own name,
 so `uireg bind ui_cust_comp.Geoloc@^2.0.0 --flag beta-map` is the whole
@@ -484,9 +485,9 @@ then `list`, `list --bindings`, `list --json`, `show`, `resolve`,
 `adl/uireg.adl` is the one definition. `task generate` writes the Go
 output; **never hand-edit it**.
 
-| output          | the generator              |
-|-----------------|----------------------------|
-| `go/adl/uireg/` | `goadlc`, a `go tool` here |
+| output                | the generator              |
+|-----------------------|----------------------------|
+| `registry/adl/uireg/` | `goadlc`, a `go tool` here |
 
 **The TypeScript is the host repository's.** A page that reads this
 protocol runs `adlc typescript` over `adl/uireg.adl` in its own
@@ -513,7 +514,7 @@ The third row is a goadlc fault, not an ADL rule. A field named
 
 ## The scope keys
 
-`go/keys/` reads and writes a binding key, the four written forms of
+`registry/keys/` reads and writes a binding key, the four written forms of
 PRD section 4:
 
 ```
@@ -531,19 +532,19 @@ always the fallback.
 
 **The registry is a Go library, and the binary is one caller of it.**
 [`docs/features/005-embeddable-library/prd.md`](docs/features/005-embeddable-library/prd.md)
-is the argument, built in seven phases. `go/registry` holds the
+is the argument, built in seven phases. `registry` holds the
 `Store` and `Writer` interfaces, the resolution rule — written once,
 every store answers `Resolve` through it — and the shared value rules
 of the protocol. A host application composes the stores it wants,
 mounts the HTTP adapter on its own mux, or calls the operations with
 no HTTP at all. Four stores answer the interfaces:
 
-| store    | package                | holds                            |
-|----------|------------------------|----------------------------------|
-| database | `go/store`             | the tree under `--root`, on disk |
-| built-in | `registry.FSStore`     | an `fs.FS` fixed at build time   |
-| dynamic  | `registry.DynStore`    | packages handed over at run time |
-| upstream | `go/registry/upstream` | another instance's `/v1/` routes |
+| store    | package             | holds                            |
+|----------|---------------------|----------------------------------|
+| database | `registry/store`    | the tree under `--root`, on disk |
+| built-in | `registry.FSStore`  | an `fs.FS` fixed at build time   |
+| dynamic  | `registry.DynStore` | packages handed over at run time |
+| upstream | `registry/upstream` | another instance's `/v1/` routes |
 
 **`registry.Resolver` composes them in the host's order.** Per type,
 the first store that answers a hit wins, and the store order outranks
@@ -566,7 +567,7 @@ browser-side store is the wasm module of feature 009, built below.
 **The first of those assemblies is built: `uireg-registry`, the
 registry as its own service.**
 [`docs/features/007-registry-service/prd.md`](docs/features/007-registry-service/prd.md)
-is the argument. `go/cmd` holds the five mains, and `go/servecmd`
+is the argument. `cmd` holds the five mains, and `cmd/servecmd`
 holds the registry's two assemblies over one set of flags: the
 service's are `serve`'s minus `--host-package`, and the tutorial is
 not on board.
@@ -600,9 +601,9 @@ committed placeholder.
 **The third is built too: `uireg.wasm`, the registry as a wasm module
 a host page embeds.**
 [`docs/features/009-wasm-registry/prd.md`](docs/features/009-wasm-registry/prd.md)
-is the argument. `task wasm` compiles `go/cmd/uireg-wasm` with the
+is the argument. `task wasm` compiles `registry/cmd/uireg-wasm` with the
 standard toolchain, `GOOS=js GOARCH=wasm`, and places three files in
-`go/cmd/uireg-wasm/dist/`: the module, the Go runtime's `wasm_exec.js`,
+`registry/cmd/uireg-wasm/dist/`: the module, the Go runtime's `wasm_exec.js`,
 and the glue `uireg-wasm.js`. The glue's `createRegistry` answers six
 methods — `add`, `remove`, `resolve`, `member`, `index`, `bindings` —
 over three fed slots, local, dynamic and built-in, in that fixed
@@ -651,8 +652,8 @@ a binary built without it answers 503 and a committed placeholder.
 
 ## The store
 
-`go/store/` holds the **database store**: the tree below. It
-implements `go/registry`'s `Store` and `Writer`, speaks no HTTP and
+`registry/store/` holds the **database store**: the tree below. It
+implements `registry`'s `Store` and `Writer`, speaks no HTTP and
 knows no URL. `uireg serve` is the only thing above it, and "The
 service" below is that layer.
 
@@ -705,7 +706,7 @@ PRD section 13.7 names both.
 
 ### The resolution
 
-`Resolve(ask)` answers one `Ask`, through the one rule `go/registry`
+`Resolve(ask)` answers one `Ask`, through the one rule `registry`
 holds. For each type it walks the candidate keys in the order of PRD
 section 4 — `user:`, then each role, then each flag, then the bare
 key — and takes **the first key that has a binding**. The `Hit` carries the key that matched, so the page reports
@@ -740,8 +741,8 @@ is refused at the bind, so no resolution has to guess.
 
 ## The service
 
-`uireg serve` is the one thing above the stores: `go/server/` reads a
-request, calls one method of `go/registry`'s interfaces, and writes
+`uireg serve` is the one thing above the stores: `registry/server/` reads a
+request, calls one method of `registry`'s interfaces, and writes
 the answer. It is thin on purpose. The library holds the resolution
 rule, the name check and the member lookup, so a route cannot answer
 one thing and a command another.
@@ -822,12 +823,12 @@ Four rules hold the routes:
 **`uireg serve` is the whole spike**, unless `--no-pages` is given.
 PRD sections 24 and 25 are the design.
 
-| the route    | what it is          | where it comes from       |
-|--------------|---------------------|---------------------------|
-| `/`          | the landing page    | `go/server/landing.html`  |
-| `/registry/` | the admin page      | `go/server/admin/`        |
-| `/tutorial/` | the tutorial        | `go/server/site/tutorial` |
-| `/feedback/` | the feedback reader | `go/server/feedback/`     |
+| the route    | what it is          | where it comes from             |
+|--------------|---------------------|---------------------------------|
+| `/`          | the landing page    | `registry/server/landing.html`  |
+| `/registry/` | the admin page      | `registry/server/admin/`        |
+| `/tutorial/` | the tutorial        | `registry/server/site/tutorial` |
+| `/feedback/` | the feedback reader | `registry/server/feedback/`     |
 
 The feedback reader is served only where `--feedback-dir` is given; a
 reader with nothing to read is a dead page.
@@ -837,7 +838,7 @@ hand-written and committed. The tutorial is **built**, by `task site`,
 and embedded by `//go:embed site`:
 
 ```sh
-task site     # docs/tutorial.md into go/server/site/tutorial
+task site     # docs/tutorial.md into registry/server/site/tutorial
 task build    # the binary, with the site in it
 ```
 
@@ -854,7 +855,7 @@ carries its head, its tail and its index as embedded assets, so every
 repository that builds the tutorial builds the same bytes.
 
 **A binary built without the site still serves the registry.** The two
-built routes then answer **503** with `go/server/site/placeholder.html`,
+built routes then answer **503** with `registry/server/site/placeholder.html`,
 which names the task to run. That file is the one committed member of
 the directory, and it is also what makes the embed compile on a fresh
 checkout: a pattern that matches no file is a build error.
@@ -864,7 +865,7 @@ checkout: a pattern that matches no file is a build error.
 **`uireg serve` serves an admin page at `/registry/`**, unless
 `--no-pages` is given. It moved off `/` in phase 15, where the landing
 page is now. It is three files in the binary —
-`go/server/admin/index.html`, `admin.css` and `admin.js` — with no
+`registry/server/admin/index.html`, `admin.css` and `admin.js` — with no
 build step and no framework, as `proof/` has none.
 
 | the panel           | what it does                                                |
@@ -944,7 +945,7 @@ replay. A blob is named by its path, its size and its SHA-256 and the
 bytes are never carried, so a recording says which member is missing
 rather than holding a 40 MB report.
 
-**A recording is a test.** `go/feedback/replay.go` opens a store over
+**A recording is a test.** `registry/feedback/replay.go` opens a store over
 a fresh root, applies a recording's write steps in order, and compares
 the result with the state the recording ended with; a publish whose
 blob it does not have is skipped and counted.
@@ -1001,7 +1002,7 @@ that published it would answer the question before it is asked.
 ### The input handling
 
 PRD section 13.7 lists the ordinary server faults that are in this
-service's path. Each is refused in `go/server/unpack.go`, which phase
+service's path. Each is refused in `registry/server/unpack.go`, which phase
 5's `uireg fetch` takes as it is, so the guards have one home.
 
 | the fault            | the refusal                                           |
@@ -1017,7 +1018,7 @@ The caps are on the **decompressed** bytes, and follow from
 member, and 64 members. A gzip of a million zeros is a few kilobytes,
 so a cap on the body is not a cap on the tar. A body past
 `--max-upload` is a `413`; every other refusal is a `400`, and
-**nothing is written** before it: `go/server/unpack_test.go` asserts
+**nothing is written** before it: `registry/server/unpack_test.go` asserts
 the status and the empty tree in the same case.
 
 ## The loader mechanism

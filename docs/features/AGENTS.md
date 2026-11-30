@@ -31,7 +31,7 @@ its open decisions each link the `kb/` page that analyses them.
 
 **No gate, no scenarios.** `uireg` is outside the host gate, and this
 tree adds no regression scenario and no baseline. A feature's checks
-are `go test ./...` in `go/` and the component builds it names.
+are `go test ./...` at the root and the component builds it names.
 
 **`README.md` is the index.** One line per feature, in reading
 order. A new feature adds its line there in the same change.

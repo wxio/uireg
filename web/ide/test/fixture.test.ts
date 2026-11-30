@@ -1,4 +1,4 @@
-// The drift gate over go/idecmd/testdata/build: the Go tests build the
+// The drift gate over cmd/idecmd/testdata/build: the Go tests build the
 // transformed examples, and this test proves the committed fixture is
 // what the page's transform answers today. When it fails, the example
 // or the transform moved; run the script it names and look at the diff.
@@ -16,7 +16,7 @@ const regenerate = 'run: node web/ide/scripts/make-go-fixture.mjs';
 describe.each(['datepicker', 'geoloc'])('the %s fixture', (name) => {
   it(`matches the transform of the example source (${regenerate})`, () => {
     const src = join(repo, 'example', name, 'src');
-    const fixture = join(repo, 'go', 'idecmd', 'testdata', 'build', name);
+    const fixture = join(repo, 'cmd', 'idecmd', 'testdata', 'build', name);
     const result = transformFiles({
       'src/index.tsx': readFileSync(join(src, 'index.tsx'), 'utf8'),
       'src/component.module.css': readFileSync(join(src, 'component.module.css'), 'utf8'),

@@ -1,5 +1,5 @@
-// One module today, under go/: the registry, the CLI and the
-// scaffold. README.md is the page.
+// One module, at the root: registry/ is the library, cmd/ is the
+// commands. README.md is the page.
 go 1.27.1
 
-use ./go
+use .

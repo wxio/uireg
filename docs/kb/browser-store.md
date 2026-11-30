@@ -34,7 +34,7 @@ wire. Two shapes can hold it:
 - **(a) a client resolver over the server's**: a small TypeScript
   resolver holds the local store and falls back to `/v1/resolve`.
 - **(b) one protocol both ends speak**: the store interface and the
-  resolver of `go/registry`, present in the page, with the server as
+  resolver of `registry`, present in the page, with the server as
   one more store.
 
 ## 2. Shape (a): a client resolver over the server's
@@ -50,9 +50,9 @@ hold, in a second language:
 - the resolution rule: the key order within a store, and the store
   order over the key order (005 section 3);
 - the digest rule: SHA-256 per member, the archive refused whole on a
-  mismatch (`go/pack`'s rule, `registry.CheckMembers`);
+  mismatch (`registry/pack`'s rule, `registry.CheckMembers`);
 - the unpack: the tarball reader with its caps and its path guards,
-  which 005 phase 3 moved into `go/registry` precisely so there is
+  which 005 phase 3 moved into `registry` precisely so there is
   one.
 
 The wire types already exist in TypeScript — the protocol generates
@@ -71,7 +71,7 @@ is a registry, not a URL swap.
 
 ## 3. Shape (b): one protocol both ends speak
 
-**009 already is this shape.** The module compiles `go/registry` with
+**009 already is this shape.** The module compiles `registry` with
 `GOOS=js GOARCH=wasm`, composes the local, dynamic and built-in
 stores where the page is, and takes an upstream registry as one more
 read-only store — `net/http` under `js` rides the page's own `fetch`

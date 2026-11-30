@@ -39,7 +39,7 @@ for (const name of examples) {
     }
     process.exit(1);
   }
-  const outDir = join(repo, 'go', 'idecmd', 'testdata', 'build', name);
+  const outDir = join(repo, 'cmd', 'idecmd', 'testdata', 'build', name);
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(join(outDir, 'src'), { recursive: true });
   for (const [path, text] of Object.entries(result.files)) {

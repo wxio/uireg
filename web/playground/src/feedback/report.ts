@@ -26,7 +26,7 @@ export const READING_LIST: readonly string[] = [
   'web/playground/src/form.ts',
   'web/playground/src/loader.ts',
   'web/adl-ui/src/compiler/index.ts',
-  'go/playgroundcmd/feedback.go',
+  'cmd/playgroundcmd/feedback.go',
 ];
 
 /** Metadata for one screenshot rendered into a Markdown report. */
@@ -49,7 +49,7 @@ export interface RenderReportOptions {
 
 /**
  * Convert a report title into a lowercase [a-z0-9-] slug capped at 40
- * characters, falling back to "feedback". Matches go/playgroundcmd/feedback.go.
+ * characters, falling back to "feedback". Matches cmd/playgroundcmd/feedback.go.
  */
 export function slug(title: string): string {
   const lower = title.toLowerCase();

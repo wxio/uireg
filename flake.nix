@@ -236,7 +236,7 @@
           # The protocol's compiler: adl/uireg.adl to Go.
           adl
           # The Go modules of go.work: the registry, the CLI, the
-          # scaffold. go/go.mod asks for 1.27.1.
+          # scaffold. go.mod at the root asks for 1.27.1.
           go_1_27
           # The task runner, for Taskfile.yml.
           go-task

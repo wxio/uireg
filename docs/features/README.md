@@ -56,3 +56,4 @@ number is retired.
 | 013 | [tailscale-service](013-tailscale-service/prd.md)                   | the compose stack behind one tailnet node          |
 | 014 | [playground-in-tab-compiler](014-playground-in-tab-compiler/prd.md) | in-tab ADL compiler for the playground, value fix  |
 | 015 | [new-and-improved_source](015-new-and-improved_source/prd.md)       | CodeMirror ADL editor, custom modules, feedback    |
+| 016 | [root-module](016-root-module/prd.md)                               | the module at the root: registry/ and cmd/ apart   |

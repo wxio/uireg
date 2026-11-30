@@ -39,7 +39,7 @@ registry's state at both ends, and the registry writes one report
 from it.
 
 **The registry is a library now, and `serve` is one assembly of it.**
-Feature 005 cut the seam: `go/registry` holds the store interfaces,
+Feature 005 cut the seam: `registry` holds the store interfaces,
 the resolution rule and a resolver over an ordered list of stores, and
 a host application composes the stores it wants — built-in at build
 time, dynamic at run time, the database on disk, another `uireg`
@@ -82,7 +82,7 @@ the bar names each loaded component with the store that answered.
 **The registry runs in the page now, with no server behind it.**
 Feature 009 built the third assembly: `uireg.wasm`, the same library
 compiled to WebAssembly, loaded by a page beside two files of glue —
-`task wasm` builds the three into `go/cmd/uireg-wasm/dist/`. The page
+`task wasm` builds the three into `registry/cmd/uireg-wasm/dist/`. The page
 feeds it stores as data: archives it bundles at build time, archives
 the host app hands over as its model changes, and side-loads the glue
 keeps in the page's local storage. It resolves with no server route at

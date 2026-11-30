@@ -16,49 +16,53 @@ sandbox", before you run anything or publish anything.
 
 ## The layout
 
-| path            | what it holds                                          |
-|-----------------|--------------------------------------------------------|
-| `go/`           | the registry, the CLI, the scaffold; its own `go.work` |
-| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript        |
-| `web/`          | the page workspace: the runtime, adl-ui, two pages     |
-| `example/`      | three component packages, each a pnpm workspace        |
-| `proof/`        | the loader proof: a page, with no registry behind it   |
-| `proof-wasm/`   | the wasm proof: the module in a page, no registry      |
-| `docs/`         | this repository's docs tree                            |
-| `deploy/`       | the image and a compose file; `README.md` is its page  |
+| path            | what it holds                                         |
+|-----------------|-------------------------------------------------------|
+| `go.mod`        | the one module, `github.com/wxio/uireg`, at the root  |
+| `registry/`     | the library: the `registry` package and its parts     |
+| `cmd/`          | the four mains and the opts subcommand packages       |
+| `adl/uireg.adl` | the protocol, generated to Go and to TypeScript       |
+| `web/`          | the page workspace: the runtime, adl-ui, two pages    |
+| `example/`      | three component packages, each a pnpm workspace       |
+| `proof/`        | the loader proof: a page, with no registry behind it  |
+| `proof-wasm/`   | the wasm proof: the module in a page, no registry     |
+| `docs/`         | this repository's docs tree                           |
+| `deploy/`       | the image and a compose file; `README.md` is its page |
 
 **`web/` holds four packages, and two of them are pages.**
 `adl-runtime` is the generated ADL runtime, `adl-ui` draws a form
 from a type, `playground` is the page that shows the two, and `ide`
-is the builder page of feature 010. `go/cmd/uireg-playground` serves
-the playground's build by `go:embed`, and `go/cmd/uireg-ide` serves
+is the builder page of feature 010. `cmd/uireg-playground` serves
+the playground's build by `go:embed`, and `cmd/uireg-ide` serves
 the IDE's the same way; `task playground:site` and `task ide:site`
 build each page into its embed directory. The page that first showed
 the two was a host repository's testing ground, at `/adl-ui/`; it
 retired on 2026-11-27, and the playground, feature 008, takes its
 place.
 
-`go/` holds one package per part: `registry`, `store`, `server`,
-`client`, `keys`, `pack`, `fetch`, `scaffold`, `seed`, and one `*cmd`
-package per subcommand. **`go/registry` is the registry as a
-library**: the `Store` and `Writer` interfaces, the resolution rule,
-the built-in and dynamic stores, and the resolver that composes stores
-in a host's order. `go/registry/upstream` is a read-only store over
+`registry/` is the library, one package per part: **the `registry`
+package at its root** — the `Store` and `Writer` interfaces, the
+resolution rule, the built-in and dynamic stores, and the resolver
+that composes stores in a host's order — with `store`, `server`,
+`client`, `keys`, `pack`, `fetch`, `scaffold`, `seed` and `feedback`
+beneath it. `registry/upstream` is a read-only store over
 another instance's `/v1/` routes; `uireg serve --upstream <url>`
 composes it behind the database store.
 `docs/features/005-embeddable-library/prd.md` is the argument.
-**`go/cmd` holds the five mains**: `uireg`, the CLI;
+**`cmd/` holds four of the five mains**: `uireg`, the CLI;
 `uireg-registry`, the registry as its own service — `serve`'s routes
 with HTTPS by default, and no tutorial; `uireg-playground`, which
-serves the playground page and nothing else; `uireg-wasm`, the
-registry compiled to WebAssembly for a host page; and `uireg-ide`,
-the web IDE and the MCP server. `go/servecmd` holds
+serves the playground page and nothing else; and `uireg-ide`,
+the web IDE and the MCP server. `cmd/servecmd` holds
 the registry's two assemblies over one set of flags, and
-`go/playgroundcmd` holds the playground's. `task wasm` builds the
-wasm module and its glue into `go/cmd/uireg-wasm/dist/`, which
+`cmd/playgroundcmd` holds the playground's; one `*cmd` package per
+subcommand sits beside them. The fifth main, `uireg-wasm`, is the
+registry compiled to WebAssembly for a host page, and it stays with
+the library at `registry/cmd/uireg-wasm`. `task wasm` builds the
+wasm module and its glue into `registry/cmd/uireg-wasm/dist/`, which
 `.gitignore` holds; `task wasm:test` runs its tests under Node, and
 `proof-wasm/` is its proof page.
-**`go/idecmd` is the IDE service**: the builder page from `web/ide`,
+**`cmd/idecmd` is the IDE service**: the builder page from `web/ide`,
 the build route over esbuild in the binary, the drafts under
 `--root`, the publish flow through the service's registry client, the
 agent surface with release behind `--allow-release`, and `/mcp`,
@@ -69,10 +73,11 @@ not a sandbox" carries its lines.
 `docs/features/008-playground/prd.md`,
 `docs/features/009-wasm-registry/prd.md` and
 `docs/features/010-ide-mcp/prd.md` are the arguments.
-**`go/feedback` is the feedback recording**: the typed
+**`registry/feedback` is the feedback recording**: the typed
 value, the Markdown report, and the replay that applies a recording to
-a fresh root. `go/feedbackcmd` is `uireg feedback render`, and
-`go/server/feedback/` holds the recorder module and the reader page.
+a fresh root. `cmd/feedbackcmd` is `uireg feedback render`, and
+`registry/server/feedback/` holds the recorder module and the reader
+page.
 `uireg serve --feedback-dir <dir>` turns the routes on;
 `docs/features/004-feedback-recording/prd.md` is the argument.
 
@@ -107,7 +112,7 @@ worktree needs its own `direnv allow`.
 
 | in the shell                       | why                                                 |
 |------------------------------------|-----------------------------------------------------|
-| `go` (1.27)                        | the modules of `go.work`                            |
+| `go` (1.27)                        | the module at the root                              |
 | `task` (go-task)                   | every command below; `task --list-all` is the index |
 | `adlc`                             | `adl/uireg.adl`; absent on `aarch64-linux`          |
 | `node` (24) and `pnpm` (12)        | `web/` and `example/`                               |
@@ -121,7 +126,7 @@ it rather than running `go build` or a system `pnpm` by hand; a
 different toolchain fails later and further away.
 
 ```sh
-task generate     # go/adl/uireg from adl/uireg.adl
+task generate     # registry/adl/uireg from adl/uireg.adl
 task test         # the Go side
 task build        # the binary
 task serve        # the registry on 127.0.0.1:8099

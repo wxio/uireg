@@ -9,56 +9,52 @@
 # file under one, so `task serve` there is `task <prefix>:serve`. The
 # comments write the name as this file reads it.
 #
-# Almost every task runs in go/, so the paths in vars are relative to
-# uireg/go. The site task is the one that does not: it runs at the
-# repository root, because pages.txt names each page from the root.
+# The Go module lives at the repository root, so almost every task
+# runs here and the paths in vars are relative to the root. The
+# generate and wasm tasks are the ones that do not: they run in
+# registry/, beside the config and the wasm main they serve.
 
 version: '3'
 
 vars:
   # The registry's store and the built binaries. .gitignore holds both.
-  ROOT: ../registry
-  BIN: ../bin/uireg
+  ROOT: .registry
+  BIN: bin/uireg
   # The registry service of feature 007: serve's assembly, minus the
   # tutorial and --host-package.
-  BIN_REGISTRY: ../bin/uireg-registry
+  BIN_REGISTRY: bin/uireg-registry
   # The playground service of feature 008: one page, embedded; no /v1/.
-  BIN_PLAYGROUND: ../bin/uireg-playground
+  BIN_PLAYGROUND: bin/uireg-playground
   # The IDE service of feature 010: the page shell, embedded, and the
   # registry client behind it.
-  BIN_IDE: ../bin/uireg-ide
+  BIN_IDE: bin/uireg-ide
   # 8099 is free: a host repository's own services take the ports below
   # it (prd section 7).
   # `default` makes it overridable, as HOST_PACKAGE below is: a var of
   # an included Taskfile wins over the same var of the including one,
   # and over one given on the command line.
   REGISTRY: '{{.REGISTRY | default "http://127.0.0.1:8099"}}'
-  EXAMPLE: ../example/geoloc
-  EXAMPLE_BETA: ../example/geoloc-leaflet
-  EXAMPLE_DATE: ../example/datepicker
+  EXAMPLE: example/geoloc
+  EXAMPLE_BETA: example/geoloc-leaflet
+  EXAMPLE_DATE: example/datepicker
   # The bundled components, prd section 20: one unpacked package per
   # sub-directory, which `uireg serve --components` registers at
   # start-up. It is built, not committed; .gitignore holds it, as it
   # holds every dist/.
-  COMPONENTS: ../components
+  COMPONENTS: components
   # The bundled site, prd section 25: the tutorial, embedded in the
   # binary by `//go:embed site`. It is built by the site task and not
   # committed; .gitignore holds the sub-directory, and
   # placeholder.html beside it is committed.
-  #
-  # **This path is from the repository root, not from go/.** The site
-  # task is the one task that does not run in go/, because the pages
-  # file names its pages from the root.
-  SITE: go/server/site
+  SITE: registry/server/site
   # The playground binary's embedded site, 008 prd section 3: the same
   # pattern as SITE. placeholder.html in it is committed; the page/
   # sub-directory is built by the playground:site task, and .gitignore
-  # holds it. This path is from the repository root too.
-  PLAYGROUND_SITE: go/playgroundcmd/site
+  # holds it.
+  PLAYGROUND_SITE: cmd/playgroundcmd/site
   # The IDE binary's embedded page, 010 prd section 1: the same
-  # pattern as PLAYGROUND_SITE, built by the ide:site task. This path
-  # is from the repository root too.
-  IDE_SITE: go/idecmd/site
+  # pattern as PLAYGROUND_SITE, built by the ide:site task.
+  IDE_SITE: cmd/idecmd/site
   # The pages the site task renders, one path per line. 072 prd
   # section 8 is the design.
   PAGES: pages.txt
@@ -82,16 +78,13 @@ vars:
   # tailnet node's identity. The project name is the compose file's
   # directory, `deploy`, so the volume is `deploy_ts-state`.
   #
-  # **This path is from the repository root, not from go/.** The
-  # deploy tasks are the ones that run at the root beside the site
-  # tasks, because the build context is the root.
   COMPOSE: deploy/compose.yaml
   TS_STATE_VOLUME: deploy_ts-state
 
 tasks:
 
   generate:
-    desc: Regenerate go/adl/uireg from adl/uireg.adl
+    desc: Regenerate registry/adl/uireg from adl/uireg.adl
     # goadlc is a go tool of this module, but it runs the adlc binary
     # to read the .adl files. adlc is the upstream binary release,
     # built for aarch64-darwin and x86_64-linux alone, so the dev shell
@@ -103,25 +96,26 @@ tasks:
     # protocol generates its own TypeScript from adl/uireg.adl, in its
     # own repository: a host may read this directory, and this
     # directory may not read a host. 072 prd section 3.2 is the cut.
-    dir: go
+    #
+    # It runs at the root: goadlc reads go.mod beside it, and
+    # adl.cfg.json names the adl/ and registry/adl paths from here.
     cmds:
       - |
         if ! command -v adlc >/dev/null; then
           echo "generate: no adlc on this platform, which has no upstream build."
-          echo "  go/adl/uireg is read as it is committed."
+          echo "  registry/adl/uireg is read as it is committed."
           exit 0
         fi
         go tool github.com/adl-lang/adl-go/goadlc -cfg adl.cfg.json
 
   test:
     desc: "The Go side: go test and go vet"
-    dir: go
     cmds:
       - go test ./...
       - go vet ./...
 
   wasm:
-    desc: Build the wasm registry module into go/cmd/uireg-wasm/dist
+    desc: Build the wasm registry module into registry/cmd/uireg-wasm/dist
     # 009 prd section 1: the registry compiled to WebAssembly, by the
     # standard toolchain. The output is the three files a host page
     # copies — the module, the Go runtime's glue from the toolchain,
@@ -131,7 +125,7 @@ tasks:
     # install, not cp: the toolchain's file is read-only in the nix
     # store, a plain cp keeps that mode, and the second run then
     # cannot overwrite its own output.
-    dir: go
+    dir: registry
     cmds:
       - mkdir -p cmd/uireg-wasm/dist
       - env GOOS=js GOARCH=wasm go build -o cmd/uireg-wasm/dist/uireg.wasm ./cmd/uireg-wasm
@@ -146,7 +140,7 @@ tasks:
     # packs argv and the environment into one fixed buffer, and the
     # dev shell's environment alone overflows it. PATH and HOME are
     # what go and node need; nothing else crosses.
-    dir: go
+    dir: registry
     cmds:
       - >-
         env -i PATH="$PATH" HOME="$HOME" GOOS=js GOARCH=wasm
@@ -160,7 +154,7 @@ tasks:
     # the real files `task wasm` wrote, so the task depends on it. A
     # fresh createRegistry over the same storage is a reload.
     deps: [wasm]
-    dir: go
+    dir: registry
     cmds:
       - node --test cmd/uireg-wasm/test/glue_test.mjs
 
@@ -168,11 +162,11 @@ tasks:
     desc: Run the GOOS=js tests against a live upstream registry
     # 009 phase 3's live case. A wasm module opens no listener, so the
     # harness starts the registry: a fresh temporary root, seeded with
-    # go/registry's fixture, named to the js tests in
+    # the library's fixture, named to the js tests in
     # UIREG_TEST_UPSTREAM. Without the variable those tests skip, so
     # the plain wasm:test stays green offline. The service stops when
     # the script ends, pass or fail.
-    dir: go
+    dir: registry
     cmds:
       - sh cmd/uireg-wasm/test/upstream.sh
 
@@ -180,18 +174,15 @@ tasks:
     desc: Stage the wasm proof page's dist; any static server then serves proof-wasm/
     # 009 phase 4's proof page. The page is committed; what it loads is
     # built: the three dist files, the bundled archive packed from
-    # go/registry's fixture with its bindings beside it, and a tampered
+    # the library's fixture with its bindings beside it, and a tampered
     # copy the hash check must refuse. proof-wasm/dist is held by
     # .gitignore's dist/ line, as every dist/ is.
-    #
-    # This task runs at the repository root: it joins go/'s output and
-    # proof-wasm/, which sit apart.
     deps: [wasm]
     cmds:
       - mkdir -p proof-wasm/dist
-      - install -m 0644 go/cmd/uireg-wasm/dist/uireg.wasm go/cmd/uireg-wasm/dist/wasm_exec.js go/cmd/uireg-wasm/dist/uireg-wasm.js proof-wasm/dist/
-      - node go/cmd/uireg-wasm/test/make-archive.mjs go/registry/testdata/components/widget proof-wasm/dist/fixture.widget.tgz
-      - node go/cmd/uireg-wasm/test/make-archive.mjs --tamper go/registry/testdata/components/widget proof-wasm/dist/fixture.widget-tampered.tgz
+      - install -m 0644 registry/cmd/uireg-wasm/dist/uireg.wasm registry/cmd/uireg-wasm/dist/wasm_exec.js registry/cmd/uireg-wasm/dist/uireg-wasm.js proof-wasm/dist/
+      - node registry/cmd/uireg-wasm/test/make-archive.mjs registry/testdata/components/widget proof-wasm/dist/fixture.widget.tgz
+      - node registry/cmd/uireg-wasm/test/make-archive.mjs --tamper registry/testdata/components/widget proof-wasm/dist/fixture.widget-tampered.tgz
       - |
         echo "wasm:proof: the page is staged; serve it with"
         echo "  python3 -m http.server 8098 --directory proof-wasm"
@@ -235,10 +226,7 @@ tasks:
     # renders markdown.** `repo-tools artifacts` does, and it carries
     # its own head, tail and index as embedded assets, so every
     # repository that builds artifacts builds them the same way and no
-    # copy can drift.
-    #
-    # This task runs at the repository root, not in go/: the pages file
-    # names each page from the root.
+    # copy can drift. The pages file names each page from the root.
     cmds:
       - repo-tools artifacts --pages {{.PAGES}} --out {{.SITE}}/tutorial --title 'uireg'
       - |
@@ -251,9 +239,6 @@ tasks:
     # which path serves them. The copy lands beside the committed
     # placeholder.html; .gitignore holds the page/ sub-directory, as it
     # holds the tutorial's.
-    #
-    # This task runs at the repository root: PLAYGROUND_SITE is named
-    # from the root, as SITE is.
     cmds:
       - pnpm --dir web install --silent
       - pnpm --dir web/playground build
@@ -270,9 +255,6 @@ tasks:
     # care which path serves them. The copy lands beside the committed
     # placeholder.html; .gitignore holds the page/ sub-directory, as it
     # holds the playground's.
-    #
-    # This task runs at the repository root: IDE_SITE is named from
-    # the root, as PLAYGROUND_SITE is.
     cmds:
       - pnpm --dir web install --silent
       - pnpm --dir web/ide build
@@ -301,7 +283,6 @@ tasks:
     # uireg-ide is the IDE of feature 010: the page shell, embedded,
     # and the registry client behind it. Its page is the ide:site
     # task's, under the same rule.
-    dir: go
     cmds:
       - go build -o {{.BIN}} ./cmd/uireg
       - go build -o {{.BIN_REGISTRY}} ./cmd/uireg-registry
@@ -322,20 +303,19 @@ tasks:
     # geoloc-leaflet is **not** bundled: it is the upgrade this
     # project demonstrates by hand, prd section 12.3, and a bundle that
     # published it would answer the question before it is asked.
-    dir: go
     cmds:
       - for: [geoloc, datepicker]
-        cmd: pnpm --dir ../example/{{.ITEM}} install --silent
+        cmd: pnpm --dir example/{{.ITEM}} install --silent
       - for: [geoloc, datepicker]
-        cmd: pnpm --dir ../example/{{.ITEM}} build
+        cmd: pnpm --dir example/{{.ITEM}} build
       - for: [geoloc, datepicker]
         cmd: >-
           go run ./cmd/uireg pack --unpacked
-          --dir ../example/{{.ITEM}}
+          --dir example/{{.ITEM}}
           --out {{.COMPONENTS}}/{{.ITEM}}
 
   serve:
-    desc: Run the registry on 127.0.0.1:8099 over uireg/registry, with the bundled components registered
+    desc: Run the registry on 127.0.0.1:8099 over uireg/.registry, with the bundled components registered
     # The store is made where it is absent, so a fresh checkout serves
     # an empty registry. .gitignore keeps the directory out of the
     # tree. There is no auth: serve refuses any address but loopback
@@ -347,11 +327,10 @@ tasks:
     # section 20 asks for.
     #
     # It does **not** depend on site. `go run` embeds whatever
-    # go/server/site holds at that moment, so the landing page and the
-    # registry answer either way, and /tutorial/ answers the
+    # registry/server/site holds at that moment, so the landing page
+    # and the registry answer either way, and /tutorial/ answers the
     # placeholder until `task site` has run once.
     deps: [components]
-    dir: go
     cmds:
       - go run ./cmd/uireg serve --addr 127.0.0.1:8099 --root {{.ROOT}} --components {{.COMPONENTS}} --host-package {{.HOST_PACKAGE}} {{.CLI_ARGS}}
 
@@ -361,7 +340,6 @@ tasks:
     # page of the repository this Taskfile is read from (072 prd
     # section 7). Give --host-package in CLI_ARGS to write another
     # specifier; the last flag wins.
-    dir: go
     cmds:
       - go run ./cmd/uireg new --host-package {{.HOST_PACKAGE}} {{.CLI_ARGS}}
 
@@ -374,9 +352,8 @@ tasks:
     #
     # It needs `task serve` running in another shell. A version is
     # published once, so a second run of this task is refused with the
-    # hash the registry holds; delete uireg/registry to start
+    # hash the registry holds; delete uireg/.registry to start
     # again.
-    dir: go
     cmds:
       - pnpm --dir {{.EXAMPLE}} install
       - pnpm --dir {{.EXAMPLE}} build
@@ -402,7 +379,6 @@ tasks:
     #
     # It needs `task serve` running, and `task example`
     # before it: the bare key is what the untick falls back to.
-    dir: go
     cmds:
       - pnpm --dir {{.EXAMPLE_BETA}} install
       - pnpm --dir {{.EXAMPLE_BETA}} build
